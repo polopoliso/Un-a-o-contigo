@@ -58,6 +58,12 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 .baseplate,.mcsuelo{position:absolute;left:0;right:0;bottom:0;height:15.5vh}
 .baseplate{border-top:4px solid #74d26f;background:radial-gradient(circle at 11px 11px,#6fcf6c 0 4.5px,#3f963f 5.2px,transparent 5.8px) 0 0/22px 22px,#55b355}
 .mcsuelo{background:linear-gradient(#5fbf3f,#5fbf3f) 0 0/100% 12px no-repeat,linear-gradient(90deg,#4ea532 50%,transparent 0) 0 0/24px 6px repeat-x,linear-gradient(90deg,rgb(0 0 0/.1) 50%,transparent 0) 0 0/36px 36px,linear-gradient(rgb(0 0 0/.07) 50%,transparent 0) 0 0/36px 36px,#8a5a35}
+.ladrillos{position:absolute;left:0;right:0;bottom:0;height:15.5vh;border-top:3px solid #5a2a10;background:linear-gradient(#5a2a10 0 2px,transparent 0) 0 0/100% 22px,linear-gradient(90deg,#5a2a10 0 2px,transparent 0) 0 0/44px 22px,#c9692e}
+.balon{animation:balon 1.2s cubic-bezier(.5,0,.5,1) infinite alternate}@keyframes balon{to{transform:translateY(-14px)}}
+.nota,.sube{animation:sube 6s linear infinite}@keyframes sube{from{transform:translateY(0);opacity:0}15%{opacity:1}to{transform:translateY(-150px);opacity:0}}
+.nota{animation-duration:5s}
+.salta{animation:salta 2.4s ease-in-out infinite}@keyframes salta{0%,80%,100%{transform:none}88%{transform:translateY(-5px)}}
+.moneda{animation:moneda 1.6s linear infinite}@keyframes moneda{50%{transform:scaleX(.15)}}
 .copo{animation:copo 7s linear infinite}
 @keyframes copo{from{transform:translateY(-30px)}to{transform:translateY(190px)}}
 .tabla{animation:tabla 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
@@ -68,7 +74,7 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 .foco{animation:foco 4s ease-in-out infinite}@keyframes foco{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
 .mano{animation:mano .9s ease-in-out infinite}@keyframes mano{50%{transform:rotate(-25deg)}}
 .bum{animation:bum .45s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes bum{50%{transform:scale(1.35)}}
-@media (prefers-reduced-motion:reduce){.copo,.tabla,.silla,.huevo,.ola,.foco,.mano,.bum{animation:none}}
+@media (prefers-reduced-motion:reduce){.copo,.tabla,.silla,.huevo,.ola,.foco,.mano,.bum,.balon,.nota,.sube,.salta,.moneda{animation:none}}
 
 .prop svg{height:auto;max-width:28vw;display:block}
 .float{animation:fl 3.5s ease-in-out infinite}
@@ -652,9 +658,9 @@ const ST=[
  ['restaurantes','Restaurantes','#7fd0ff','#fff0c9',0,58,14],
  ['pelis','Pelis','#9fc9ff','#ffe7c7',0,64,20],
  ['musica','Música','#2b1650','#7a3f8f',.5,78,20],
- ['ruleta','Ruleta','#ff8fb1','#ffd9c2',.1,84,56],
+ ['ruleta','Ruleta','#6fa2ff','#cfe3ff',0,84,30],
  ['retos','Retos','#6fa6ff','#c7dcff',0,88,66],
- ['juego','Juego','#6b4c9a','#f58fa8',.35,90,74],
+ ['juego','Juego','#c79bff','#ffc2d6',0,90,30],
  ['premio','Premio','#1b1846','#4a3477',.6,50,14],
  ['vales','Vales','#151238','#3d2c66',.65,62,12],
  ['planes','Lo que viene','#ffb199','#fff0d9',0,14,58]];

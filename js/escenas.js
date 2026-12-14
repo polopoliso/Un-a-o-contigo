@@ -169,6 +169,86 @@
     return o;
   }
 
+  /* ---------- INSTITUTO MUSICAL (Pelis) ---------- */
+  function instituto() {
+    let o = `<path d="M0 132Q100 120 200 128T400 126V240H0Z" fill="#9fd48a"/>`;
+    // edificio del instituto
+    o += `<g transform="translate(206 58)"><rect x="0" y="22" width="150" height="104" fill="#c0463d"/>
+      ${[0, 1, 2, 3].map(r => [0, 1, 2, 3, 4].map(c => `<rect x="${12 + c * 27}" y="${32 + r * 22}" width="18" height="14" rx="1.5" fill="#fff4d6"/><rect x="${12 + c * 27}" y="${32 + r * 22}" width="18" height="4" fill="#ffd98a"/>`).join('')).join('')}
+      ${Array.from({ length: 14 }, (_, i) => `<path d="M0 ${30 + i * 7}H150" stroke="#a83a33" stroke-width=".7" opacity=".5"/>`).join('')}
+      <path d="M-6 22L75 -2L156 22Z" fill="#8f2a2a"/><rect x="-6" y="20" width="162" height="5" fill="#fff"/>
+      <circle cx="75" cy="10" r="8" fill="#fff"/><path d="M75 5v5l3 2" stroke="#3a0a1e" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <rect x="62" y="96" width="26" height="30" fill="#fff"/><rect x="65" y="99" width="20" height="27" fill="#7a2a24"/></g>`;
+    // gradas rojas y blancas
+    for (let k = 0; k < 4; k++) o += `<rect x="${92 - k * 6}" y="${132 + k * 9}" width="${110 + k * 12}" height="9" fill="${k % 2 ? '#fff' : '#d8403a'}"/><rect x="${92 - k * 6}" y="${132 + k * 9}" width="${110 + k * 12}" height="2" fill="#000" opacity=".1"/>`;
+    // pista de baloncesto y canasta
+    o += `<path d="M60 168H400V240H60Z" fill="#e7a35d"/><path d="M60 168H400" stroke="#fff" stroke-width="2"/>
+      ${Array.from({ length: 12 }, (_, i) => `<path d="M${70 + i * 30} 168V240" stroke="#d18c4a" stroke-width="1"/>`).join('')}
+      <path d="M230 168Q230 186 270 186T310 168" stroke="#fff" stroke-width="2" fill="none"/>
+      <g transform="translate(118 112)"><rect x="-2" y="0" width="5" height="64" fill="#5b5f74"/><rect x="-18" y="-24" width="34" height="24" rx="2" fill="#fff" stroke="#5b5f74" stroke-width="2"/><rect x="-6" y="-14" width="12" height="9" fill="none" stroke="#e2325a" stroke-width="1.8"/>
+      <ellipse cx="0" cy="2" rx="9" ry="2.5" fill="none" stroke="#ff7a1a" stroke-width="2"/><path d="M-8 3l3 10M8 3l-3 10M0 4v10" stroke="#fff" stroke-width=".9" opacity=".9"/></g>
+      <g class="balon"><circle cx="160" cy="160" r="6.5" fill="#f08a2c"/><path d="M153.5 160h13M160 153.5v13M155 155q5 5 0 10M165 155q-5 5 0 10" stroke="#9b4a12" stroke-width=".8" fill="none"/></g>`;
+    // banderines y notas
+    let b = ''; for (let i = 0; i < 14; i++) b += `<path d="M${30 + i * 26} ${84 + Math.sin(i / 2) * 3}l8 14l8 -14z" fill="${i % 2 ? '#fff' : '#e2325a'}"/>`;
+    o += `<path d="M30 84Q200 100 394 84" stroke="#fff" stroke-width="1" fill="none"/>${b}`;
+    [[150, 104, '♪'], [184, 92, '♫'], [330, 46, '♪']].forEach(([x, y, n], i) => { o += `<text class="nota" x="${x}" y="${y}" font-size="16" fill="#e2325a" style="animation-delay:-${i * 1.2}s">${n}</text>`; });
+    return o;
+  }
+
+  /* ---------- MUNDO DE PLATAFORMAS: TUBERÍAS, BLOQUES «?» Y CASTILLO (Ruleta) ---------- */
+  function plataformas() {
+    let o = '';
+    // colinas redondas con contorno
+    [[60, 150, 70, '#6fd06d'], [300, 150, 90, '#5cc25b'], [190, 158, 50, '#7fdb7a']].forEach(([x, y, w, c]) => {
+      o += `<path d="M${x - w} 200V${y}A${w} ${w} 0 0 1 ${x + w} ${y}V200Z" fill="${c}" stroke="#1d5f2a" stroke-width="3"/><ellipse cx="${x - w * .3}" cy="${y - w * .35}" rx="3" ry="7" fill="#1d5f2a"/><ellipse cx="${x + w * .1}" cy="${y - w * .35}" rx="3" ry="7" fill="#1d5f2a"/>`;
+    });
+    // castillo de tejados rosas
+    o += `<g transform="translate(318 78)"><rect x="0" y="30" width="60" height="70" fill="#f3efe6" stroke="#b9ad98" stroke-width="2"/>
+      <rect x="-12" y="20" width="18" height="80" fill="#f3efe6" stroke="#b9ad98" stroke-width="2"/><rect x="54" y="20" width="18" height="80" fill="#f3efe6" stroke="#b9ad98" stroke-width="2"/>
+      <path d="M-15 20L-3 -6L9 20Z" fill="#ff7a96"/><path d="M51 20L63 -6L75 20Z" fill="#ff7a96"/><path d="M-4 30L30 -2L64 30Z" fill="#ff7a96"/>
+      <circle cx="30" cy="42" r="7" fill="#7fd0ff" stroke="#b9ad98" stroke-width="2"/><path d="M22 100V82a8 8 0 0 1 16 0V100Z" fill="#8a5a35"/>
+      <path d="M30 -2V-16" stroke="#5b5f74" stroke-width="1.5"/><path d="M30 -16l10 4l-10 4z" fill="#e2325a"/></g>`;
+    // tuberías verdes
+    const tubo = (x, h) => `<g><rect x="${x - 13}" y="${200 - h}" width="26" height="${h}" fill="#2fbf4a" stroke="#155f24" stroke-width="2.5"/><rect x="${x - 17}" y="${200 - h - 12}" width="34" height="14" rx="2" fill="#38d156" stroke="#155f24" stroke-width="2.5"/><rect x="${x - 9}" y="${200 - h}" width="5" height="${h}" fill="#7ff08f" opacity=".6"/><rect x="${x - 13}" y="${200 - h - 10}" width="5" height="10" fill="#9ff7a8" opacity=".6"/></g>`;
+    o += tubo(132, 34) + tubo(282, 52);
+    // fila de bloques flotando
+    const ladrillo = x => `<g><rect x="${x}" y="98" width="18" height="18" fill="#c9692e" stroke="#5a2a10" stroke-width="2"/><path d="M${x} 107h18M${x + 9} 98v9M${x + 5} 107v9M${x + 14} 107v9" stroke="#5a2a10" stroke-width="1.3"/></g>`;
+    const preg = (x, i) => `<g class="salta" style="animation-delay:-${i * 0.4}s"><rect x="${x}" y="98" width="18" height="18" rx="2" fill="#ffc93c" stroke="#8a4a0a" stroke-width="2"/><circle cx="${x + 3}" cy="101" r="1" fill="#8a4a0a"/><circle cx="${x + 15}" cy="101" r="1" fill="#8a4a0a"/><circle cx="${x + 3}" cy="113" r="1" fill="#8a4a0a"/><circle cx="${x + 15}" cy="113" r="1" fill="#8a4a0a"/><text x="${x + 9}" y="112.5" text-anchor="middle" font-size="13" font-weight="900" fill="#8a4a0a">?</text></g>`;
+    o += ladrillo(156) + preg(174, 0) + ladrillo(192) + preg(210, 1) + ladrillo(228);
+    // monedas
+    [[100, 126], [114, 126], [258, 122], [272, 122]].forEach(([x, y], i) => { o += `<g class="moneda" style="animation-delay:-${i * 0.3}s;transform-origin:${x}px ${y}px"><ellipse cx="${x}" cy="${y}" rx="5" ry="7" fill="#ffd23f" stroke="#b07a00" stroke-width="1.5"/><rect x="${x - 1}" y="${y - 4}" width="2" height="8" fill="#b07a00"/></g>`; });
+    // huevo verde con manchas y arbustos
+    o += `<g transform="translate(168 186)"><ellipse cx="0" cy="-10" rx="9" ry="11" fill="#fff" stroke="#3a3a3a" stroke-width="1.5"/><circle cx="-3" cy="-14" r="2.6" fill="#3fbf4a"/><circle cx="4" cy="-8" r="2.4" fill="#3fbf4a"/><circle cx="-4" cy="-5" r="1.8" fill="#3fbf4a"/><circle cx="3" cy="-17" r="1.6" fill="#3fbf4a"/></g>`;
+    [[96, 192], [238, 194], [360, 192]].forEach(([x, y]) => { o += `<path d="M${x - 22} ${y}a9 9 0 0 1 12 -10a11 11 0 0 1 20 0a9 9 0 0 1 12 10Z" fill="#3fbf4a" stroke="#155f24" stroke-width="2.5"/>`; });
+    return o;
+  }
+
+  /* ---------- ENCUESTAS DE HISTORIAS (Juego) ---------- */
+  function encuestas() {
+    const [n1, n2] = A.S.names;
+    let o = '';
+    // círculos de historias
+    [[140, 66], [170, 64], [200, 63], [230, 64], [260, 66]].forEach(([x, y], i) => {
+      o += `<circle cx="${x}" cy="${y}" r="11.5" fill="none" stroke="url(#ig)" stroke-width="3"/><circle cx="${x}" cy="${y}" r="8.6" fill="${['#ffd9e2', '#fff1a8', '#d6efff', '#e9dcff', '#ffe0d2'][i]}"/><text x="${x}" y="${y + 3.6}" text-anchor="middle" font-size="10">${['💕', '🍣', '⛷️', '🎸', '🍳'][i]}</text>`;
+    });
+    // encuesta grande
+    const poll = (x, y, w, q, a, b, pa, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="0" y="0" width="${w}" height="${w * .62}" rx="10" fill="#fff"/><rect x="0" y="0" width="${w}" height="${w * .62}" rx="10" fill="none" stroke="#000" stroke-opacity=".06"/>
+      <text x="${w / 2}" y="${w * .13}" text-anchor="middle" font-size="${w * .07}" font-weight="800" fill="#3a0a1e">${q}</text>
+      <rect x="${w * .06}" y="${w * .19}" width="${w * .88}" height="${w * .15}" rx="${w * .075}" fill="#f1edf5"/><rect class="barra" x="${w * .06}" y="${w * .19}" width="${w * .88 * pa / 100}" height="${w * .15}" rx="${w * .075}" fill="url(#ig2)"/>
+      <text x="${w * .1}" y="${w * .295}" font-size="${w * .06}" font-weight="800" fill="#fff">${a}</text><text x="${w * .9}" y="${w * .295}" text-anchor="end" font-size="${w * .06}" font-weight="800" fill="#3a0a1e">${pa}%</text>
+      <rect x="${w * .06}" y="${w * .39}" width="${w * .88}" height="${w * .15}" rx="${w * .075}" fill="#f1edf5"/><rect x="${w * .06}" y="${w * .39}" width="${w * .88 * (100 - pa) / 100}" height="${w * .15}" rx="${w * .075}" fill="#d9cfe6"/>
+      <text x="${w * .1}" y="${w * .495}" font-size="${w * .06}" font-weight="800" fill="#3a0a1e">${b}</text><text x="${w * .9}" y="${w * .495}" text-anchor="end" font-size="${w * .06}" font-weight="800" fill="#3a0a1e">${100 - pa}%</text></g>`;
+    o += poll(148, 88, 104, '¿Quién quiere más?', n2, n1, 90, -3);
+    o += poll(40, 118, 74, '¿Peli o serie?', 'Peli', 'Serie', 90, -8);
+    o += poll(288, 112, 78, '¿Sushi hoy?', 'Sí', 'No', 90, 7);
+    // deslizador de emoji
+    o += `<g transform="translate(150 166)"><rect width="100" height="22" rx="11" fill="#fff"/><rect x="10" y="9.5" width="80" height="3" rx="1.5" fill="url(#ig2)"/><circle cx="82" cy="11" r="6" fill="#fff" stroke="#e9dcff"/><text x="82" y="15" text-anchor="middle" font-size="10">😍</text></g>`;
+    // corazones subiendo
+    for (let i = 0; i < 10; i++) o += `<text class="sube" x="${(60 + r(i, 11) * 280).toFixed(0)}" y="200" font-size="${(9 + r(i, 12) * 8).toFixed(0)}" fill="${['#ff4d7a', '#ff7a96', '#ffc93c'][i % 3]}" style="animation-delay:-${(r(i, 13) * 6).toFixed(1)}s;animation-duration:${(5 + r(i, 14) * 3).toFixed(1)}s">♥</text>`;
+    return `<defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffc93c"/><stop offset=".5" stop-color="#ff4d7a"/><stop offset="1" stop-color="#9b5cff"/></linearGradient>
+      <linearGradient id="ig2" x1="0" x2="1"><stop offset="0" stop-color="#ff7a96"/><stop offset="1" stop-color="#9b5cff"/></linearGradient></defs>` + o;
+  }
+
   const ESC = {
     nosotros: { f: lego, suelo: 'lego' },
     fotos: { f: granja },
@@ -176,6 +256,9 @@
     restaurantes: { f: playa, suelo: 'arena', sinSol: true },
     musica: { f: escenario, suelo: 'escenario' },
     retos: { f: bloques, suelo: 'bloques', sinSol: true },
+    pelis: { f: instituto, suelo: 'pista' },
+    ruleta: { f: plataformas, suelo: 'ladrillos' },
+    juego: { f: encuestas },
   };
   window.SIN_SOL = Object.keys(ESC).filter(k => ESC[k].sinSol);
 
@@ -183,6 +266,8 @@
     if (t === 'nieve') return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 85Q25 80 50 84T100 84V100H0Z" fill="#fff"/><path d="M0 91Q30 87 60 90T100 89V100H0Z" fill="#e4ebfb"/></svg>`;
     if (t === 'arena') return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 85Q25 81 50 85T100 85V100H0Z" fill="#f6dfa0"/><path d="M0 91Q30 88 60 91T100 90V100H0Z" fill="#ecd08a"/></svg>`;
     if (t === 'escenario') return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 85H100V100H0Z" fill="#3a2350"/><path d="M0 85H100" stroke="#ff7ad1" stroke-width=".6"/><path d="M0 87.5H100" stroke="#ffd23f" stroke-width=".25" stroke-dasharray="1 2"/></svg>`;
+    if (t === 'pista') return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 85H100V100H0Z" fill="#e7a35d"/><path d="M0 85H100" stroke="#fff" stroke-width=".5"/>${Array.from({ length: 20 }, (_, i) => `<path d="M${i * 5} 85V100" stroke="#d18c4a" stroke-width=".25"/>`).join('')}</svg>`;
+    if (t === 'ladrillos') return `<div class="ladrillos"></div>`;
     if (t === 'lego') return `<div class="baseplate"></div>`;
     if (t === 'bloques') return `<div class="mcsuelo"></div>`;
     return '';
