@@ -123,6 +123,17 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 @keyframes cout{to{opacity:0;transform:translateY(-30px) scale(.95) rotate(1deg)}}
 .panel{background:rgb(255 255 255/.92);backdrop-filter:blur(10px);border-radius:28px;padding:18px clamp(16px,3vw,26px) 22px;box-shadow:0 18px 50px rgb(60 0 20/.18);overflow:auto;max-height:100%;overscroll-behavior:contain}
 .panel h2{font-size:clamp(30px,6vw,46px);color:var(--deep)}
+/* apartados plegados: se ve el paisaje y el apartado se abre con un botón */
+.panel .tg{float:right;position:sticky;top:0;z-index:5;margin:0 0 6px 10px;background:var(--rasp);color:#fff;border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;min-height:40px;box-shadow:0 4px 12px rgb(160 20 60/.25)}
+.panel.min{display:flex;align-items:center;gap:12px;width:fit-content;max-width:100%;margin:0 auto;padding:8px 8px 8px 20px;border-radius:999px;overflow:visible;cursor:pointer;background:rgb(255 255 255/.85);animation:minin .45s cubic-bezier(.2,1.4,.4,1)}
+.panel.min>*:not(h2):not(.tg){display:none!important}
+.panel.min h2{font-size:clamp(20px,5vw,26px);margin:0;white-space:nowrap}
+.panel.min .tg{order:2;float:none;position:static;margin:0}
+.panel.min .tg::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffc93c;margin-left:8px;vertical-align:middle;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.6);opacity:.5}}
+@keyframes minin{from{transform:scale(.9);opacity:0}}
+.panel:not(.min){animation:maxin .4s cubic-bezier(.2,1.2,.4,1)}
+@keyframes maxin{from{transform:translateY(-14px) scale(.96);opacity:.4}}
 .lede{color:var(--soft);margin:4px 0 14px}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin-top:16px;padding:14px;border:2px dashed var(--rasp);border-radius:20px}
 .form .full{grid-column:1/-1}
@@ -665,6 +676,7 @@ function go(i,instant){
   i=Math.max(0,Math.min(N-1,i));if(i===cur||busy)return;
   const prev=cur;cur=i;busy=!instant;
   const oldEl=prev>=0?$('#'+ST[prev][0]):null,newEl=$('#'+ST[i][0]);
+  if(typeof tgl==='function')tgl(newEl.querySelector('.panel'),true);
   document.querySelectorAll('.stop').forEach(s=>s.classList.remove('on','out'));
   if(oldEl&&!instant)oldEl.classList.add('out');
   const t=instant?'none':'';
@@ -895,6 +907,11 @@ async function subirFotos(files){
 }
 document.addEventListener('change',e=>{if(e.target.id==='addF'){subirFotos([...e.target.files]);e.target.value=''}});
 cargar();setInterval(()=>{if(!document.hidden&&!dr)cargar()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar()});
+function tgl(p,min){const b=p&&p.querySelector(':scope>.tg');if(!b)return;p.classList.toggle('min',min);b.textContent=min?'Abrir ▾':'Cerrar ▴';b.setAttribute('aria-expanded',String(!min));if(!min){p.scrollTop=0;setTimeout(()=>dispatchEvent(new Event('resize')),30)}}
+document.querySelectorAll('.stop .panel').forEach(p=>{const b=document.createElement('button');b.className='tg';b.type='button';p.prepend(b);tgl(p,true)});
+document.addEventListener('click',e=>{const p=e.target.closest('.panel');if(!p)return;
+  if(p.classList.contains('min')){e.stopImmediatePropagation();e.preventDefault();tgl(p,false);return}
+  if(e.target.closest('.tg')&&e.target.closest('.tg').parentElement===p){e.stopImmediatePropagation();tgl(p,true)}},true);
 window.APP={S,$,E,ls,enviar,toast,hearts,him,her,go,ST,hooks:[],cur:()=>cur};
 /* ---------- arranque ---------- */
 all();setInterval(tick,1000);
