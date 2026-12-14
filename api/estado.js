@@ -1,6 +1,8 @@
 import { leer, guardar, codigoOk } from './_estado.js';
 
 const txt = v => String(v ?? '').slice(0, 200).trim();
+const num = (v, lo, hi) => { if (v === null || v === undefined || v === '') return null; const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+const limpiaResto = a => ({ t: txt(a.t), c: txt(a.c), lat: num(a.lat, 34, 46), lon: num(a.lon, -10, 6), s: a.s ? 1 : 0, r: Math.max(0, Math.min(5, a.r | 0)) });
 const okSpot = u => typeof u === 'string' && /^https:\/\/open\.spotify\.com\//.test(u);
 const esFoto = s => typeof s === 'string' && (/^fotos\/[\w.-]+$/.test(s) || /^https:\/\/[\w-]+\.public\.blob\.vercel-storage\.com\//.test(s));
 
@@ -17,6 +19,9 @@ function aplicar(e, op, a) {
     case 'song_add': { const t = txt(a.t); if (t && !e.rsongs.some(s => s.t.toLowerCase() === t.toLowerCase())) e.rsongs.push({ t, a: txt(a.a), u: okSpot(a.u) ? a.u : '' }); break; }
     case 'artist_add': { const t = txt(a.t); if (t && !e.rartists.some(s => s.t.toLowerCase() === t.toLowerCase())) e.rartists.push({ t, u: okSpot(a.u) ? a.u : '' }); break; }
     case 'artist_del': e.rartists = e.rartists.filter(s => s.t !== a.t); break;
+    case 'resto_add': { const t = txt(a.t); if (t && !e.restos.some(r => r.t.toLowerCase() === t.toLowerCase())) e.restos.push(limpiaResto(a)); break; }
+    case 'resto_set': { const r = e.restos.find(r => r.t === a.t); if (r) { if (a.s !== undefined) r.s = a.s ? 1 : 0; if (a.r !== undefined) r.r = Math.max(0, Math.min(5, a.r | 0)); } break; }
+    case 'resto_del': e.restos = e.restos.filter(r => r.t !== a.t); break;
     case 'song_del': e.rsongs = e.rsongs.filter(s => s.t !== a.t); break;
     case 'idea_add': { const t = txt(a.t); if (t && !e.ideas.some(s => s.t.toLowerCase() === t.toLowerCase())) e.ideas.push({ t }); break; }
     case 'idea_del': e.ideas = e.ideas.filter(s => s.t !== a.t); break;
@@ -35,6 +40,7 @@ function limpiarSemilla(s) {
     plans: (s.plans || []).map(p => ({ t: txt(p.t), d: p.d ? 1 : 0 })),
     photos: (s.photos || []).filter(p => esFoto(p.src)).map(p => ({ src: p.src, c: txt(p.c) })),
     rartists: (s.rartists || []).map(x => ({ t: txt(x.t), u: okSpot(x.u) ? x.u : '' })).filter(x => x.t),
+    restos: (s.restos || []).map(limpiaResto).filter(x => x.t),
     rsongs: (s.rsongs || []).map(x => ({ t: txt(x.t), a: txt(x.a), u: okSpot(x.u) ? x.u : '' })).filter(x => x.t),
     ideas: (s.ideas || []).map(x => ({ t: txt(x.t) })).filter(x => x.t),
     scores: {},
@@ -52,7 +58,7 @@ export default async function handler(req, res) {
     let { estado, blobs } = await leer();
     const semilla = limpiarSemilla(body.semilla || {});
     if (!estado) estado = semilla;
-    for (const k of ['movies', 'coupons', 'plans', 'photos', 'rsongs', 'rartists', 'ideas', 'scores']) if (estado[k] === undefined) estado[k] = semilla[k];
+    for (const k of ['movies', 'coupons', 'plans', 'photos', 'rsongs', 'rartists', 'ideas', 'scores', 'restos']) if (estado[k] === undefined) estado[k] = semilla[k];
     if (estado.next === undefined) estado.next = null;
     if (body.op) aplicar(estado, body.op, body.args || {});
     estado = await guardar(estado, blobs);
