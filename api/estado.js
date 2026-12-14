@@ -15,6 +15,8 @@ function aplicar(e, op, a) {
     case 'photo_add': if (esFoto(a.src) && !e.photos.some(p => p.src === a.src)) e.photos.push({ src: a.src, c: txt(a.c) }); break;
     case 'photo_del': e.photos = e.photos.filter(p => p.src !== a.src); break;
     case 'song_add': { const t = txt(a.t); if (t && !e.rsongs.some(s => s.t.toLowerCase() === t.toLowerCase())) e.rsongs.push({ t, a: txt(a.a), u: okSpot(a.u) ? a.u : '' }); break; }
+    case 'artist_add': { const t = txt(a.t); if (t && !e.rartists.some(s => s.t.toLowerCase() === t.toLowerCase())) e.rartists.push({ t, u: okSpot(a.u) ? a.u : '' }); break; }
+    case 'artist_del': e.rartists = e.rartists.filter(s => s.t !== a.t); break;
     case 'song_del': e.rsongs = e.rsongs.filter(s => s.t !== a.t); break;
     case 'idea_add': { const t = txt(a.t); if (t && !e.ideas.some(s => s.t.toLowerCase() === t.toLowerCase())) e.ideas.push({ t }); break; }
     case 'idea_del': e.ideas = e.ideas.filter(s => s.t !== a.t); break;
@@ -32,6 +34,7 @@ function limpiarSemilla(s) {
     coupons: (s.coupons || []).map(c => ({ t: txt(c.t), u: c.u ? 1 : 0 })),
     plans: (s.plans || []).map(p => ({ t: txt(p.t), d: p.d ? 1 : 0 })),
     photos: (s.photos || []).filter(p => esFoto(p.src)).map(p => ({ src: p.src, c: txt(p.c) })),
+    rartists: (s.rartists || []).map(x => ({ t: txt(x.t), u: okSpot(x.u) ? x.u : '' })).filter(x => x.t),
     rsongs: (s.rsongs || []).map(x => ({ t: txt(x.t), a: txt(x.a), u: okSpot(x.u) ? x.u : '' })).filter(x => x.t),
     ideas: (s.ideas || []).map(x => ({ t: txt(x.t) })).filter(x => x.t),
     scores: {},
@@ -49,7 +52,7 @@ export default async function handler(req, res) {
     let { estado, blobs } = await leer();
     const semilla = limpiarSemilla(body.semilla || {});
     if (!estado) estado = semilla;
-    for (const k of ['movies', 'coupons', 'plans', 'photos', 'rsongs', 'ideas', 'scores']) if (estado[k] === undefined) estado[k] = semilla[k];
+    for (const k of ['movies', 'coupons', 'plans', 'photos', 'rsongs', 'rartists', 'ideas', 'scores']) if (estado[k] === undefined) estado[k] = semilla[k];
     if (estado.next === undefined) estado.next = null;
     if (body.op) aplicar(estado, body.op, body.args || {});
     estado = await guardar(estado, blobs);
