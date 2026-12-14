@@ -5,7 +5,7 @@
   if (!Array.isArray(S.restos)) S.restos = [];
   const CASA = [1.81, 41.235]; // Sitges
   const CAT = ['08', '17', '25', '43'];
-  let prov = null, paises = null, tab = 1, zona = 'cat', cargando = false;
+  let prov = null, paises = null, finos = [], tab = 1, zona = 'cat', cargando = false;
 
   const gmaps = r => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.t + ' ' + (r.c || ''));
   const corazones = n => '♥'.repeat(n) + '<span style="color:#e9c1cd">' + '♥'.repeat(5 - n) + '</span>';
@@ -13,7 +13,8 @@
   async function cargarMapa() {
     if (prov || cargando) return; cargando = true;
     try {
-      const [p, w] = await Promise.all([fetch('mapa/provincias.json').then(r => r.json()), fetch('mapa/countries-50m.json').then(r => r.json())]);
+      const [p, w, f] = await Promise.all([fetch('mapa/provincias.json').then(r => r.json()), fetch('mapa/countries-50m.json').then(r => r.json()), fetch('mapa/islas-andorra.json').then(r => r.json()).catch(() => ({ features: [] }))]);
+      finos = f.features;
       prov = topojson.feature(p, p.objects.provinces).features;
       paises = topojson.feature(w, w.objects.countries).features.filter(f => ['250', '020'].includes(f.id));
       pintarMapa();
@@ -28,26 +29,49 @@
       <circle r="18" cy="-10" fill="transparent"/></g>`;
   }
 
+  const ZONAS = {
+    cat: [[0.16, 40.52], [3.33, 42.86]],
+    casa: [[1.45, 41.1], [2.4, 41.55]],
+    and: [[1.40, 42.42], [1.79, 42.66]],
+    for: [[1.36, 38.63], [1.61, 38.80]],
+  };
+  const MARCO = { cat: 0.95, casa: 0.8, and: 0.75, for: 0.75 };
+  const enFormentera = r => r.lat != null && r.lat < 39.2 && r.lat > 38.5 && r.lon > 1.1 && r.lon < 1.8;
+  const ROSA = ['08', '17', '25', '43', '07'];
+
   function pintarMapa() {
     const svg = $('#rmap'); if (!svg) return;
-    const w = svg.clientWidth || 340, h = Math.round(w * (zona === 'cat' ? 0.95 : 0.8));
+    const w = svg.clientWidth || 340, h = Math.round(w * (MARCO[zona] || 0.8));
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.style.height = h + 'px';
     if (!window.d3 || !window.topojson) return;
     if (!prov) { svg.innerHTML = `<text x="${w / 2}" y="${h / 2}" text-anchor="middle" fill="#8a4560" font-weight="800">Cargando el mapa…</text>`; cargarMapa(); return; }
-    const caja = zona === 'cat' ? [[0.16, 40.52], [3.33, 42.86]] : [[1.45, 41.1], [2.4, 41.55]];
-    const pr = d3.geoMercator().fitExtent([[10, 10], [w - 10, h - 10]], { type: 'MultiPoint', coordinates: caja });
+    const pr = d3.geoMercator().fitExtent([[10, 10], [w - 10, h - 10]], { type: 'MultiPoint', coordinates: ZONAS[zona] });
     const path = d3.geoPath(pr);
-    let out = paises.map(f => `<path class="land" d="${path(f) || ''}"/>`).join('');
-    out += prov.map(f => `<path class="${CAT.includes(f.id) ? 'cat' : 'land'}" d="${path(f) || ''}"/>`).join('');
+    const tierra = path => paises.map(f => `<path class="${f.id === '020' ? 'cat' : 'land'}" d="${path(f) || ''}"/>`).join('')
+      + prov.map(f => `<path class="${ROSA.includes(f.id) ? 'cat' : 'land'}" d="${path(f) || ''}"/>`).join('');
+    let out = tierra(path) + finos.map(f => `<path class="cat fino" d="${path(f) || ''}"/>`).join('');
+    const etiqueta = (n, ll, prj) => { const p = (prj || pr)(ll); return `<text class="lbl" x="${p[0]}" y="${p[1]}" text-anchor="middle">${n}</text>`; };
     if (zona === 'cat') {
-      [['Girona', [2.6, 42.12]], ['Barcelona', [1.95, 41.72]], ['Lleida', [1.05, 41.85]], ['Tarragona', [0.95, 41.1]]].forEach(([n, ll]) => {
-        const p = pr(ll); out += `<text class="lbl" x="${p[0]}" y="${p[1]}" text-anchor="middle">${n}</text>`;
-      });
+      [['Girona', [2.6, 42.12]], ['Barcelona', [1.95, 41.72]], ['Lleida', [1.05, 41.85]], ['Tarragona', [0.95, 41.1]], ['Andorra', [1.55, 42.72]]].forEach(([n, ll]) => { out += etiqueta(n, ll); });
+    }
+    if (zona === 'and') out += etiqueta('Andorra', [1.58, 42.6]);
+    if (zona === 'for') out += etiqueta('Formentera', [1.5, 38.76]);
+    // recuadro pequeño con Formentera abajo a la derecha (en el mapa de Cataluña)
+    let pr2 = null;
+    if (zona === 'cat') {
+      const x0 = Math.round(w * 0.6), y0 = Math.round(h * 0.72), x1 = w - 12, y1 = h - 12;
+      pr2 = d3.geoMercator().fitExtent([[x0 + 8, y0 + 18], [x1 - 8, y1 - 6]], { type: 'MultiPoint', coordinates: ZONAS.for });
+      const path2 = d3.geoPath(pr2);
+      out += `<defs><clipPath id="rclip"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="12"/></clipPath></defs>
+        <rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="12" fill="#cfeaf7" stroke="#fff" stroke-width="3"/>
+        <g clip-path="url(#rclip)">${(finos.length ? finos.filter(f => f.id !== 'AD') : prov.filter(f => f.id === '07')).map(f => `<path class="cat fino" d="${path2(f) || ''}"/>`).join('')}</g>
+        <text class="lbl" x="${x0 + 10}" y="${y0 + 14}">Formentera</text>`;
     }
     const c = pr(CASA);
-    out += `<g transform="translate(${c[0]} ${c[1]})"><circle class="home" r="4"/><text x="7" y="13" font-size="10" font-weight="800" fill="#3a0a1e">casa</text></g>`;
+    if (zona === 'cat' || zona === 'casa') out += `<g transform="translate(${c[0]} ${c[1]})"><circle class="home" r="4"/><text x="7" y="13" font-size="10" font-weight="800" fill="#3a0a1e">casa</text></g>`;
     // primero los de la otra pestaña (en pequeño), luego los de esta
-    const lista = S.restos.map((r, i) => ({ r, i, p: r.lat != null ? pr([r.lon, r.lat]) : null })).filter(o => o.p && o.p[0] > -20 && o.p[1] > -20 && o.p[0] < w + 20 && o.p[1] < h + 20);
+    const donde = r => r.lat == null ? null : (pr2 && enFormentera(r) ? pr2 : pr)([r.lon, r.lat]);
+    const lista = S.restos.map((r, i) => ({ r, i, p: donde(r) })).filter(o => o.p && o.p[0] > -20 && o.p[1] > -20 && o.p[0] < w + 20 && o.p[1] < h + 20);
     lista.forEach((a, k) => lista.forEach((b, j) => { if (j > k && Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]) < 14) { b.p = [b.p[0] + 14, b.p[1] - 4]; } }));
     lista.filter(o => o.r.s !== tab).forEach(o => { out += `<g opacity=".35" style="pointer-events:none">${pin(o.p[0], o.p[1], o.r, o.i)}</g>`; });
     lista.filter(o => o.r.s === tab).forEach(o => { out += pin(o.p[0], o.p[1], o.r, o.i); });
