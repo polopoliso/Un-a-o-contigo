@@ -51,6 +51,25 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 @keyframes cl{from{translate:0}to{translate:-40vw}}
 #tint{position:absolute;inset:0;background:#1a1240;opacity:0;transition:opacity 1.4s;pointer-events:none;mix-blend-mode:multiply}
 .prop{position:absolute;bottom:11vh}
+/* paisajes de cada parada (js/escenas.js) */
+.esc,.suelo{position:absolute;bottom:0;width:100vw;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8vw,#000 92vw,transparent);mask-image:linear-gradient(90deg,transparent,#000 8vw,#000 92vw,transparent)}
+.esc{height:62vh}.suelo{height:100%}
+.esc svg,.suelo svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.baseplate,.mcsuelo{position:absolute;left:0;right:0;bottom:0;height:15.5vh}
+.baseplate{border-top:4px solid #74d26f;background:radial-gradient(circle at 11px 11px,#6fcf6c 0 4.5px,#3f963f 5.2px,transparent 5.8px) 0 0/22px 22px,#55b355}
+.mcsuelo{background:linear-gradient(#5fbf3f,#5fbf3f) 0 0/100% 12px no-repeat,linear-gradient(90deg,#4ea532 50%,transparent 0) 0 0/24px 6px repeat-x,linear-gradient(90deg,rgb(0 0 0/.1) 50%,transparent 0) 0 0/36px 36px,linear-gradient(rgb(0 0 0/.07) 50%,transparent 0) 0 0/36px 36px,#8a5a35}
+.copo{animation:copo 7s linear infinite}
+@keyframes copo{from{transform:translateY(-30px)}to{transform:translateY(190px)}}
+.tabla{animation:tabla 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes tabla{50%{transform:translateY(2.5px) rotate(-1.5deg)}}
+.silla{animation:silla 2.6s ease-in-out infinite}@keyframes silla{50%{transform:translateX(1.5px)}}
+.huevo{animation:huevo 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes huevo{50%{transform:scale(1.05) rotate(4deg)}}
+.ola{animation:ola 3s ease-in-out infinite}@keyframes ola{50%{opacity:.2;transform:translateX(4px)}}
+.foco{animation:foco 4s ease-in-out infinite}@keyframes foco{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+.mano{animation:mano .9s ease-in-out infinite}@keyframes mano{50%{transform:rotate(-25deg)}}
+.bum{animation:bum .45s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes bum{50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.copo,.tabla,.silla,.huevo,.ola,.foco,.mano,.bum{animation:none}}
+
 .prop svg{height:auto;max-width:28vw;display:block}
 .float{animation:fl 3.5s ease-in-out infinite}
 .spinp{animation:spinp 6s linear infinite}@keyframes spinp{to{transform:rotate(360deg)}}@keyframes fl{50%{transform:translateY(-12px)}}
@@ -65,6 +84,7 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 <div class="layer" id="Lc"></div>
 <div class="layer" id="Lf"></div>
 <div class="layer" id="Lm"></div>
+<div class="layer" id="Lt"></div>
 <div class="layer" id="Ln"></div>
 <div id="tint"></div>
 </div>
@@ -122,7 +142,8 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 <style>
 .stage{position:fixed;z-index:10;left:50%;top:66px;bottom:calc(6vh + clamp(64px,11vh,120px) * 1.25 + 10px);width:min(760px,calc(100vw - 24px));transform:translateX(-50%);pointer-events:none}
 .stop{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-start;pointer-events:none;opacity:0;visibility:hidden}
-.stop.on{pointer-events:auto;visibility:visible;animation:cin .75s cubic-bezier(.2,1.3,.4,1) forwards}
+.stop.on>*{pointer-events:auto}
+.stop.on{pointer-events:none;visibility:visible;animation:cin .75s cubic-bezier(.2,1.3,.4,1) forwards}
 .stop.out{visibility:visible;animation:cout .4s ease-in forwards}
 @keyframes cin{from{opacity:0;transform:translateY(40px) scale(.9) rotate(-2deg)}to{opacity:1;transform:none}}
 @keyframes cout{to{opacity:0;transform:translateY(-30px) scale(.95) rotate(1deg)}}
@@ -627,12 +648,12 @@ const ST=[
  ['inicio','Inicio','#ffb8a8','#ffe9ec',0,18,62],
  ['nosotros','Así somos','#ffc7b8','#fff1e6',0,26,40],
  ['fotos','Fotos','#8fd3ff','#e6f7ff',0,38,16],
- ['viajes','Viajes','#6cc6ff','#dff3ff',0,52,10],
- ['restaurantes','Restaurantes','#ffcf8a','#fff4dc',0,58,14],
+ ['viajes','Viajes','#7cc8ff','#eef8ff',0,52,10],
+ ['restaurantes','Restaurantes','#7fd0ff','#fff0c9',0,58,14],
  ['pelis','Pelis','#9fc9ff','#ffe7c7',0,64,20],
- ['musica','Música','#ff8a65','#ffd29c',.15,78,48],
+ ['musica','Música','#2b1650','#7a3f8f',.5,78,20],
  ['ruleta','Ruleta','#ff8fb1','#ffd9c2',.1,84,56],
- ['retos','Retos','#8a6fd1','#ffb8cc',.25,88,66],
+ ['retos','Retos','#6fa6ff','#c7dcff',0,88,66],
  ['juego','Juego','#6b4c9a','#f58fa8',.35,90,74],
  ['premio','Premio','#1b1846','#4a3477',.6,50,14],
  ['vales','Vales','#151238','#3d2c66',.65,62,12],
@@ -643,7 +664,7 @@ const PK=HOY.getFullYear()===2026?'':'-'+HOY.getFullYear(); // cada año hay que
 const HIDX=ANIV?[]:ST.map((s,i)=>['juego','premio'].includes(s[0])?i:-1).filter(i=>i>=0);
 HIDX.slice().reverse().forEach(i=>ST.splice(i,1));
 const N=ST.length;
-['Lc','Lf','Lm','Ln'].forEach(id=>{$('#'+id).style.width=(N*100)+'vw'});
+['Lc','Lf','Lm','Lt','Ln'].forEach(id=>{$('#'+id).style.width=(N*100)+'vw'});
 // estrellas
 $('#stars').innerHTML=Array.from({length:60},(_,i)=>`<i style="left:${(i*37.3)%100}%;top:${(i*53.7)%100}%;animation-delay:-${(i%7)*.4}s;transform:scale(${.6+i%3*.4})"></i>`).join('');
 // nubes
@@ -658,8 +679,8 @@ const PROPS=[
  `<svg viewBox="0 0 120 200" width="90"><path d="M60 200V90" stroke="#8a5a2b" stroke-width="3"/>${[['#e2325a',40,60],['#ffc93c',78,48],['#ff7a96',58,30]].map(b=>`<path d="M60 120L${b[1]} ${b[2]+30}" stroke="#fff" stroke-width="1.5"/><ellipse class="float" cx="${b[1]}" cy="${b[2]}" rx="17" ry="21" fill="${b[0]}"/>`).join('')}</svg>`,
  `<svg viewBox="0 0 140 200" width="150"><rect x="62" y="110" width="16" height="90" rx="6" fill="#8a5a2b"/><circle cx="70" cy="80" r="56" fill="#4fa35c"/><circle cx="40" cy="96" r="30" fill="#5fb86a"/><circle cx="102" cy="92" r="30" fill="#5fb86a"/><path d="M70 150c-6-6 0-13 5-8 5-5 11 2 5 8l-5 5z" fill="#e2325a"/></svg>`,
  `<svg viewBox="0 0 220 160" width="220"><path d="M10 160V30M210 160V30" stroke="#8a5a2b" stroke-width="5"/><path d="M10 34Q110 70 210 34" stroke="#3a0a1e" stroke-width="1.5" fill="none"/>${[40,80,120,160].map((x,i)=>`<g transform="translate(${x} ${46+Math.sin(i)*6}) rotate(${i%2?6:-6})"><rect x="-15" y="0" width="30" height="36" fill="#fff"/><rect x="-12" y="3" width="24" height="22" fill="${['#ffd0dc','#cdeef7','#ffe8a6','#d6f0d4'][i]}"/></g>`).join('')}</svg>`,
- `<svg viewBox="0 0 160 200" width="140"><rect x="76" y="120" width="8" height="80" fill="#8a5a2b"/><rect x="20" y="112" width="120" height="10" rx="5" fill="#fff"/><path d="M30 112a50 50 0 0 1 100 0z" fill="#ffc93c"/><path d="M44 104a36 36 0 0 1 30-34" stroke="#fff3b0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="80" cy="58" r="7" fill="#e8a800"/><g class="float"><path d="M118 40c-6-6 0-13 5-8 5-5 11 2 5 8l-5 5z" fill="#e2325a"/></g><path d="M14 200V150M8 150v14a6 6 0 0 0 12 0v-14M14 150v12M146 200v-50c-8 4-10 18-2 26" stroke="#a3123f" stroke-width="3" fill="none"/></svg>`,
  `<svg viewBox="0 0 120 200" width="110"><rect x="56" y="40" width="8" height="160" fill="#8a5a2b"/><path d="M64 50h46l8 10-8 10H64z" fill="#ff9f43"/><path d="M56 82H14l-8 10 8 10h42z" fill="#7fd0e8"/><path d="M64 114h40l8 10-8 10H64z" fill="#ffc93c"/></svg>`,
+ `<svg viewBox="0 0 160 200" width="140"><rect x="76" y="120" width="8" height="80" fill="#8a5a2b"/><rect x="20" y="112" width="120" height="10" rx="5" fill="#fff"/><path d="M30 112a50 50 0 0 1 100 0z" fill="#ffc93c"/><path d="M44 104a36 36 0 0 1 30-34" stroke="#fff3b0" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="80" cy="58" r="7" fill="#e8a800"/><g class="float"><path d="M118 40c-6-6 0-13 5-8 5-5 11 2 5 8l-5 5z" fill="#e2325a"/></g><path d="M14 200V150M8 150v14a6 6 0 0 0 12 0v-14M14 150v12M146 200v-50c-8 4-10 18-2 26" stroke="#a3123f" stroke-width="3" fill="none"/></svg>`,
  `<svg viewBox="0 0 160 200" width="140"><rect x="10" y="60" width="140" height="140" rx="8" fill="#a3123f"/><rect x="22" y="72" width="116" height="40" rx="6" fill="#ffc93c"/>${[30,50,70,90,110,130].map(x=>`<circle cx="${x}" cy="66" r="4" fill="#fff3b0"/>`).join('')}<text x="80" y="99" text-anchor="middle" font-family="Caprasimo,serif" font-size="22" fill="#a3123f">CINE</text><rect x="56" y="140" width="48" height="60" rx="6" fill="#3a0a1e"/><path d="M110 130l10 60h20l10-60z" fill="#fff" stroke="#e2325a" stroke-width="3"/><circle cx="122" cy="126" r="7" fill="#fff3d0"/><circle cx="134" cy="124" r="7" fill="#fff3d0"/><circle cx="128" cy="118" r="7" fill="#fff3d0"/></svg>`,
  `<svg viewBox="0 0 140 200" width="120"><g class="float" fill="#a3123f"><path d="M30 100V40l40-10v56" stroke="#a3123f" stroke-width="5" fill="none"/><ellipse cx="22" cy="100" rx="10" ry="8"/><ellipse cx="62" cy="88" rx="10" ry="8"/></g><g class="float" style="animation-delay:-1.5s" fill="#ffc93c"><path d="M110 150V100" stroke="#ffc93c" stroke-width="5"/><ellipse cx="102" cy="150" rx="10" ry="8"/><path d="M110 100q14 6 12 22" stroke="#ffc93c" stroke-width="5" fill="none"/></g></svg>`,
  `<svg viewBox="0 0 160 200" width="130"><path d="M80 110L50 200M80 110L110 200" stroke="#8a5a2b" stroke-width="6"/><g class="spinp" style="transform-origin:80px 80px">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M80 80L${80+56*Math.cos(i*Math.PI/4)} ${80+56*Math.sin(i*Math.PI/4)}A56 56 0 0 1 ${80+56*Math.cos((i+1)*Math.PI/4)} ${80+56*Math.sin((i+1)*Math.PI/4)}Z" fill="${['#e2325a','#ffc93c','#ff7a96','#8fd694'][i%4]}"/>`).join('')}</g><circle cx="80" cy="80" r="10" fill="#fff"/><path d="M80 14l-8-14h16z" fill="#3a0a1e"/></svg>`,
@@ -681,7 +702,7 @@ function hearts(x,y,n){for(let i=0;i<(n||8);i++){const h=document.createElement(
 function sky(i){
   const s=ST[i],w=$('#world');w.style.setProperty('--s1',s[2]);w.style.setProperty('--s2',s[3]);
   $('#tint').style.opacity=s[4]*.55;$('#stars').style.opacity=s[4]>.3?1:0;
-  const night=s[4]>.3;$('#sunE').style.cssText=`left:${s[5]}%;top:${night?90:s[6]}%;opacity:${night?0:1}`;$('#moonE').style.cssText=`left:${night?s[5]:s[5]}%;top:${night?s[6]:90}%;opacity:${night?1:0}`;
+  const night=s[4]>.3,sinSol=(window.SIN_SOL||[]).includes(s[0]);$('#sunE').style.cssText=`left:${s[5]}%;top:${night||sinSol?90:s[6]}%;opacity:${night||sinSol?0:1}`;$('#moonE').style.cssText=`left:${night?s[5]:s[5]}%;top:${night?s[6]:90}%;opacity:${night?1:0}`;
   $('#plane').classList.toggle('go',s[0]==='viajes');
 }
 function go(i,instant){
@@ -692,7 +713,7 @@ function go(i,instant){
   document.querySelectorAll('.stop').forEach(s=>s.classList.remove('on','out'));
   if(oldEl&&!instant)oldEl.classList.add('out');
   const t=instant?'none':'';
-  [['Lc',.15],['Lf',.3],['Lm',.6],['Ln',1]].forEach(([id,k])=>{const l=$('#'+id);l.style.transition=t;l.style.transform=`translateX(${-i*100*k}vw)`});
+  [['Lc',.15],['Lf',.3],['Lm',.6],['Lt',1],['Ln',1]].forEach(([id,k])=>{const l=$('#'+id);l.style.transition=t;l.style.transform=`translateX(${-i*100*k}vw)`});
   sky(i);
   if(!instant){$('#duo').classList.add('walk');}
   setTimeout(()=>{if(oldEl)oldEl.classList.remove('out');newEl.classList.add('on');$('#duo').classList.remove('walk');busy=false;
@@ -848,7 +869,7 @@ addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;
   if(cur===2&&(e.key==='ArrowUp'||e.key==='ArrowDown')){pi+=e.key==='ArrowDown'?1:-1;album();return}
   if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
 let dr=null;
-const LAY=[['Lc',.15],['Lf',.3],['Lm',.6],['Ln',1]];
+const LAY=[['Lc',.15],['Lf',.3],['Lm',.6],['Lt',1],['Ln',1]];
 addEventListener('pointerdown',e=>{if(busy||e.button>0||e.target.closest('button,a,input,select,.thumbs,#rv,#vm,.panel')&&!e.target.closest('.polar'))return;dr={x:e.clientX,y:e.clientY,dx:0,on:false,ph:!!e.target.closest('.polar')}});
 addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
   if(!dr.on){if(Math.abs(dx)<12)return;if(Math.abs(dy)>Math.abs(dx)){dr=null;return}dr.on=true;if(!dr.ph){LAY.forEach(([id])=>$('#'+id).style.transition='none');$('#duo').classList.add('walk');$('#'+ST[cur][0]).style.opacity=.55}}
@@ -932,6 +953,6 @@ go(start>0?start:0,true);
 }
 </script>
 <script src="js/d3-array.min.js"></script><script src="js/d3-geo.min.js"></script><script src="js/topojson-client.min.js"></script>
-<script src="js/mapa.js"></script><script src="js/ruleta.js"></script><script src="js/retos.js"></script><script src="js/restaurantes.js"></script>
+<script src="js/mapa.js"></script><script src="js/ruleta.js"></script><script src="js/retos.js"></script><script src="js/restaurantes.js"></script><script src="js/escenas.js"></script>
 </body>
 </html>

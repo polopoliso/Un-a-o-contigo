@@ -1,0 +1,199 @@
+/* Paisajes de fondo de cada parada, inspirados en el dibujo de Cecilu de «las cosas que nos unen»:
+   Lego, la granja del Hay Day, esquiar, playa con paddle surf, Guitar Hero y Minecraft.
+   Cada paisaje mide 400×240 y se recorta por los lados en el móvil (lo importante va en el centro). */
+(() => {
+  const A = window.APP; if (!A) return;
+  const r = (n, s = 1) => { let x = Math.sin(n * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); };
+
+  /* ---------- LEGO (Así somos) ---------- */
+  function lego() {
+    let o = '';
+    const fila = (alt, base, h, ancho, cols, y0) => {
+      alt.forEach((n, c) => {
+        for (let k = 0; k < n; k++) {
+          const x = c * ancho, y = y0 - (k + 1) * h, col = cols[(k + c) % cols.length];
+          o += `<rect x="${x + .5}" y="${y + .5}" width="${ancho - 1}" height="${h - 1}" rx="1.2" fill="${col}"/><rect x="${x + .5}" y="${y + h - 2.5}" width="${ancho - 1}" height="2" fill="#000" opacity=".08"/>`;
+          if (k === n - 1) for (const sx of [ancho * .28, ancho * .72]) o += `<rect x="${x + sx - 3}" y="${y - 3}" width="6" height="3.5" rx="1" fill="${col}"/><rect x="${x + sx - 3}" y="${y - 3}" width="6" height="1.2" fill="#fff" opacity=".35"/>`;
+        }
+      });
+    };
+    fila([5, 6, 7, 8, 9, 9, 8, 7, 7, 8, 10, 11, 11, 10, 9, 8, 8, 9, 10, 9, 8, 7, 6, 6, 7], 0, 9, 16, ['#a9dca0', '#9bd394'], 170);
+    fila([3, 4, 4, 5, 6, 5, 4, 3, 3, 4, 5, 4, 3, 3, 4, 5, 6, 6, 5, 4], 0, 11, 20, ['#62c062', '#55b356', '#6fcd6c'], 192);
+    // corazón de ladrillos rojos
+    const H = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000'];
+    H.forEach((f, y) => [...f].forEach((v, x) => { if (v === '1') { const X = 165 + x * 10, Y = 94 + y * 8; o += `<rect x="${X + .4}" y="${Y + .4}" width="9.2" height="7.2" rx="1" fill="${(x + y) % 2 ? '#e2325a' : '#f0436a'}"/>`; if (y === 0 || H[y - 1][x] !== '1') o += `<rect x="${X + 2.5}" y="${Y - 2}" width="5" height="2.6" rx=".8" fill="#f0436a"/>`; } }));
+    // árboles de Lego
+    const arbol = (x, y, s) => {
+      let t = `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-4" y="-22" width="8" height="22" fill="#9b5b2a"/><rect x="-4" y="-22" width="2.5" height="22" fill="#fff" opacity=".18"/>`;
+      [[26, -28], [21, -38], [16, -47], [10, -55]].forEach(([w, yy], i) => { t += `<rect x="${-w / 2}" y="${yy}" width="${w}" height="10" rx="2" fill="${i % 2 ? '#2f9a49' : '#38ad55'}"/><rect x="${-w / 2}" y="${yy}" width="${w}" height="2.5" rx="1" fill="#fff" opacity=".18"/>`; });
+      return t + '<rect x="-3" y="-60" width="6" height="5" rx="1" fill="#38ad55"/></g>';
+    };
+    o += arbol(118, 176, 1) + arbol(284, 178, 1.1) + arbol(40, 168, .8) + arbol(362, 168, .85);
+    // flores de una pieza
+    [[140, 182, '#ffd23f'], [262, 184, '#ff7a96'], [210, 186, '#4b8bff'], [88, 184, '#ff7a96'], [330, 184, '#ffd23f']].forEach(([x, y, c]) => {
+      o += `<path d="M${x} ${y}v-10" stroke="#2f9a49" stroke-width="2"/><circle cx="${x}" cy="${y - 12}" r="4.5" fill="${c}"/><circle cx="${x}" cy="${y - 12}" r="1.8" fill="#fff" opacity=".7"/>`;
+    });
+    return o;
+  }
+
+  /* ---------- GRANJA (Fotos) ---------- */
+  function granja() {
+    let o = `<path d="M0 132Q60 110 130 122T260 116T400 124V240H0Z" fill="#b7e07c"/>
+      <path d="M0 150Q80 128 170 142T400 138V240H0Z" fill="#f4cf5d"/>`;
+    for (let i = 0; i < 18; i++) o += `<path d="M${-20 + i * 24} 240Q${10 + i * 22} 190 ${30 + i * 21} 146" stroke="#e2b742" stroke-width="2" fill="none" opacity=".7"/>`;
+    o += `<path d="M0 168Q100 156 200 164T400 160V240H0Z" fill="#8fd16b"/>`;
+    // granero rojo
+    o += `<g transform="translate(232 98)">
+      <path d="M-6 30L18 6H70L94 30Z" fill="#8f2a2a"/><path d="M-2 30L20 10H68L90 30Z" fill="#b73534"/>
+      <rect x="0" y="30" width="88" height="56" fill="#d9413c"/><rect x="0" y="30" width="88" height="5" fill="#000" opacity=".12"/>
+      <rect x="28" y="48" width="32" height="38" fill="#fff"/><rect x="31" y="51" width="26" height="35" fill="#b73534"/><path d="M31 51L57 86M57 51L31 86" stroke="#fff" stroke-width="3"/>
+      <rect x="35" y="14" width="18" height="12" fill="#fff"/><rect x="37.5" y="16.5" width="13" height="9.5" fill="#5a2a1a"/>
+      <rect x="-1" y="29" width="90" height="3" fill="#fff"/></g>
+      <g transform="translate(330 92)"><rect x="0" y="16" width="26" height="76" fill="#c9cfd8"/><path d="M0 16Q13 -4 26 16Z" fill="#9aa5b4"/>${[30, 46, 62, 78].map(y => `<rect x="0" y="${y}" width="26" height="2" fill="#a9b2bf"/>`).join('')}</g>`;
+    // valla
+    let v = ''; for (let x = 96; x < 400; x += 14) v += `<rect x="${x}" y="164" width="4" height="22" rx="1" fill="#fff"/>`;
+    o += `<g>${v}<rect x="94" y="168" width="306" height="3.5" fill="#fff"/><rect x="94" y="177" width="306" height="3.5" fill="#fff"/></g>`;
+    // balas de paja
+    [[150, 176], [176, 180], [300, 180]].forEach(([x, y]) => { o += `<g transform="translate(${x} ${y})"><circle r="11" fill="#f2c94c"/><circle r="11" fill="none" stroke="#d9a92f" stroke-width="1.5"/><path d="M0 0m-7 0a7 7 0 1 0 7 -7a5 5 0 1 0 -5 5" stroke="#d9a92f" stroke-width="1.5" fill="none"/></g>`; });
+    // manzano
+    o += `<g transform="translate(118 170)"><rect x="-3.5" y="-26" width="7" height="26" fill="#8a5a2b"/><circle cx="0" cy="-36" r="18" fill="#4fae4c"/><circle cx="-12" cy="-28" r="11" fill="#5cbc57"/><circle cx="12" cy="-29" r="12" fill="#5cbc57"/>${[[-8, -38], [6, -42], [10, -26], [-4, -24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#e2325a"/>`).join('')}</g>`;
+    return o;
+  }
+
+  /* ---------- NIEVE Y ESQUÍ (Viajes) ---------- */
+  function nieve() {
+    let o = `<path d="M-10 150L60 70L95 105L150 40L205 100L250 60L320 130L360 90L410 150V240H-10Z" fill="#b9c4ec"/>
+      <path d="M60 70L46 86L56 84L63 92L72 82ZM150 40L132 62L144 58L152 68L162 58L170 64ZM250 60L236 76L247 74L254 82L262 74ZM360 90L350 102L360 100L368 106Z" fill="#fff"/>
+      <path d="M150 40L205 100L250 60L320 130L410 150V240H200Z" fill="#a5b1e3" opacity=".6"/>
+      <path d="M-10 160Q70 120 150 132Q230 112 300 128Q360 118 410 140V240H-10Z" fill="#fff"/>
+      <path d="M150 132Q230 112 300 128Q360 118 410 140V240H230Z" fill="#e4ebfb"/>`;
+    // pistas de esquí
+    o += `<path d="M196 118Q180 132 204 142T190 166T214 186" stroke="#c9d6f4" stroke-width="2.4" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/>
+      <path d="M262 124Q250 140 270 150T258 176" stroke="#c9d6f4" stroke-width="2.4" fill="none" stroke-dasharray="1 5" stroke-linecap="round"/>`;
+    // telesilla
+    o += `<path d="M104 154L262 62" stroke="#5b5f74" stroke-width="1.3"/><rect x="100" y="150" width="4" height="34" fill="#5b5f74"/><rect x="260" y="58" width="4" height="30" fill="#5b5f74"/>`;
+    [0.25, 0.55, 0.82].forEach((t, i) => { const x = 104 + 158 * t, y = 154 - 92 * t; o += `<g class="silla" style="animation-delay:-${i * 2}s"><path d="M${x} ${y}v8" stroke="#5b5f74" stroke-width="1.2"/><path d="M${x - 6} ${y + 8}h12v6h-12z" fill="${['#e2325a', '#ffc93c', '#4b8bff'][i]}"/></g>`; });
+    // pinos nevados
+    const pino = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2" y="-6" width="4" height="6" fill="#7a4a2a"/><path d="M0 -44L-14 -18H-8L-18 -6H18L8 -18H14Z" fill="#2f7d5b"/><path d="M0 -44L-7 -31Q0 -28 7 -31ZM-10 -19Q0 -15 10 -19L8 -18H-8Z" fill="#fff"/></g>`;
+    o += pino(126, 176, 1) + pino(140, 182, .8) + pino(296, 176, 1.1) + pino(316, 182, .85) + pino(30, 160, .8) + pino(380, 164, .9) + pino(60, 168, .7);
+    // esquís clavados en la nieve
+    o += `<g transform="translate(166 188)"><g transform="rotate(-14)"><rect x="-4" y="-58" width="8" height="58" rx="4" fill="#e2325a"/><rect x="-4" y="-58" width="3" height="58" rx="1.5" fill="#fff" opacity=".35"/></g>
+      <g transform="rotate(12)"><rect x="-4" y="-56" width="8" height="56" rx="4" fill="#ffc93c"/><rect x="-4" y="-56" width="3" height="56" rx="1.5" fill="#fff" opacity=".4"/></g>
+      <path d="M14 0L24 -46M22 0L30 -44" stroke="#3b3f55" stroke-width="2"/><circle cx="16" cy="-4" r="3.5" fill="none" stroke="#3b3f55" stroke-width="1.4"/><circle cx="23.5" cy="-4" r="3.5" fill="none" stroke="#3b3f55" stroke-width="1.4"/>
+      <ellipse cx="6" cy="0" rx="26" ry="4" fill="#dfe7fb"/></g>`;
+    // copos
+    for (let i = 0; i < 26; i++) o += `<circle class="copo" cx="${(r(i) * 400).toFixed(0)}" cy="${(r(i, 2) * 150).toFixed(0)}" r="${(1 + r(i, 3) * 1.8).toFixed(1)}" fill="#fff" style="animation-duration:${(5 + r(i, 4) * 5).toFixed(1)}s;animation-delay:-${(r(i, 5) * 9).toFixed(1)}s"/>`;
+    return o;
+  }
+
+  /* ---------- PLAYA CON PADDLE SURF (Restaurantes) ---------- */
+  function playa() {
+    let o = `<g transform="translate(-12 18)"><g class="huevo"><path d="M224 92Q218 74 238 72Q252 62 262 76Q278 78 274 94Q282 110 262 112Q248 122 236 110Q218 110 224 92Z" fill="#fff"/><circle cx="248" cy="92" r="11" fill="#ffc93c"/><circle cx="244" cy="88" r="3.5" fill="#fff3b0"/></g></g>
+      <path d="M0 116H400V240H0Z" fill="#4fbbe6"/><path d="M0 116H400V128H0Z" fill="#7fd0ef"/>
+      <path d="M300 116Q320 106 350 110T400 112V116H300Z" fill="#eadba8"/><rect x="368" y="96" width="5" height="16" fill="#fff"/><path d="M366 96h9l-4.5-6z" fill="#e2325a"/>
+      <path d="M0 116Q30 108 60 113T110 116Z" fill="#d9ca96"/>`;
+    for (let i = 0; i < 14; i++) o += `<path class="ola" d="M${(r(i, 7) * 380).toFixed(0)} ${(128 + r(i, 8) * 30).toFixed(0)}q5 -3 10 0" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8" style="animation-delay:-${(r(i, 9) * 3).toFixed(1)}s"/>`;
+    // tabla de paddle surf con remo
+    o += `<g class="tabla"><ellipse cx="200" cy="152" rx="46" ry="7" fill="#2a8fbd" opacity=".35"/>
+      <path d="M156 148Q200 138 248 146Q252 150 246 152Q200 158 158 154Q150 151 156 148Z" fill="#ff7a96"/><path d="M162 149Q200 142 240 148" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M186 150L166 106" stroke="#5b3a22" stroke-width="2.6" stroke-linecap="round"/><path d="M168 110l-6 -16q-3 -2 -4 1l3 17q2 3 7 -2z" fill="#ffc93c"/></g>`;
+    o += `<path d="M0 166Q100 156 200 162T400 160V240H0Z" fill="#f6dfa0"/><path d="M0 170Q100 162 200 168T400 166" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>`;
+    // chiringuito
+    o += `<g transform="translate(110 176)"><rect x="-26" y="-34" width="4" height="34" fill="#9b6a3a"/><rect x="22" y="-34" width="4" height="34" fill="#9b6a3a"/>
+      <rect x="-24" y="-16" width="48" height="16" fill="#c48a52"/><rect x="-24" y="-16" width="48" height="4" fill="#e2325a"/>
+      <path d="M-34 -32L0 -54L34 -32Z" fill="#e0b25a"/>${[-28, -20, -12, -4, 4, 12, 20, 28].map(x => `<path d="M${x} -32l2 6l2 -6" fill="#c9962f"/>`).join('')}</g>`;
+    // palmera
+    o += `<g transform="translate(300 178)"><path d="M0 0Q-6 -36 6 -70" stroke="#9b6a3a" stroke-width="6" fill="none" stroke-linecap="round"/>
+      ${[[-34, -62, -20], [-26, -82, 20], [30, -84, -20], [36, -62, 20], [4, -94, 0]].map(([x, y, c]) => `<path d="M6 -70Q${(6 + x) / 2 + c / 3} ${(-70 + y) / 2 - 10} ${6 + x} ${y}Q${(6 + x) / 2} ${(-70 + y) / 2 + 2} 6 -70Z" fill="#3fae5a"/>`).join('')}
+      <circle cx="2" cy="-68" r="3.5" fill="#7a4a2a"/><circle cx="9" cy="-67" r="3.5" fill="#7a4a2a"/></g>`;
+    o += `<g transform="translate(244 184)"><path d="M0 0L-10 -34" stroke="#fff" stroke-width="2"/><path d="M-10 -34Q-30 -30 -34 -22Q-10 -40 14 -30Q2 -38 -10 -34Z" fill="#ff7a96"/><path d="M-34 -22Q-10 -40 14 -30" stroke="#fff" stroke-width="1.5" fill="none" stroke-dasharray="4 4"/></g>`;
+    return o;
+  }
+
+  /* ---------- ESCENARIO TIPO GUITAR HERO (Música) ---------- */
+  function escenario() {
+    let o = '';
+    // focos
+    [[90, '#ff7ad1', -18], [200, '#7ad7ff', 0], [310, '#ffd23f', 18]].forEach(([x, c, a], i) => {
+      o += `<g class="foco" style="transform-origin:${x}px 0px;animation-delay:-${i * 1.3}s"><path d="M${x - 6} 0L${x - 60 + a} 190H${x + 60 + a}L${x + 6} 0Z" fill="${c}" opacity=".16"/></g>`;
+    });
+    o += `<path d="M0 132H400V240H0Z" fill="#2a1840"/><path d="M0 132H400" stroke="#ff7ad1" stroke-width="2" opacity=".7"/>`;
+    // público
+    for (let i = 0; i < 40; i++) { const x = i * 10 + r(i) * 6; o += `<circle cx="${x}" cy="${140 + r(i, 2) * 5}" r="${5 + r(i, 3) * 2}" fill="#1a0e2c"/>`; if (i % 4 === 1) o += `<path class="mano" d="M${x} 138l3 -14" stroke="#1a0e2c" stroke-width="3" stroke-linecap="round" style="animation-delay:-${(r(i, 4) * 1).toFixed(2)}s;transform-origin:${x}px 138px"/>`; }
+    // altavoces
+    const alt = x => `<g transform="translate(${x} 104)"><rect x="-18" y="0" width="36" height="74" rx="3" fill="#24152f"/><rect x="-18" y="0" width="36" height="74" rx="3" fill="none" stroke="#3e2756" stroke-width="2"/><circle cy="22" r="11" fill="#140b1f" stroke="#4d3270" stroke-width="2"/><circle class="bum" cy="22" r="5" fill="#4d3270"/><circle cy="54" r="7" fill="#140b1f" stroke="#4d3270" stroke-width="2"/></g>`;
+    o += alt(104) + alt(296);
+    // la pista de notas
+    const top = 72, bot = 196, tw = 26, bw = 172, lanes = 5, cols = ['#3ccf5b', '#ff4d5e', '#ffd23f', '#3d8bff', '#ff9f3a'];
+    o += `<path d="M${200 - tw / 2} ${top}H${200 + tw / 2}L${200 + bw / 2} ${bot}H${200 - bw / 2}Z" fill="#160c24" stroke="#7a5cc4" stroke-width="1.5"/>`;
+    for (let l = 1; l < lanes; l++) { const xt = 200 - tw / 2 + tw * l / lanes, xb = 200 - bw / 2 + bw * l / lanes; o += `<path d="M${xt} ${top}L${xb} ${bot}" stroke="#3b2a5c" stroke-width="1"/>`; }
+    for (let k = 0; k < 6; k++) o += `<path class="traste" d="M${200 - bw / 2} ${bot}H${200 + bw / 2}" stroke="#4d3a73" stroke-width="1.2" style="animation-delay:-${k * 0.5}s"/>`;
+    const notas = [[0, 0], [2, 0.5], [1, 1.1], [4, 1.5], [3, 2.0], [2, 2.4], [0, 2.7]];
+    notas.forEach(([l, d]) => {
+      const xt = 200 - tw / 2 + tw * (l + 0.5) / lanes, xb = 200 - bw / 2 + bw * (l + 0.5) / lanes;
+      o += `<ellipse rx="1.5" ry="1" fill="${cols[l]}" stroke="#fff" stroke-width=".6"><animate attributeName="cx" values="${xt};${xb}" dur="3s" begin="-${d}s" repeatCount="indefinite"/><animate attributeName="cy" values="${top};${bot - 6}" dur="3s" begin="-${d}s" repeatCount="indefinite"/><animate attributeName="rx" values="1.5;13" dur="3s" begin="-${d}s" repeatCount="indefinite"/><animate attributeName="ry" values="1;6" dur="3s" begin="-${d}s" repeatCount="indefinite"/></ellipse>`;
+    });
+    cols.forEach((c, l) => { const xb = 200 - bw / 2 + bw * (l + 0.5) / lanes; o += `<ellipse cx="${xb}" cy="${bot - 6}" rx="14" ry="6.5" fill="none" stroke="${c}" stroke-width="2.5"/>`; });
+    return o;
+  }
+
+  /* ---------- MUNDO DE BLOQUES (Retos) ---------- */
+  function bloques() {
+    const B = 16; let o = '';
+    // sol cuadrado y nubes de bloques
+    o += `<rect x="262" y="30" width="30" height="30" fill="#fff6a8"/><rect x="266" y="34" width="22" height="22" fill="#ffe14d"/>`;
+    [[40, 40, 5], [150, 26, 4], [330, 64, 6]].forEach(([x, y, n]) => { o += `<rect x="${x}" y="${y}" width="${n * 12}" height="10" fill="#fff" opacity=".95"/><rect x="${x + 12}" y="${y - 8}" width="${(n - 2) * 12}" height="8" fill="#fff" opacity=".95"/>`; });
+    // montañas de piedra al fondo
+    const piedra = [2, 3, 3, 4, 5, 5, 4, 3, 3, 3, 4, 5, 6, 6, 5, 4, 4, 3, 3, 4, 5, 4, 3, 3, 2, 2];
+    piedra.forEach((n, c) => { for (let k = 0; k < n; k++) { const x = c * B, y = 172 - (k + 1) * B; o += `<rect x="${x}" y="${y}" width="${B}" height="${B}" fill="${k === n - 1 && n > 4 ? '#f4f6ff' : (r(c, k) > .5 ? '#a3a9b6' : '#959baa')}"/>`; if (r(c, k + 9) > .6) o += `<rect x="${x + 4}" y="${y + 6}" width="4" height="4" fill="#80869a"/>`; } });
+    // terreno de hierba y tierra
+    const alt = [1, 1, 2, 2, 2, 1, 1, 1, 2, 3, 3, 2, 1, 1, 1, 1, 2, 2, 3, 3, 2, 1, 1, 2, 2, 1];
+    alt.forEach((n, c) => {
+      for (let k = 0; k < n + 3; k++) {
+        const x = c * B, y = 200 - (k + 1) * B + 3 * B, top = k === n + 2;
+        o += `<rect x="${x}" y="${y}" width="${B}" height="${B}" fill="${top ? '#5fbf3f' : '#8a5a35'}"/>`;
+        if (top) o += `<rect x="${x}" y="${y + 10}" width="${B}" height="6" fill="#8a5a35"/><rect x="${x + (r(c) * 10 | 0)}" y="${y + 10}" width="4" height="4" fill="#5fbf3f"/><rect x="${x + 3}" y="${y + 2}" width="4" height="3" fill="#78d25a"/>`;
+        else if (r(c, k) > .45) o += `<rect x="${x + 3 + (r(c, k + 3) * 8 | 0)}" y="${y + 4 + (r(c, k + 5) * 7 | 0)}" width="4" height="4" fill="#6e4528"/>`;
+      }
+    });
+    // árboles de bloques
+    const arbol = (c, base) => {
+      const x = c * B, n = alt[c]; let y = 200 + 2 * B - (n + 3) * B + B;
+      let t = ''; for (let k = 1; k <= 2; k++) t += `<rect x="${x}" y="${y - k * B}" width="${B}" height="${B}" fill="#6b4a2b"/><rect x="${x + 3}" y="${y - k * B}" width="3" height="${B}" fill="#55391f"/>`;
+      for (let dx = -1; dx <= 1; dx++) for (let dy = 0; dy < 2; dy++) t += `<rect x="${x + dx * B}" y="${y - (3 + dy) * B}" width="${B}" height="${B}" fill="${r(c + dx, dy) > .5 ? '#3f9b2f' : '#4aab37'}"/><rect x="${x + dx * B + 5}" y="${y - (3 + dy) * B + 5}" width="4" height="4" fill="#327f25"/>`;
+      return t + `<rect x="${x}" y="${y - 5 * B}" width="${B}" height="${B}" fill="#4aab37"/>`;
+    };
+    o += arbol(7, 0) + arbol(17, 0) + arbol(2, 0) + arbol(23, 0);
+    // flores pixeladas
+    [[11, '#ff4d5e'], [14, '#ffd23f'], [20, '#ff4d5e']].forEach(([c, col]) => { const x = c * B + 6, y = 200 + 2 * B - (alt[c] + 3) * B + B; o += `<rect x="${x + 1}" y="${y - 7}" width="2" height="7" fill="#2f7d22"/><rect x="${x - 1}" y="${y - 11}" width="6" height="5" fill="${col}"/>`; });
+    return o;
+  }
+
+  const ESC = {
+    nosotros: { f: lego, suelo: 'lego' },
+    fotos: { f: granja },
+    viajes: { f: nieve, suelo: 'nieve' },
+    restaurantes: { f: playa, suelo: 'arena', sinSol: true },
+    musica: { f: escenario, suelo: 'escenario' },
+    retos: { f: bloques, suelo: 'bloques', sinSol: true },
+  };
+  window.SIN_SOL = Object.keys(ESC).filter(k => ESC[k].sinSol);
+
+  function suelo(t) {
+    if (t === 'nieve') return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 85Q25 80 50 84T100 84V100H0Z" fill="#fff"/><path d="M0 91Q30 87 60 90T100 89V100H0Z" fill="#e4ebfb"/></svg>`;
+    if (t === 'arena') return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 85Q25 81 50 85T100 85V100H0Z" fill="#f6dfa0"/><path d="M0 91Q30 88 60 91T100 90V100H0Z" fill="#ecd08a"/></svg>`;
+    if (t === 'escenario') return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 85H100V100H0Z" fill="#3a2350"/><path d="M0 85H100" stroke="#ff7ad1" stroke-width=".6"/><path d="M0 87.5H100" stroke="#ffd23f" stroke-width=".25" stroke-dasharray="1 2"/></svg>`;
+    if (t === 'lego') return `<div class="baseplate"></div>`;
+    if (t === 'bloques') return `<div class="mcsuelo"></div>`;
+    return '';
+  }
+
+  const ln = document.getElementById('Ln'), lt = document.getElementById('Lt');
+  if (!lt) return;
+  lt.style.width = (A.ST.length * 100) + 'vw';
+  A.ST.forEach((s, i) => {
+    const e = ESC[s[0]]; if (!e) return;
+    lt.insertAdjacentHTML('beforeend', `<div class="esc esc-${s[0]}" style="left:${i * 100}vw"><svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${e.f()}</svg></div>`);
+    if (e.suelo) ln.firstElementChild.insertAdjacentHTML('afterend', `<div class="suelo" style="left:${i * 100}vw">${suelo(e.suelo)}</div>`);
+  });
+})();
