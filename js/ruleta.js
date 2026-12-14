@@ -6,7 +6,7 @@
   const TABS = [['artistas', 'Artistas'], ['pelis', 'Pelis pendientes'], ['planes', 'Planes'], ['quien', '¿Quién elige?']];
   let tab = 'artistas', giro = 0, girando = false, enRueda = [], res = null;
 
-  const spot = s => s.u || 'https://open.spotify.com/search/' + encodeURIComponent(s.t) + '/artists';
+  const spot = s => s.u || 'https://open.spotify.com/search/' + encodeURIComponent(s.t);
   function lista() {
     if (tab === 'artistas') return S.rartists.map(s => ({ l: s.t, raw: s }));
     if (tab === 'pelis') return S.movies.filter(m => !m.s).map(m => ({ l: m.t, raw: m }));
