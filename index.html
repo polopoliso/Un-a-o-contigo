@@ -219,9 +219,20 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 </style>
 <section class="stop" id="pelis"><div class="panel">
 <h2>Nuestras pelis</h2>
-<p class="lede">Hemos visto todos los musicales del mundo. Puntúalos con corazones.</p>
+<style>
+.mtabs{display:flex;gap:6px;background:#ffe6ec;padding:5px;border-radius:999px;margin:6px 0 12px}
+.mtabs button{flex:1;background:transparent;color:var(--deep);min-height:40px;padding:6px 10px;font-size:15px}
+.mtabs button.on{background:#fff;box-shadow:0 2px 8px rgb(60 0 20/.12)}
+.madd{display:flex;gap:8px;margin-bottom:12px}.madd input{flex:1}.madd button{flex:none}
+.tk.new{animation:pop .6s}
+.mv-ok{background:#8fd694;color:var(--ink);padding:4px 12px;min-height:34px;font-size:14px;align-self:flex-start}
+.mv-back{background:transparent;color:var(--soft);padding:0;min-height:30px;font-size:12px;text-decoration:underline;align-self:flex-start}
+.tk .xd{position:absolute;top:4px;right:2px;background:transparent;color:var(--soft);padding:0;min-width:40px;min-height:40px;font-size:20px}
+.mempty{color:var(--soft);text-align:center;padding:20px}
+</style>
+<div class="mtabs"><button data-mt="0" class="on" id="mt0"></button><button data-mt="1" id="mt1"></button></div>
+<form class="madd" id="madd"><input id="mtitle" placeholder="Añadir una peli pendiente…" aria-label="Título de la peli"><button>Añadir</button></form>
 <div class="tix" id="tix"></div>
-<div id="fMov"></div>
 </div></section>
 
 <style>
@@ -530,9 +541,14 @@ function album(){
   $('#album').innerHTML=`<div class="polar sw"><img src="${E(p.src)}" alt="${E(p.c||'Foto nuestra')}">${p.c?`<div class="cap">${E(p.c)}</div>`:''}${del('photos',ri)}</div><div class="ctr"><button id="gp" aria-label="Foto anterior">←</button><span>${pi+1} / ${P.length}</span><button id="gn" aria-label="Foto siguiente">→</button></div><div class="thumbs" id="thumbs">${P.map((q,i)=>`<button class="${i===pi?'on':''}" data-pi="${i}" aria-label="Foto ${i+1}"><img src="${E(q.src)}" alt="" loading="lazy"></button>`).join('')}</div>`;
   const on=$('#thumbs .on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
 }
+let mTab=0,mNew=-1,mDel=[];
 function lists(){
   $('#stamps').innerHTML=S.trips.map((t,i)=>`<div class="stamp">${scene(t.p)}<b>${E(t.p)}</b><span>${E(t.x||'')}</span>${t.n>1?`<i>×${+t.n}</i>`:''}${del('trips',i)}</div>`).join('');
-  $('#tix').innerHTML=S.movies.map((m,i)=>`<div class="tk"><div class="l">CINE · Nº ${i+1}</div><div class="r"><h3>${E(m.t)}</h3>${del('movies',i)}<button class="st ${m.s?'':'no'}" data-tog="movies:${i}:s">${m.s?'Vista':'Pendiente'}</button><div class="hearts">${[1,2,3,4,5].map(n=>`<button class="${n<=m.r?'on':''}" data-rate="${i}:${n}" aria-label="${n} corazones">♥</button>`).join('')}</div></div></div>`).join('');
+  const pend=S.movies.map((m,i)=>[m,i]).filter(([m])=>!m.s),seen=S.movies.map((m,i)=>[m,i]).filter(([m])=>m.s);
+  $('#mt0').textContent=`Pendientes · ${pend.length}`;$('#mt1').textContent=`Vistas · ${seen.length}`;
+  $('#mt0').classList.toggle('on',!mTab);$('#mt1').classList.toggle('on',!!mTab);$('#madd').style.display=mTab?'none':'flex';
+  const L=mTab?seen:pend;
+  $('#tix').innerHTML=L.length?L.map(([m,i])=>`<div class="tk ${i===mNew?'new':''}"><div class="l">${mTab?'VISTA':'PENDIENTE'}</div><div class="r"><h3>${E(m.t)}</h3>${mTab?`<div class="hearts">${[1,2,3,4,5].map(n=>`<button class="${n<=m.r?'on':''}" data-rate="${i}:${n}" aria-label="${n} corazones">♥</button>`).join('')}</div><button class="mv-back" data-tog="movies:${i}:s">Volver a pendientes</button>`:`<button class="mv-ok" data-tog="movies:${i}:s">✓ ¡Ya la hemos visto!</button><button class="xd" data-mdel="${i}" aria-label="Quitar">×</button>`}</div></div>`).join(''):`<p class="mempty">${mTab?'Todavía ninguna.':'¡No queda ninguna pendiente!'}</p>`;mNew=-1;
   $('#vinyls').innerHTML=S.songs.map((s,i)=>`<div class="vy"><div class="disc"></div><div><small>${s.o?'Nuestra canción':'Canción'}</small><b>${E(s.t)}</b><small>${E(s.a)}</small>${okUrl(s.u)?`<a href="${E(s.u)}" target="_blank" rel="noopener">▶ Escuchar</a>`:''}</div>${del('songs',i)}</div>`).join('');
   const sp=a=>`<a href="https://open.spotify.com/search/${encodeURIComponent(a)}" target="_blank" rel="noopener">▶&nbsp;${E(a)}</a>`;
   $('#arts').innerHTML=`<h3>Los de ${E(S.names[1])}</h3><div class="chips">${S.herArtists.map(sp).join('')}</div><h3>Los de ${E(S.names[0])}</h3><div class="chips">${S.hisArtists.map(sp).join('')}</div>`;
@@ -598,7 +614,7 @@ function all(){us();album();lists();prize();quiz();tick()}
 
 /* ---------- formularios ---------- */
 const FORMS={fTrip:['trips',[['p','text','Lugar'],['x','text','Detalle (opcional)']]],fMov:['movies',[['t','text','Título de la peli'],['s','sel','Estado',['Pendiente','Vista']]]],fSong:['songs',[['t','text','Canción'],['a','text','Artista'],['u','url','Enlace https:// (opcional)','full'],['o','sel','¿Es nuestra canción?',['No','Sí']]]],fQuiz:['quiz',[['q','text','Pregunta','full'],['o0','text','Respuesta 1'],['o1','text','Respuesta 2'],['o2','text','Respuesta 3'],['a','sel','Correcta',['1','2','3']]]],fCoup:['coupons',[['t','text','Nuevo vale','full']]],fPlan:['plans',[['t','text','Nuevo plan','full']]]};
-for(const[id,[k,fs]]of Object.entries(FORMS)){
+for(const[id,[k,fs]]of Object.entries(FORMS)){if(!$('#'+id))continue;
   $('#'+id).innerHTML=`<form class="form eo" data-k="${k}">${fs.map(f=>f[1]==='sel'?`<select name="${f[0]}" aria-label="${f[2]}">${f[3].map((o,i)=>`<option value="${i}">${f[2]}: ${o}</option>`).join('')}</select>`:`<input name="${f[0]}" type="${f[1]}" placeholder="${f[2]}" aria-label="${f[2]}" class="${f[3]||''}">`).join('')}<button class="full">Añadir</button></form>`;
 }
 async function toImg(file,max){
@@ -609,6 +625,7 @@ async function toImg(file,max){
   return c2.toDataURL('image/jpeg',.75);
 }
 document.addEventListener('submit',e=>{
+  if(e.target.id==='madd'){e.preventDefault();const t=$('#mtitle').value.trim();if(!t)return;if(S.movies.some(m=>m.t.toLowerCase()===t.toLowerCase()))return toast('Esa ya está en la lista');S.movies.push({t,s:0,r:0});mNew=S.movies.length-1;mDel=mDel.filter(x=>x!==t);$('#mtitle').value='';mTab=0;lists();save();toast('Añadida a pendientes');return}
   const f=e.target.closest('form[data-k]');if(!f)return;e.preventDefault();
   const k=f.dataset.k,v=Object.fromEntries(new FormData(f));let it;
   if(k==='quiz'){if(!v.q||!v.o0||!v.o1||!v.o2)return toast('Rellena la pregunta y las tres respuestas');it={q:v.q,o:[v.o0,v.o1,v.o2],a:+v.a}}
@@ -628,7 +645,9 @@ document.addEventListener('click',e=>{
   if(t.id==='prev'){go(cur-1);return}if(t.id==='next'){go(cur+1);return}
   if(t.classList.contains('p')){t.classList.remove('jump');void t.offsetWidth;t.classList.add('jump');setTimeout(()=>t.classList.remove('jump'),650);const r=t.getBoundingClientRect();hearts(r.left+r.width/2,r.top,8);return}
   if(d.del){const[k,i]=d.del.split(':');S[k].splice(+i,1);if(k==='quiz')qi=0;all();save();return}
-  if(d.tog){const[k,i,f]=d.tog.split(':');S[k][i][f]=S[k][i][f]?0:1;lists();save();if(S[k][i][f])hearts(e.clientX,e.clientY,6);if(k==='coupons'&&S[k][i][f])toast('Vale canjeado. ¡A disfrutarlo!');return}
+  if(d.tog){const[k,i,f]=d.tog.split(':');S[k][i][f]=S[k][i][f]?0:1;lists();save();if(S[k][i][f])hearts(e.clientX,e.clientY,6);if(k==='coupons'&&S[k][i][f])toast('Vale canjeado. ¡A disfrutarlo!');if(k==='movies')toast(S[k][i][f]?'¡Pasada a vistas! Ahora ponle corazones':'Vuelta a pendientes');return}
+  if(d.mt!==undefined){mTab=+d.mt;lists();return}
+  if(d.mdel!==undefined){const m=S.movies.splice(+d.mdel,1)[0];if(m)mDel.push(m.t);lists();save();toast('Quitada');return}
   if(d.rate){const[i,n]=d.rate.split(':').map(Number);S.movies[i].r=S.movies[i].r===n?0:n;lists();save();return}
   if(d.pi){pi=+d.pi;album();return}
   if(t.id==='gp'||t.id==='gn'){pi+=t.id==='gn'?1:-1;album();return}
@@ -667,13 +686,14 @@ async function upload(){
 
 /* ---------- guardar ---------- */
 function save(){
-  const m={c:S.coupons.map(c=>[c.t,c.u]),p:S.plans.map(p=>[p.t,p.d]),m:S.movies.map(m=>[m.t,m.s,m.r])};
+  const m={c:S.coupons.map(c=>[c.t,c.u]),p:S.plans.map(p=>[p.t,p.d]),mv:S.movies,del:mDel};
   ls.set('mio',JSON.stringify(m));
 }
 (function(){try{const m=JSON.parse(ls.get('mio')||'null');if(!m)return;
   m.c.forEach(([t,u])=>{const c=S.coupons.find(x=>x.t===t);if(c)c.u=u});
   m.p.forEach(([t,d])=>{const p=S.plans.find(x=>x.t===t);if(p)p.d=d});
-  m.m.forEach(([t,s,r])=>{const v=S.movies.find(x=>x.t===t);if(v){v.s=s;v.r=r}});}catch(e){}})();
+  if(m.m)m.m.forEach(([t,s,r])=>{const v=S.movies.find(x=>x.t===t);if(v){v.s=s;v.r=r}});
+  if(m.mv){mDel=m.del||[];const base=S.movies.filter(b=>!m.mv.some(x=>x.t===b.t)&&!mDel.includes(b.t));S.movies=m.mv.concat(base)}}catch(e){}})();
 fetch('fotos/lista.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(L=>{S.photos=(L||[]).map(x=>typeof x==='string'?{src:'fotos/'+x,c:''}:{src:'fotos/'+x.f,c:x.c||''});album()}).catch(()=>{});
 
 /* ---------- arranque ---------- */
