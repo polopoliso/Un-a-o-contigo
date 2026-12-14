@@ -64,6 +64,10 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 .nota{animation-duration:5s}
 .salta{animation:salta 2.4s ease-in-out infinite}@keyframes salta{0%,80%,100%{transform:none}88%{transform:translateY(-5px)}}
 .moneda{animation:moneda 1.6s linear infinite}@keyframes moneda{50%{transform:scaleX(.15)}}
+.sarten{animation:sarten 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:80% 50%}@keyframes sarten{50%{transform:rotate(-6deg) translateY(-2px)}}
+.verdura{animation:verdura 1.6s ease-in-out infinite}@keyframes verdura{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.luz{animation:luz 3s ease-in-out infinite}@keyframes luz{50%{opacity:.15}}
+#Lc{transition:opacity .8s}
 .copo{animation:copo 7s linear infinite}
 @keyframes copo{from{transform:translateY(-30px)}to{transform:translateY(190px)}}
 .tabla{animation:tabla 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
@@ -74,7 +78,7 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 .foco{animation:foco 4s ease-in-out infinite}@keyframes foco{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
 .mano{animation:mano .9s ease-in-out infinite}@keyframes mano{50%{transform:rotate(-25deg)}}
 .bum{animation:bum .45s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes bum{50%{transform:scale(1.35)}}
-@media (prefers-reduced-motion:reduce){.copo,.tabla,.silla,.huevo,.ola,.foco,.mano,.bum,.balon,.nota,.sube,.salta,.moneda{animation:none}}
+@media (prefers-reduced-motion:reduce){.copo,.tabla,.silla,.huevo,.ola,.foco,.mano,.bum,.balon,.nota,.sube,.salta,.moneda,.sarten,.verdura,.luz{animation:none}}
 
 .prop svg{height:auto;max-width:28vw;display:block}
 .float{animation:fl 3.5s ease-in-out infinite}
@@ -662,7 +666,7 @@ const ST=[
  ['retos','Retos','#6fa6ff','#c7dcff',0,88,66],
  ['juego','Juego','#c79bff','#ffc2d6',0,90,30],
  ['premio','Premio','#1b1846','#4a3477',.6,50,14],
- ['vales','Vales','#151238','#3d2c66',.65,62,12],
+ ['vales','Vales','#f6ece0','#f6ece0',0,62,12],
  ['planes','Lo que viene','#ffb199','#fff0d9',0,14,58]];
 // El juego y el premio solo salen el día del aniversario (14 de diciembre)
 const HOY=new Date(),ANIV=HOY.getMonth()===11&&HOY.getDate()===14;
@@ -710,6 +714,7 @@ function sky(i){
   $('#tint').style.opacity=s[4]*.55;$('#stars').style.opacity=s[4]>.3?1:0;
   const night=s[4]>.3,sinSol=(window.SIN_SOL||[]).includes(s[0]);$('#sunE').style.cssText=`left:${s[5]}%;top:${night||sinSol?90:s[6]}%;opacity:${night||sinSol?0:1}`;$('#moonE').style.cssText=`left:${night?s[5]:s[5]}%;top:${night?s[6]:90}%;opacity:${night?1:0}`;
   $('#plane').classList.toggle('go',s[0]==='viajes');
+  const dentro=(window.DENTRO||[]).includes(s[0]);$('#Lc').style.opacity=dentro?0:'';
 }
 function go(i,instant){
   i=Math.max(0,Math.min(N-1,i));if(i===cur||busy)return;

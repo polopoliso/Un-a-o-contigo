@@ -249,6 +249,46 @@
       <linearGradient id="ig2" x1="0" x2="1"><stop offset="0" stop-color="#ff7a96"/><stop offset="1" stop-color="#9b5cff"/></linearGradient></defs>` + o;
   }
 
+  /* ---------- COCINA ACOGEDORA, COMO EN TOMODACHI LIFE (Vales) ---------- */
+  function cocina() {
+    const madera = '#e2823f', madera2 = '#c96a2c', encimera = '#9a9ca2';
+    let o = `<rect x="-20" y="-20" width="440" height="280" fill="#f6ece0"/>
+      <rect x="-20" y="-20" width="440" height="280" fill="url(#cz)" opacity=".5"/>
+      <defs><pattern id="cz" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r=".6" fill="#e9dccb"/></pattern></defs>`;
+    // armarios altos y estante con platos y vasos
+    o += `<rect x="190" y="18" width="80" height="40" rx="3" fill="${madera}"/><path d="M230 20V56" stroke="${madera2}" stroke-width="2"/><rect x="221" y="32" width="2.5" height="12" rx="1" fill="#3a2a20"/><rect x="236" y="32" width="2.5" height="12" rx="1" fill="#3a2a20"/>
+      <rect x="120" y="40" width="68" height="34" fill="${madera}"/><rect x="124" y="44" width="60" height="26" fill="#f0d8bf"/>
+      ${[0, 1, 2, 3].map(i => `<rect x="${152 + i * 2}" y="${66 - i * 4}" width="26" height="3.5" rx="1.5" fill="${['#8a4a2a', '#a35a33', '#8a4a2a', '#a35a33'][i]}"/>`).join('')}
+      <rect x="128" y="54" width="7" height="12" rx="1" fill="#7fb5e6" opacity=".85"/><rect x="138" y="56" width="7" height="10" rx="1" fill="#6fa0d8" opacity=".85"/>`;
+    // estantes flotantes
+    const estante = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="5" rx="1.5" fill="${madera}"/><path d="M${x + 8} ${y + 5}v8h6M${x + w - 8} ${y + 5}v8h-6" stroke="#3a2a20" stroke-width="2" fill="none"/>`;
+    o += `<g transform="translate(0 14)">` + estante(14, 96, 116) + `<rect x="26" y="80" width="30" height="16" rx="2" fill="#a35a33"/><rect x="26" y="80" width="30" height="4" fill="#8a4a2a"/>
+      <path d="M78 96V78Q78 70 86 70H92Q100 70 100 78V96Z" fill="#f4f0e6" stroke="#d9d2c2"/><path d="M100 76q8 2 0 12" stroke="#d9d2c2" stroke-width="2.5" fill="none"/><path d="M78 74l-5 -3" stroke="#d9d2c2" stroke-width="2.5"/>
+      <rect x="108" y="84" width="14" height="12" rx="2" fill="#e8e1d3"/><rect x="108" y="82" width="14" height="4" rx="1" fill="#8a4a2a"/></g>`;
+    o += estante(290, 82, 100) + [0, 1, 2].map(i => `<rect x="${300 + i * 22}" y="${60 - (i % 2) * 4}" width="16" height="${22 + (i % 2) * 4}" rx="3" fill="${['#7d8794', '#9a8b7a', '#e8e1d3'][i]}"/><rect x="${300 + i * 22}" y="${58 - (i % 2) * 4}" width="16" height="5" rx="2" fill="#5b4a3a"/>`).join('');
+    // sartenes colgadas
+    o += `<path d="M330 100H392" stroke="#3a2a20" stroke-width="2.5"/>${[[344, 26], [372, 32]].map(([x, l]) => `<path d="M${x} 100v${l}" stroke="#3a2a20" stroke-width="2.5"/><ellipse cx="${x}" cy="${100 + l + 12}" rx="11" ry="13" fill="#2f2f33"/><ellipse cx="${x}" cy="${100 + l + 12}" rx="7" ry="9" fill="#46464c"/>`).join('')}`;
+    // nevera
+    o += `<rect x="158" y="86" width="48" height="100" rx="5" fill="#f3ead2"/><path d="M158 120H206" stroke="#ddd2b6" stroke-width="2"/><rect x="164" y="96" width="3" height="16" rx="1.5" fill="#8d8f93"/><rect x="164" y="126" width="3" height="26" rx="1.5" fill="#8d8f93"/>`;
+    // muebles bajos con cajones
+    o += `<rect x="-20" y="150" width="178" height="50" fill="${madera}"/><rect x="206" y="150" width="214" height="50" fill="${madera}"/>
+      ${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${-14 + i * 28}" y="158" width="24" height="16" rx="2" fill="none" stroke="${madera2}" stroke-width="1.5"/><rect x="${-6 + i * 28}" y="165" width="8" height="2.5" rx="1" fill="#3a2a20"/>`).join('')}
+      ${[0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${212 + i * 28}" y="158" width="24" height="16" rx="2" fill="none" stroke="${madera2}" stroke-width="1.5"/><rect x="${220 + i * 28}" y="165" width="8" height="2.5" rx="1" fill="#3a2a20"/>`).join('')}
+      <rect x="-20" y="146" width="178" height="6" fill="${encimera}"/><rect x="206" y="146" width="214" height="6" fill="${encimera}"/>`;
+    // cosas encima: planta, frutero, molinillo, botes
+    o += `<g transform="translate(24 146)"><path d="M-9 0L-7 -14H7L9 0Z" fill="#5d8fb0"/>${[[-10, -26, -30], [8, -28, 30], [0, -34, 0], [-14, -18, -50], [14, -20, 50]].map(([x, y, a]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="10" transform="rotate(${a} ${x} ${y})" fill="#3f9b4a"/>`).join('')}</g>
+      <g transform="translate(70 146)"><path d="M-18 -10Q0 4 18 -10Z" fill="#c9962f"/><circle cx="-8" cy="-14" r="6" fill="#e2323a"/><circle cx="3" cy="-15" r="6.5" fill="#f08a2c"/><circle cx="-2" cy="-20" r="5.5" fill="#e2323a"/><path d="M8 -12Q16 -24 12 -30Q20 -22 14 -10Z" fill="#ffd23f"/></g>
+      <g transform="translate(124 146)"><rect x="-8" y="-8" width="16" height="8" fill="#5b5f74"/><rect x="-5" y="-20" width="10" height="12" rx="3" fill="#7d8794"/><path d="M-6 -20L0 -30L6 -20Z" fill="#a7aeb9"/><circle cy="-30" r="2" fill="#3a2a20"/></g>
+      <g transform="translate(228 146)"><rect x="-6" y="-14" width="12" height="14" rx="2" fill="#d9e2e5"/><path d="M-2 -14l-4 -14M2 -14l3 -16" stroke="#8a4a2a" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="-6" cy="-28" rx="2.5" ry="3.5" fill="#8a4a2a"/></g>`;
+    // fogón con sartén roja y verduras saltando
+    o += `<rect x="262" y="140" width="72" height="8" rx="2" fill="#3a3a3f"/><path d="M276 140q4 -6 8 0q4 -6 8 0" stroke="#3d8bff" stroke-width="2" fill="none"/><circle cx="314" cy="141" r="5" fill="none" stroke="#5b5f63" stroke-width="2"/>
+      <g class="sarten"><ellipse cx="284" cy="132" rx="20" ry="6" fill="#c9302c"/><ellipse cx="284" cy="130" rx="16" ry="4" fill="#2f2f33"/><path d="M302 131l20 -4" stroke="#c9302c" stroke-width="4" stroke-linecap="round"/></g>
+      ${[['#3fbf4a', 0], ['#ffd23f', .25], ['#f08a2c', .5], ['#e2323a', .75], ['#3fbf4a', .4]].map(([c, d], i) => `<circle class="verdura" cx="${276 + i * 4}" cy="126" r="3" fill="${c}" style="animation-delay:-${d}s"/>`).join('')}`;
+    // lámpara cálida
+    o += `<path d="M200 -20V40" stroke="#3a2a20" stroke-width="1.5"/><path d="M190 40h20l-4 -8h-12z" fill="#e2823f"/><circle class="luz" cx="200" cy="44" r="16" fill="#ffd98a" opacity=".35"/>`;
+    return o;
+  }
+
   const ESC = {
     nosotros: { f: lego, suelo: 'lego' },
     fotos: { f: granja },
@@ -259,14 +299,21 @@
     pelis: { f: instituto, suelo: 'pista' },
     ruleta: { f: plataformas, suelo: 'ladrillos' },
     juego: { f: encuestas },
+    vales: { f: cocina, suelo: 'parquet', sinSol: true, dentro: true },
   };
   window.SIN_SOL = Object.keys(ESC).filter(k => ESC[k].sinSol);
+  window.DENTRO = Object.keys(ESC).filter(k => ESC[k].dentro);
+  // la primera parada ya se pintó antes de cargar este archivo: aplicar sol y nubes ahora
+  const ahora = A.ST[A.cur()] && A.ST[A.cur()][0];
+  if (window.SIN_SOL.includes(ahora)) { const sun = document.getElementById('sunE'); sun.style.top = '90%'; sun.style.opacity = 0; }
+  if (window.DENTRO.includes(ahora)) document.getElementById('Lc').style.opacity = 0;
 
   function suelo(t) {
     if (t === 'nieve') return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 85Q25 80 50 84T100 84V100H0Z" fill="#fff"/><path d="M0 91Q30 87 60 90T100 89V100H0Z" fill="#e4ebfb"/></svg>`;
     if (t === 'arena') return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 85Q25 81 50 85T100 85V100H0Z" fill="#f6dfa0"/><path d="M0 91Q30 88 60 91T100 90V100H0Z" fill="#ecd08a"/></svg>`;
     if (t === 'escenario') return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 85H100V100H0Z" fill="#3a2350"/><path d="M0 85H100" stroke="#ff7ad1" stroke-width=".6"/><path d="M0 87.5H100" stroke="#ffd23f" stroke-width=".25" stroke-dasharray="1 2"/></svg>`;
     if (t === 'pista') return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 85H100V100H0Z" fill="#e7a35d"/><path d="M0 85H100" stroke="#fff" stroke-width=".5"/>${Array.from({ length: 20 }, (_, i) => `<path d="M${i * 5} 85V100" stroke="#d18c4a" stroke-width=".25"/>`).join('')}</svg>`;
+    if (t === 'parquet') return `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 85H100V100H0Z" fill="#d9844a"/>${Array.from({ length: 6 }, (_, i) => `<path d="M0 ${87 + i * 2.5}H100" stroke="#c06d35" stroke-width=".25"/>`).join('')}${Array.from({ length: 30 }, (_, i) => `<path d="M${(i * 7.3) % 100} ${87 + (i % 6) * 2.5}v2.5" stroke="#c06d35" stroke-width=".25"/>`).join('')}</svg>`;
     if (t === 'ladrillos') return `<div class="ladrillos"></div>`;
     if (t === 'lego') return `<div class="baseplate"></div>`;
     if (t === 'bloques') return `<div class="mcsuelo"></div>`;
