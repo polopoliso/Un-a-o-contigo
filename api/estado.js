@@ -1,6 +1,7 @@
 import { leer, guardar, codigoOk } from './_estado.js';
 
 const txt = v => String(v ?? '').slice(0, 200).trim();
+const okSpot = u => typeof u === 'string' && /^https:\/\/open\.spotify\.com\//.test(u);
 const esFoto = s => typeof s === 'string' && (/^fotos\/[\w.-]+$/.test(s) || /^https:\/\/[\w-]+\.public\.blob\.vercel-storage\.com\//.test(s));
 
 function aplicar(e, op, a) {
@@ -13,6 +14,14 @@ function aplicar(e, op, a) {
     case 'plan_set': { const p = e.plans.find(x => x.t === a.t); if (p) p.d = a.d ? 1 : 0; break; }
     case 'photo_add': if (esFoto(a.src) && !e.photos.some(p => p.src === a.src)) e.photos.push({ src: a.src, c: txt(a.c) }); break;
     case 'photo_del': e.photos = e.photos.filter(p => p.src !== a.src); break;
+    case 'song_add': { const t = txt(a.t); if (t && !e.rsongs.some(s => s.t.toLowerCase() === t.toLowerCase())) e.rsongs.push({ t, a: txt(a.a), u: okSpot(a.u) ? a.u : '' }); break; }
+    case 'song_del': e.rsongs = e.rsongs.filter(s => s.t !== a.t); break;
+    case 'idea_add': { const t = txt(a.t); if (t && !e.ideas.some(s => s.t.toLowerCase() === t.toLowerCase())) e.ideas.push({ t }); break; }
+    case 'idea_del': e.ideas = e.ideas.filter(s => s.t !== a.t); break;
+    case 'next_set': { const lat = +a.lat, lon = +a.lon; if (txt(a.p) && isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) e.next = { p: txt(a.p), lat, lon, f: /^\d{4}-\d{2}-\d{2}$/.test(a.f) ? a.f : '' }; break; }
+    case 'next_clear': e.next = null; break;
+    case 'score_set': { const d = String(a.d), w = String(a.w), p = Math.round(+a.p); if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !['polete', 'cecilu'].includes(w) || !isFinite(p) || p < 0 || p > 100000) break;
+      e.scores[d] = e.scores[d] || { g: a.g | 0 }; if (e.scores[d][w] === undefined) e.scores[d][w] = p; break; }
     default: throw new Error('op');
   }
 }
@@ -23,6 +32,10 @@ function limpiarSemilla(s) {
     coupons: (s.coupons || []).map(c => ({ t: txt(c.t), u: c.u ? 1 : 0 })),
     plans: (s.plans || []).map(p => ({ t: txt(p.t), d: p.d ? 1 : 0 })),
     photos: (s.photos || []).filter(p => esFoto(p.src)).map(p => ({ src: p.src, c: txt(p.c) })),
+    rsongs: (s.rsongs || []).map(x => ({ t: txt(x.t), a: txt(x.a), u: okSpot(x.u) ? x.u : '' })).filter(x => x.t),
+    ideas: (s.ideas || []).map(x => ({ t: txt(x.t) })).filter(x => x.t),
+    scores: {},
+    next: null,
   };
 }
 
@@ -34,7 +47,10 @@ export default async function handler(req, res) {
     if (!codigoOk(req)) return res.status(401).json({ error: 'codigo' });
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     let { estado, blobs } = await leer();
-    if (!estado) estado = limpiarSemilla(body.semilla || {});
+    const semilla = limpiarSemilla(body.semilla || {});
+    if (!estado) estado = semilla;
+    for (const k of ['movies', 'coupons', 'plans', 'photos', 'rsongs', 'ideas', 'scores']) if (estado[k] === undefined) estado[k] = semilla[k];
+    if (estado.next === undefined) estado.next = null;
     if (body.op) aplicar(estado, body.op, body.args || {});
     estado = await guardar(estado, blobs);
     return res.status(200).json({ estado });

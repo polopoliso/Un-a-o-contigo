@@ -52,7 +52,8 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 #tint{position:absolute;inset:0;background:#1a1240;opacity:0;transition:opacity 1.4s;pointer-events:none;mix-blend-mode:multiply}
 .prop{position:absolute;bottom:11vh}
 .prop svg{height:auto;max-width:28vw;display:block}
-.float{animation:fl 3.5s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-12px)}}
+.float{animation:fl 3.5s ease-in-out infinite}
+.spinp{animation:spinp 6s linear infinite}@keyframes spinp{to{transform:rotate(360deg)}}@keyframes fl{50%{transform:translateY(-12px)}}
 .plane{position:absolute;top:14%;left:-20%;width:clamp(70px,10vw,120px);opacity:0}
 .plane.go{animation:fly 6s linear infinite;opacity:1}
 @keyframes fly{to{left:120%;transform:translateY(-30px)}}
@@ -214,7 +215,38 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 </style>
 <section class="stop" id="viajes"><div class="panel">
 <h2>Nuestro pasaporte</h2>
-<p class="lede">Un sello por cada sitio al que hemos ido juntos.</p>
+<style>
+.mapw{position:relative;margin:0 0 14px}
+.mapbar{display:flex;gap:6px;margin-bottom:8px}
+.mapbar button{background:#ffe6ec;color:var(--deep);min-height:36px;padding:5px 14px;font-size:14px}
+.mapbar button.on{background:var(--rasp);color:#fff}
+#map{width:100%;display:block;border-radius:20px;background:#cfeaf7;touch-action:pan-y}
+#map .land{fill:#fbf4e6;stroke:#fff;stroke-width:.7}
+#map .land.vis{fill:#ffc9d6}
+#map .grat{fill:none;stroke:#fff;stroke-opacity:.6;stroke-dasharray:2 4}
+#map .arc{fill:none;stroke:var(--rasp);stroke-width:2;stroke-dasharray:5 6;animation:dash 1.4s linear infinite}
+#map .arc.nx{stroke:#7a5cc4}
+@keyframes dash{to{stroke-dashoffset:-22}}
+#map .pin{cursor:pointer;animation:drop .7s cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes drop{from{transform:translateY(-60px);opacity:0}}
+#map .pin .pl{animation:bob 2s ease-in-out infinite}
+#map .home{fill:#3a0a1e}
+#map .ring{fill:none;stroke:#7a5cc4;stroke-width:2;animation:ring 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{from{transform:scale(.4);opacity:1}to{transform:scale(2.2);opacity:0}}
+#mpop{position:absolute;z-index:3;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgb(60 0 20/.25);min-width:180px;max-width:240px;animation:pop .35s}
+#mpop b{font-family:Caprasimo,serif;font-weight:400;font-size:22px;color:var(--deep);display:block}
+#mpop ul{margin:6px 0;padding-left:18px;font-size:14px;font-weight:700}
+#mpop .x{position:absolute;top:2px;right:2px;min-height:32px}
+#mpop button.v{font-size:13px;padding:6px 12px;min-height:34px}
+.nextd{background:linear-gradient(135deg,#efe7ff,#ffe6ec);border-radius:18px;padding:12px 14px;margin:0 0 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nextd b{font-family:Caprasimo,serif;font-weight:400;font-size:20px;color:#5b3fa6}
+.nextd .cd{font-weight:800;color:#5b3fa6}
+.nextd button{min-height:36px;padding:6px 14px;font-size:14px;background:#7a5cc4}
+.nextd form{display:flex;gap:6px;flex-wrap:wrap;width:100%}.nextd input{flex:1 1 140px}
+</style>
+<div class="mapw"><div class="mapbar"><button data-mz="mundo" class="on">Mundo</button><button data-mz="cerca">De cerca</button></div><svg id="map" role="img" aria-label="Mapa de nuestros viajes"></svg><div id="mpop" hidden></div></div>
+<div class="nextd" id="nextd"></div>
+<p class="lede">Y nuestro pasaporte: un sello por cada sitio.</p>
 <div class="stamps" id="stamps"></div>
 <div id="fTrip"></div>
 </div></section>
@@ -273,6 +305,72 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 .shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .msg{font-weight:800;min-height:26px;margin-top:8px;color:var(--deep)}
 </style>
+
+<style>
+.wh{display:grid;justify-items:center;gap:10px}
+.wtabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 12px}
+.wtabs button{background:#ffe6ec;color:var(--deep);min-height:38px;padding:6px 14px;font-size:14px}
+.wtabs button.on{background:var(--rasp);color:#fff}
+.wheelbox{position:relative;width:min(100%,300px);aspect-ratio:1}
+.wheelbox svg.wh-s{width:100%;height:100%;transition:transform 4.6s cubic-bezier(.12,.72,.08,1);filter:drop-shadow(0 8px 18px rgb(60 0 20/.25))}
+.wheelbox .ptr{position:absolute;top:-8px;left:50%;translate:-50% 0;width:34px;z-index:2;filter:drop-shadow(0 3px 4px rgb(0 0 0/.25))}
+.wheelbox .hub{position:absolute;inset:0;margin:auto;width:70px;height:70px;border-radius:50%;background:#fff;color:var(--rasp);font-weight:800;box-shadow:0 4px 14px rgb(60 0 20/.25);z-index:2;min-height:0;padding:0;font-size:15px}
+.wres{background:#fff6f8;border-radius:20px;padding:14px;text-align:center;width:100%;animation:pop .5s}
+.wres b{font-family:Caprasimo,serif;font-weight:400;font-size:24px;color:var(--deep);display:block}
+.wres .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.wres a.btn{background:#1db954;color:#fff;font-weight:800;border-radius:999px;padding:10px 18px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.wlist{width:100%;margin-top:6px}
+.wlist summary{font-weight:800;color:var(--deep);cursor:pointer;padding:8px 0}
+.wlist .chips span{display:inline-flex;align-items:center;gap:4px;background:#ffe6ec}
+.wlist .chips button{background:none;color:var(--soft);padding:0 2px;min-height:24px;font-size:16px}
+.wadd{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.wadd input{flex:1 1 160px}
+</style>
+<section class="stop" id="ruleta"><div class="panel">
+<h2>La ruleta</h2>
+<p class="lede">¿No sabéis qué escuchar, qué ver o qué hacer? Que decida la ruleta.</p>
+<div class="wh" id="wh"></div>
+</div></section>
+
+<style>
+.who{display:flex;gap:10px;justify-content:center;margin:8px 0}
+.who button{background:#fff6f8;color:var(--ink);border-radius:20px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:120px}
+.who button svg{width:70px}
+.today{background:linear-gradient(135deg,#ffe6ec,#fff3c4);border-radius:22px;padding:16px;text-align:center}
+.today h3{font-size:26px;color:var(--deep)}
+.today .vs{display:flex;justify-content:center;gap:14px;margin:12px 0;flex-wrap:wrap}
+.today .vs div{background:#fff;border-radius:16px;padding:8px 14px;min-width:110px}
+.today .vs b{display:block;font-family:Caprasimo,serif;font-weight:400;font-size:26px;color:var(--rasp)}
+.today .vs small{font-weight:800;color:var(--soft)}
+.rank{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.rank div{background:#fff6f8;border-radius:16px;padding:10px;text-align:center}
+.rank b{display:block;font-family:Caprasimo,serif;font-weight:400;font-size:30px;color:var(--deep)}
+.rank small{font-weight:800;color:var(--soft)}
+.rank .lead{outline:3px solid var(--sun)}
+.hist{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px;font-size:14px}
+.hist li{display:flex;justify-content:space-between;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 10px}
+.champs{margin-top:10px;font-size:14px;color:var(--soft);font-weight:700}
+#gm{position:fixed;inset:0;z-index:90;background:linear-gradient(#2a1b5c,#7a3f8f);color:#fff;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none}
+#gm[hidden]{display:none}
+#gm .gtop{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-weight:800}
+#gm .gtop button{background:rgb(255 255 255/.18);min-height:38px;padding:6px 14px}
+#gm .garea{position:relative;flex:1;overflow:hidden}
+#gm .gmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-size:20px;font-weight:800}
+#gm .gmsg h3{font-size:34px;margin-bottom:6px}
+#gm .gmsg button{margin-top:16px;background:#fff;color:var(--deep);font-size:18px;padding:12px 26px}
+.fall{position:absolute;font-size:38px;line-height:1;will-change:transform;padding:8px;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding:16px;max-width:460px;margin:0 auto}
+.card{aspect-ratio:3/4;border-radius:14px;background:#ff7a96;display:grid;place-items:center;font-size:34px;cursor:pointer;transition:transform .3s;transform-style:preserve-3d;min-height:0;padding:0}
+.card span{opacity:0}.card.up,.card.ok{background:#fff}.card.up span,.card.ok span{opacity:1}.card.ok{opacity:.6}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:20px;max-width:380px;margin:auto;height:100%;align-content:center}
+.pad{aspect-ratio:1;border-radius:24px;opacity:.55;transition:opacity .15s,transform .15s;min-height:0}
+.pad.lit{opacity:1;transform:scale(1.06)}
+.bigc{width:min(70vw,260px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800;color:#fff;min-height:0}
+</style>
+<section class="stop" id="retos"><div class="panel">
+<h2>Retos</h2>
+<p class="lede">Cada día se desbloquea un minijuego. Lo jugáis cada uno en su móvil y quien saque más puntos gana el día. A final de mes, ¡campeón!</p>
+<div id="rt"></div>
+</div></section>
 <section class="stop" id="juego"><div class="panel">
 <h2>¿Cuánto sabes de nosotros?</h2>
 <p class="lede">Acierta todas y se desbloquea un premio.</p>
@@ -355,7 +453,7 @@ body.ed #edit{background:var(--sun);color:var(--ink)}
 <div id="rv" hidden><div class="sky" id="rvSky"></div><div class="rays"></div><div class="rvin"><div id="rvBox"></div><div id="rvBq"></div><b id="rvT">Un ramo de flores para ti</b><button id="rvX">Volver</button></div></div>
 
 
-<script id="data" type="application/json">{"names":["Polete","Cecilu"],"start":"2025-12-14","photos":[],"movies":[{"t":"High School Musical","s":1,"r":0},{"t":"High School Musical 2","s":1,"r":0},{"t":"High School Musical 3","s":1,"r":0},{"t":"Hairspray","s":1,"r":0},{"t":"Los Juegos del Hambre","s":1,"r":0},{"t":"Los Juegos del Hambre: En llamas","s":1,"r":0},{"t":"Los Juegos del Hambre: Sinsajo – Parte 1","s":1,"r":0},{"t":"Los Juegos del Hambre: Sinsajo – Parte 2","s":1,"r":0},{"t":"Los Juegos del Hambre: Balada de pájaros cantores y serpientes","s":1,"r":0},{"t":"Los Juegos del Hambre: Amanecer en la cosecha","s":1,"r":0},{"t":"Piratas del Caribe: La maldición de la Perla Negra","s":1,"r":0},{"t":"Piratas del Caribe: El cofre del hombre muerto","s":1,"r":0},{"t":"Piratas del Caribe: En el fin del mundo","s":1,"r":0},{"t":"Piratas del Caribe: En mareas misteriosas","s":0,"r":0},{"t":"Piratas del Caribe: La venganza de Salazar","s":0,"r":0},{"t":"El corredor del laberinto","s":1,"r":0},{"t":"El corredor del laberinto: Las pruebas","s":1,"r":0},{"t":"El corredor del laberinto: La cura mortal","s":0,"r":0},{"t":"Harry Potter y la piedra filosofal","s":1,"r":0},{"t":"Harry Potter y la cámara secreta","s":1,"r":0},{"t":"Harry Potter y el prisionero de Azkaban","s":1,"r":0},{"t":"Harry Potter y el cáliz de fuego","s":1,"r":0},{"t":"Harry Potter y la Orden del Fénix","s":1,"r":0},{"t":"Harry Potter y el misterio del príncipe","s":1,"r":0},{"t":"Harry Potter y las Reliquias de la Muerte – Parte 1","s":0,"r":0},{"t":"Harry Potter y las Reliquias de la Muerte – Parte 2","s":0,"r":0},{"t":"Mamma Mia!","s":1,"r":0},{"t":"Mamma Mia! Una y otra vez","s":0,"r":0},{"t":"Dirty Dancing","s":1,"r":0},{"t":"Super Mario Bros: La película","s":1,"r":0},{"t":"Obsession","s":1,"r":0},{"t":"Marty Supreme","s":1,"r":0},{"t":"Tiana y el sapo","s":1,"r":0},{"t":"Enredados (Rapunzel)","s":1,"r":0}],"songs":[{"t":"Piel","a":"Yung Nick, John Pollõn y TylerB","u":"https://open.spotify.com/search/Piel%20John%20Poll%C3%B5n","o":1},{"t":"Niebla","a":"MVRK","u":"https://open.spotify.com/search/Niebla%20MVRK","o":0},{"t":"Bohemian Rhapsody","a":"Queen","u":"https://open.spotify.com/search/Bohemian%20Rhapsody%20Queen","o":0}],"quiz":[{"q":"¿Cuándo empezó todo?","o":["El 18 de mayo","La noche del 13/14 de diciembre","El 22 de septiembre"],"a":1},{"q":"¿Con qué camiseta te fui a buscar en nuestra primera cita?","o":["Con una del Madrid","Con una del Barça","Con una camisa de vestir"],"a":1},{"q":"¿Con quién habías quedado tú ese día?","o":["Con Amaya y Joana","Con tu madre","Con nadie"],"a":0},{"q":"¿Qué hicimos en nuestra primera cita?","o":["Ver al Barça en mi casa","Ver al Madrid","Te cociné unos espaguetis con tomate"],"a":0},{"q":"¿Cuál es nuestra canción favorita?","o":["Bohemian Rhapsody","Niebla","Piel"],"a":2},{"q":"¿Cuántas veces hemos ido a Andorra?","o":["Una","Dos","Tres"],"a":1},{"q":"¿Cuál es nuestra saga favorita?","o":["Los Juegos del Hambre","High School Musical","Harry Potter"],"a":1}],"coupons":[{"t":"Una cena gourmet cocinada por mí","u":0},{"t":"Un masaje de 20 minutos","u":0},{"t":"Ir al cine a ver la peli que tú elijas","u":0},{"t":"Desayuno en la cama","u":0},{"t":"Ir a esquiar a la nieve","u":0},{"t":"Ir a patinar sobre hielo","u":0}],"plans":[{"t":"Aprender a bailar juntos","d":0},{"t":"Ir a un concierto","d":0},{"t":"Hacer un panetone","d":0},{"t":"Viajar todos los años a Formentera","d":0},{"t":"Casarnos y tener hijos","d":0}],"herArtists":["Sabrina Carpenter","Olivia Dean","Sienna Spiro","Olivia Rodrigo","Michael Jackson","Bruno Mars","Oasis"],"hisArtists":["MVRK","Quevedo","John Pollõn","Duki","Khea","Cmari"],"trips":[{"p":"Andorra","x":"Dos veces, y las que vengan","n":2,"d":"1ª vez: 17–20 ene 2026"},{"p":"Formentera","x":"","n":1,"d":"10–15 ago 2026"},{"p":"Tailandia","x":"El más lejos","n":1,"v":"videos/tailandia.mp4","poster":"videos/tailandia.jpg","d":"26 ago – 17 sep 2026"}],"about":[{"l":"El cocinero oficial de Cecilu","f":["Le cocina siempre","Del Barça","Fan de los musicales con ella"]},{"l":"Futura profe, la más guapa del mundo","f":["Estudia para ser profe","Súper guapa","Súper lista","Súper graciosa","Jefa de la colla Panaché","Carnaval de Sitges","Baila salsa","Le encantan los niños","Le encantan las flores"]}]}</script>
+<script id="data" type="application/json">{"names":["Polete","Cecilu"],"start":"2025-12-14","photos":[],"movies":[{"t":"High School Musical","s":1,"r":0},{"t":"High School Musical 2","s":1,"r":0},{"t":"High School Musical 3","s":1,"r":0},{"t":"Hairspray","s":1,"r":0},{"t":"Los Juegos del Hambre","s":1,"r":0},{"t":"Los Juegos del Hambre: En llamas","s":1,"r":0},{"t":"Los Juegos del Hambre: Sinsajo – Parte 1","s":1,"r":0},{"t":"Los Juegos del Hambre: Sinsajo – Parte 2","s":1,"r":0},{"t":"Los Juegos del Hambre: Balada de pájaros cantores y serpientes","s":1,"r":0},{"t":"Los Juegos del Hambre: Amanecer en la cosecha","s":1,"r":0},{"t":"Piratas del Caribe: La maldición de la Perla Negra","s":1,"r":0},{"t":"Piratas del Caribe: El cofre del hombre muerto","s":1,"r":0},{"t":"Piratas del Caribe: En el fin del mundo","s":1,"r":0},{"t":"Piratas del Caribe: En mareas misteriosas","s":0,"r":0},{"t":"Piratas del Caribe: La venganza de Salazar","s":0,"r":0},{"t":"El corredor del laberinto","s":1,"r":0},{"t":"El corredor del laberinto: Las pruebas","s":1,"r":0},{"t":"El corredor del laberinto: La cura mortal","s":0,"r":0},{"t":"Harry Potter y la piedra filosofal","s":1,"r":0},{"t":"Harry Potter y la cámara secreta","s":1,"r":0},{"t":"Harry Potter y el prisionero de Azkaban","s":1,"r":0},{"t":"Harry Potter y el cáliz de fuego","s":1,"r":0},{"t":"Harry Potter y la Orden del Fénix","s":1,"r":0},{"t":"Harry Potter y el misterio del príncipe","s":1,"r":0},{"t":"Harry Potter y las Reliquias de la Muerte – Parte 1","s":0,"r":0},{"t":"Harry Potter y las Reliquias de la Muerte – Parte 2","s":0,"r":0},{"t":"Mamma Mia!","s":1,"r":0},{"t":"Mamma Mia! Una y otra vez","s":0,"r":0},{"t":"Dirty Dancing","s":1,"r":0},{"t":"Super Mario Bros: La película","s":1,"r":0},{"t":"Obsession","s":1,"r":0},{"t":"Marty Supreme","s":1,"r":0},{"t":"Tiana y el sapo","s":1,"r":0},{"t":"Enredados (Rapunzel)","s":1,"r":0}],"songs":[{"t":"Piel","a":"Yung Nick, John Pollõn y TylerB","u":"https://open.spotify.com/search/Piel%20John%20Poll%C3%B5n","o":1},{"t":"Niebla","a":"MVRK","u":"https://open.spotify.com/search/Niebla%20MVRK","o":0},{"t":"Bohemian Rhapsody","a":"Queen","u":"https://open.spotify.com/search/Bohemian%20Rhapsody%20Queen","o":0}],"quiz":[{"q":"¿Cuándo empezó todo?","o":["El 18 de mayo","La noche del 13/14 de diciembre","El 22 de septiembre"],"a":1},{"q":"¿Con qué camiseta te fui a buscar en nuestra primera cita?","o":["Con una del Madrid","Con una del Barça","Con una camisa de vestir"],"a":1},{"q":"¿Con quién habías quedado tú ese día?","o":["Con Amaya y Joana","Con tu madre","Con nadie"],"a":0},{"q":"¿Qué hicimos en nuestra primera cita?","o":["Ver al Barça en mi casa","Ver al Madrid","Te cociné unos espaguetis con tomate"],"a":0},{"q":"¿Cuál es nuestra canción favorita?","o":["Bohemian Rhapsody","Niebla","Piel"],"a":2},{"q":"¿Cuántas veces hemos ido a Andorra?","o":["Una","Dos","Tres"],"a":1},{"q":"¿Cuál es nuestra saga favorita?","o":["Los Juegos del Hambre","High School Musical","Harry Potter"],"a":1}],"coupons":[{"t":"Una cena gourmet cocinada por mí","u":0},{"t":"Un masaje de 20 minutos","u":0},{"t":"Ir al cine a ver la peli que tú elijas","u":0},{"t":"Desayuno en la cama","u":0},{"t":"Ir a esquiar a la nieve","u":0},{"t":"Ir a patinar sobre hielo","u":0}],"plans":[{"t":"Aprender a bailar juntos","d":0},{"t":"Ir a un concierto","d":0},{"t":"Hacer un panetone","d":0},{"t":"Viajar todos los años a Formentera","d":0},{"t":"Casarnos y tener hijos","d":0}],"herArtists":["Sabrina Carpenter","Olivia Dean","Sienna Spiro","Olivia Rodrigo","Michael Jackson","Bruno Mars","Oasis"],"hisArtists":["MVRK","Quevedo","John Pollõn","Duki","Khea","Cmari"],"trips":[{"p":"Andorra","x":"Dos veces, y las que vengan","n":2,"d":"1ª vez: 17–20 ene 2026"},{"p":"Formentera","x":"","n":1,"d":"10–15 ago 2026"},{"p":"Tailandia","x":"El más lejos","n":1,"v":"videos/tailandia.mp4","poster":"videos/tailandia.jpg","d":"26 ago – 17 sep 2026"}],"about":[{"l":"El cocinero oficial de Cecilu","f":["Le cocina siempre","Del Barça","Fan de los musicales con ella"]},{"l":"Futura profe, la más guapa del mundo","f":["Estudia para ser profe","Súper guapa","Súper lista","Súper graciosa","Jefa de la colla Panaché","Carnaval de Sitges","Baila salsa","Le encantan los niños","Le encantan las flores"]}],"rsongs":[{"t":"Piel","a":"Yung Nick, John Pollõn y TylerB","u":""},{"t":"Niebla","a":"MVRK","u":""},{"t":"Bohemian Rhapsody","a":"Queen","u":""},{"t":"Espresso","a":"Sabrina Carpenter","u":""},{"t":"Please Please Please","a":"Sabrina Carpenter","u":""},{"t":"drivers license","a":"Olivia Rodrigo","u":""},{"t":"good 4 u","a":"Olivia Rodrigo","u":""},{"t":"Billie Jean","a":"Michael Jackson","u":""},{"t":"Just the Way You Are","a":"Bruno Mars","u":""},{"t":"Wonderwall","a":"Oasis","u":""},{"t":"Columbia","a":"Quevedo","u":""},{"t":"Goteo","a":"Duki","u":""},{"t":"Breaking Free","a":"High School Musical","u":""},{"t":"Dancing Queen","a":"ABBA (Mamma Mia!)","u":""},{"t":"You Can't Stop the Beat","a":"Hairspray","u":""}],"ideas":[{"t":"Noche de peli y manta"},{"t":"Cena gourmet de Polete"},{"t":"Noche de juegos de mesa"},{"t":"Paseo por la playa al atardecer"},{"t":"Bailar salsa en casa"},{"t":"Ir al cine"},{"t":"Picnic"},{"t":"Patinar sobre hielo"},{"t":"Hacer un panetone juntos"},{"t":"Desayuno fuera"},{"t":"Maratón de un musical"},{"t":"Ruta en coche sin rumbo"}],"scores":{},"next":null}</script>
 
 <script>
 {
@@ -472,6 +570,8 @@ const ST=[
  ['viajes','Viajes','#6cc6ff','#dff3ff',0,52,10],
  ['pelis','Pelis','#9fc9ff','#ffe7c7',0,64,20],
  ['musica','Música','#ff8a65','#ffd29c',.15,78,48],
+ ['ruleta','Ruleta','#ff8fb1','#ffd9c2',.1,84,56],
+ ['retos','Retos','#8a6fd1','#ffb8cc',.25,88,66],
  ['juego','Juego','#6b4c9a','#f58fa8',.35,90,74],
  ['premio','Premio','#1b1846','#4a3477',.6,50,14],
  ['vales','Vales','#151238','#3d2c66',.65,62,12],
@@ -495,6 +595,8 @@ const PROPS=[
  `<svg viewBox="0 0 120 200" width="110"><rect x="56" y="40" width="8" height="160" fill="#8a5a2b"/><path d="M64 50h46l8 10-8 10H64z" fill="#ff9f43"/><path d="M56 82H14l-8 10 8 10h42z" fill="#7fd0e8"/><path d="M64 114h40l8 10-8 10H64z" fill="#ffc93c"/></svg>`,
  `<svg viewBox="0 0 160 200" width="140"><rect x="10" y="60" width="140" height="140" rx="8" fill="#a3123f"/><rect x="22" y="72" width="116" height="40" rx="6" fill="#ffc93c"/>${[30,50,70,90,110,130].map(x=>`<circle cx="${x}" cy="66" r="4" fill="#fff3b0"/>`).join('')}<text x="80" y="99" text-anchor="middle" font-family="Caprasimo,serif" font-size="22" fill="#a3123f">CINE</text><rect x="56" y="140" width="48" height="60" rx="6" fill="#3a0a1e"/><path d="M110 130l10 60h20l10-60z" fill="#fff" stroke="#e2325a" stroke-width="3"/><circle cx="122" cy="126" r="7" fill="#fff3d0"/><circle cx="134" cy="124" r="7" fill="#fff3d0"/><circle cx="128" cy="118" r="7" fill="#fff3d0"/></svg>`,
  `<svg viewBox="0 0 140 200" width="120"><g class="float" fill="#a3123f"><path d="M30 100V40l40-10v56" stroke="#a3123f" stroke-width="5" fill="none"/><ellipse cx="22" cy="100" rx="10" ry="8"/><ellipse cx="62" cy="88" rx="10" ry="8"/></g><g class="float" style="animation-delay:-1.5s" fill="#ffc93c"><path d="M110 150V100" stroke="#ffc93c" stroke-width="5"/><ellipse cx="102" cy="150" rx="10" ry="8"/><path d="M110 100q14 6 12 22" stroke="#ffc93c" stroke-width="5" fill="none"/></g></svg>`,
+ `<svg viewBox="0 0 160 200" width="130"><path d="M80 110L50 200M80 110L110 200" stroke="#8a5a2b" stroke-width="6"/><g class="spinp" style="transform-origin:80px 80px">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M80 80L${80+56*Math.cos(i*Math.PI/4)} ${80+56*Math.sin(i*Math.PI/4)}A56 56 0 0 1 ${80+56*Math.cos((i+1)*Math.PI/4)} ${80+56*Math.sin((i+1)*Math.PI/4)}Z" fill="${['#e2325a','#ffc93c','#ff7a96','#8fd694'][i%4]}"/>`).join('')}</g><circle cx="80" cy="80" r="10" fill="#fff"/><path d="M80 14l-8-14h16z" fill="#3a0a1e"/></svg>`,
+ `<svg viewBox="0 0 140 200" width="110"><g class="float"><path d="M40 60h60v20c0 24-14 40-30 40S40 104 40 80z" fill="#ffc93c"/><path d="M40 68H24c0 18 8 26 18 28M100 68h16c0 18-8 26-18 28" stroke="#ffc93c" stroke-width="6" fill="none"/><rect x="62" y="118" width="16" height="24" fill="#e8a800"/><rect x="46" y="142" width="48" height="14" rx="4" fill="#a3123f"/><path d="M70 74l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#fff"/></g></svg>`,
  `<svg viewBox="0 0 140 200" width="110"><g class="float"><rect x="20" y="90" width="64" height="64" rx="14" fill="#fff"/><circle cx="38" cy="108" r="6" fill="#e2325a"/><circle cx="66" cy="136" r="6" fill="#e2325a"/><circle cx="52" cy="122" r="6" fill="#e2325a"/></g><g class="float" style="animation-delay:-1.2s"><rect x="80" y="40" width="48" height="48" rx="10" fill="#ffc93c"/><text x="104" y="76" text-anchor="middle" font-family="Caprasimo,serif" font-size="34" fill="#a3123f">?</text></g></svg>`,
  `<svg viewBox="0 0 140 200" width="120"><circle cx="70" cy="150" r="60" fill="#ffc93c" opacity=".25"/><rect x="30" y="120" width="80" height="70" rx="6" fill="#e2325a"/><rect x="24" y="106" width="92" height="20" rx="5" fill="#ff5c7f"/><rect x="62" y="106" width="16" height="84" fill="#ffc93c"/><path d="M70 106c-20-22-38-6-22 2zM70 106c20-22 38-6 22 2z" fill="#ffc93c"/></svg>`,
  `<svg viewBox="0 0 160 200" width="150"><path d="M0 40Q80 70 160 40" stroke="#3a0a1e" stroke-width="1.5" fill="none"/>${[30,80,130].map((x,i)=>`<g transform="translate(${x} ${54+(i==1?8:0)})" class="float" style="animation-delay:-${i*.7}s"><path d="M0 0v6" stroke="#3a0a1e"/><rect x="-14" y="6" width="28" height="36" rx="8" fill="${['#ff7a96','#ffc93c','#e2325a'][i]}"/><rect x="-14" y="18" width="28" height="12" fill="#fff" opacity=".5"/></g>`).join('')}</svg>`,
@@ -502,7 +604,7 @@ const PROPS=[
 $('#Ln').innerHTML=ground+PROPS.map((p,i)=>`<div class="prop" style="left:calc(${i*100}vw + ${i%2?6:66}vw)">${p}</div>`).join('');
 const heart=`<svg class="hrt" viewBox="-1 -2 26 25"><path d="M12 21C5 15 0 11 0 6.5A6 6 0 0 1 12 4a6 6 0 0 1 12 2.5C24 11 19 15 12 21Z" fill="#e2325a"/></svg>`;
 $('#duo').innerHTML=`<span class="p" id="pA">${him('a0')}</span>${heart}<span class="p" id="pB">${her('a1')}</span>`;
-const ICO={inicio:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-5h4v5"/>',nosotros:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',fotos:'<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/>',viajes:'<path d="M3 12l18-8-7 17-3-7z"/>',pelis:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M8 6l2 4M14 6l2 4"/>',musica:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',juego:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/>',premio:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/>',vales:'<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/>',planes:'<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 14c0-4 3-6 8-6 0 4-3 6-8 6z"/>'};
+const ICO={inicio:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M10 20v-5h4v5"/>',nosotros:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',fotos:'<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/>',viajes:'<path d="M3 12l18-8-7 17-3-7z"/>',pelis:'<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M8 6l2 4M14 6l2 4"/>',musica:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',juego:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/>',premio:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M3 13h18M12 9v12"/>',vales:'<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4z"/>',ruleta:'<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>',retos:'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4c0 3 1.5 4.5 3.5 4.5M17 6h3c0 3-1.5 4.5-3.5 4.5M12 14v4M8 20h8"/>',planes:'<path d="M12 21v-9M12 12C12 7 8 5 4 5c0 4 3 7 8 7zM12 14c0-4 3-6 8-6 0 4-3 6-8 6z"/>'};
 const spos=i=>5+i*90/(N-1);
 $('#stops').innerHTML=ST.map((s,i)=>`<button class="st" data-step="${i}" style="left:${spos(i)}%;top:${14+Math.sin(i/(N-1)*Math.PI*4)*4}px" aria-label="${s[1]}" title="${s[1]}"><svg viewBox="0 0 24 24" fill="none" stroke="#a3123f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICO[s[0]]}</svg></button>`).join('');
 
@@ -615,12 +717,12 @@ async function reveal(){
 }
 function prize(){
   const open=ls.get('premio-ok')==='1';
-  $('#prize').innerHTML=open?`<div class="prize">${bouquet()}<b>Un ramo de flores para ti</b><button class="again" id="rvA">Ver la sorpresa otra vez</button></div>`:`<div class="lock">${giftBox}<p><b>Tu premio está cerrado.</b><br>Gana el juego y se abrirá.</p><button data-step="6">Ir al juego</button></div>`;
+  $('#prize').innerHTML=open?`<div class="prize">${bouquet()}<b>Un ramo de flores para ti</b><button class="again" id="rvA">Ver la sorpresa otra vez</button></div>`:`<div class="lock">${giftBox}<p><b>Tu premio está cerrado.</b><br>Gana el juego y se abrirá.</p><button data-to="juego">Ir al juego</button></div>`;
 }
 function quiz(){
   const Q=S.quiz,b=$('#quiz');if(!Q.length){b.innerHTML='<p>No hay preguntas todavía.</p>';return}
   const bar=`<div class="bar"><i style="width:${Math.min(qi,Q.length)/Q.length*100}%"></i></div>`;
-  if(qi>=Q.length){b.innerHTML=`${bar}<h3>¡Lo has acertado todo!</h3><p>Tu premio te está esperando.</p><button data-step="7">Ver mi premio →</button> <button id="qr" style="background:#ffe6ec;color:var(--ink)">Jugar otra vez</button>`;return}
+  if(qi>=Q.length){b.innerHTML=`${bar}<h3>¡Lo has acertado todo!</h3><p>Tu premio te está esperando.</p><button data-to="premio">Ver mi premio →</button> <button id="qr" style="background:#ffe6ec;color:var(--ink)">Jugar otra vez</button>`;return}
   const q=Q[qi];
   b.innerHTML=`${bar}<p style="margin:10px 0 0;font-weight:800;color:var(--deep)">Pregunta ${qi+1} de ${Q.length}</p><h3>${E(q.q)}</h3><div class="qo">${q.o.map((o,i)=>`<button data-ans="${i}">${E(o)}</button>`).join('')}</div><div class="msg" id="qm"></div>`;
 }
@@ -656,6 +758,7 @@ document.addEventListener('submit',e=>{
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,.p');if(!t)return;const d=t.dataset;
   if(d.step){go(+d.step);return}
+  if(d.to){go(ST.findIndex(s=>s[0]===d.to));return}
   if(t.id==='prev'){go(cur-1);return}if(t.id==='next'){go(cur+1);return}
   if(t.classList.contains('p')){t.classList.remove('jump');void t.offsetWidth;t.classList.add('jump');setTimeout(()=>t.classList.remove('jump'),650);const r=t.getBoundingClientRect();hearts(r.left+r.width/2,r.top,8);return}
   if(d.del){const[k,i]=d.del.split(':');S[k].splice(+i,1);if(k==='quiz')qi=0;all();save();return}
@@ -719,13 +822,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#vm').hidden)cl
 /* ---------- compartido entre los dos (Vercel) ---------- */
 let repoFotos=[],srvFotos=[],codigo=ls.get('codigo')||'',cola=Promise.resolve();
 function juntarFotos(){const vistos=new Set(repoFotos.map(f=>f.src));S.photos=repoFotos.concat(srvFotos.filter(f=>!vistos.has(f.src)));album()}
-function aplicarEstado(e){if(!e)return;if(Array.isArray(e.movies))S.movies=e.movies;if(Array.isArray(e.coupons))S.coupons=e.coupons;if(Array.isArray(e.plans))S.plans=e.plans;srvFotos=Array.isArray(e.photos)?e.photos:[];lists();juntarFotos();save()}
+function aplicarEstado(e){if(!e)return;for(const k of ['rsongs','ideas'])if(Array.isArray(e[k]))S[k]=e[k];if(e.scores&&typeof e.scores==='object')S.scores=e.scores;if('next' in e)S.next=e.next;if(Array.isArray(e.movies))S.movies=e.movies;if(Array.isArray(e.coupons))S.coupons=e.coupons;if(Array.isArray(e.plans))S.plans=e.plans;srvFotos=Array.isArray(e.photos)?e.photos:[];lists();juntarFotos();save();APP.hooks.forEach(f=>{try{f()}catch(x){}})}
 async function cargar(){try{const r=await fetch('/api/estado',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.estado)aplicarEstado(j.estado)}catch(e){}}
 function asegurarCodigo(){if(codigo)return true;const c=prompt('Escribe vuestro código de pareja para guardar los cambios para los dos:');if(!c)return false;codigo=c.trim();return !!codigo}
 function enviar(op,args){
   if(!asegurarCodigo()){toast('Sin código, el cambio solo se ve en este móvil');return Promise.resolve()}
   cola=cola.then(async()=>{try{
-    const r=await fetch('/api/estado',{method:'POST',headers:{'content-type':'application/json','x-codigo':codigo},body:JSON.stringify({op,args,semilla:{movies:S.movies,coupons:S.coupons,plans:S.plans,photos:[]}})});
+    const r=await fetch('/api/estado',{method:'POST',headers:{'content-type':'application/json','x-codigo':codigo},body:JSON.stringify({op,args,semilla:{movies:S.movies,coupons:S.coupons,plans:S.plans,photos:[],rsongs:S.rsongs,ideas:S.ideas}})});
     if(r.status===401){codigo='';ls.set('codigo','');toast('Código incorrecto');return cargar()}
     if(!r.ok){toast('No se ha podido guardar, inténtalo otra vez');return}
     const j=await r.json();ls.set('codigo',codigo);aplicarEstado(j.estado)}catch(e){toast('Sin conexión: no se ha guardado')}});
@@ -747,11 +850,14 @@ async function subirFotos(files){
 }
 document.addEventListener('change',e=>{if(e.target.id==='addF'){subirFotos([...e.target.files]);e.target.value=''}});
 cargar();setInterval(()=>{if(!document.hidden&&!dr)cargar()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar()});
+window.APP={S,$,E,ls,enviar,toast,hearts,him,her,go,ST,hooks:[],cur:()=>cur};
 /* ---------- arranque ---------- */
 all();setInterval(tick,1000);
 const start=ST.findIndex(s=>s[0]===(location.hash.slice(1)||ls.get('view')));
 go(start>0?start:0,true);
 }
 </script>
+<script src="js/d3-array.min.js"></script><script src="js/d3-geo.min.js"></script><script src="js/topojson-client.min.js"></script>
+<script src="js/mapa.js"></script><script src="js/ruleta.js"></script><script src="js/retos.js"></script>
 </body>
 </html>
