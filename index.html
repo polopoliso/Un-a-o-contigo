@@ -179,10 +179,12 @@ input,select{background:#fff;border:2px solid var(--line);border-radius:14px;pad
 .thumbs button{flex:none;width:52px;height:52px;min-height:0;padding:0;border-radius:12px;overflow:hidden;background:var(--line);opacity:.55}
 .thumbs button.on{opacity:1;outline:3px solid var(--rasp)}
 .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.addf{display:flex;justify-content:center;align-items:center;gap:6px;background:var(--rasp);color:#fff;font-weight:800;border-radius:999px;min-height:44px;padding:8px 18px;margin:0 auto 12px;width:max-content;cursor:pointer;box-shadow:0 6px 16px rgb(226 50 90/.3)}
 .empty{border:3px dashed var(--line);border-radius:20px;padding:30px 16px;text-align:center;color:var(--soft);width:100%}
 </style>
 <section class="stop" id="fotos"><div class="panel">
 <h2>Nuestras fotos</h2>
+<label class="addf">＋ Añadir fotos<input type="file" id="addF" accept="image/*" multiple hidden></label>
 <div class="album" id="album"></div>
 <div class="form eo" id="fPhoto"><input type="file" id="pf" accept="image/*" multiple class="full" aria-label="Elegir fotos"><input id="pc" placeholder="Pie de foto (opcional)" class="full"><button id="pu" class="full">Subir fotos</button></div>
 </div></section>
@@ -536,7 +538,7 @@ addEventListener('hashchange',()=>{const k=ST.findIndex(s=>s[0]===location.hash.
 
 /* ---------- contenido ---------- */
 const del=(k,i)=>`<button class="x eo" data-del="${k}:${i}" aria-label="Borrar">×</button>`;
-const okSrc=s=>typeof s==='string'&&/^fotos\/[\w.-]+$/.test(s);
+const okSrc=s=>typeof s==='string'&&(/^fotos\/[\w.-]+$/.test(s)||/^https:\/\/[\w-]+\.public\.blob\.vercel-storage\.com\/[\w./-]+$/.test(s));
 const okUrl=u=>typeof u==='string'&&u.startsWith('https://');
 function tick(){const[y,m,d]=S.start.split('-').map(Number),ms=Date.now()-new Date(y,m-1,d),n=x=>Math.floor(x).toLocaleString('es-ES');
   $('#count').innerHTML=[[n(ms/864e5),'días juntos'],[n(ms/36e5),'horas'],[n(ms/6e4),'minutos'],[n(ms/1e3),'segundos']].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('')}
@@ -637,7 +639,7 @@ async function toImg(file,max){
   return c2.toDataURL('image/jpeg',.75);
 }
 document.addEventListener('submit',e=>{
-  if(e.target.id==='madd'){e.preventDefault();const t=$('#mtitle').value.trim();if(!t)return;if(S.movies.some(m=>m.t.toLowerCase()===t.toLowerCase()))return toast('Esa ya está en la lista');S.movies.push({t,s:0,r:0});mNew=S.movies.length-1;mDel=mDel.filter(x=>x!==t);$('#mtitle').value='';mTab=0;lists();save();toast('Añadida a pendientes');return}
+  if(e.target.id==='madd'){e.preventDefault();const t=$('#mtitle').value.trim();if(!t)return;if(S.movies.some(m=>m.t.toLowerCase()===t.toLowerCase()))return toast('Esa ya está en la lista');S.movies.push({t,s:0,r:0});mNew=S.movies.length-1;enviar('movie_add',{t});mDel=mDel.filter(x=>x!==t);$('#mtitle').value='';mTab=0;lists();save();toast('Añadida a pendientes');return}
   const f=e.target.closest('form[data-k]');if(!f)return;e.preventDefault();
   const k=f.dataset.k,v=Object.fromEntries(new FormData(f));let it;
   if(k==='quiz'){if(!v.q||!v.o0||!v.o1||!v.o2)return toast('Rellena la pregunta y las tres respuestas');it={q:v.q,o:[v.o0,v.o1,v.o2],a:+v.a}}
@@ -657,10 +659,10 @@ document.addEventListener('click',e=>{
   if(t.id==='prev'){go(cur-1);return}if(t.id==='next'){go(cur+1);return}
   if(t.classList.contains('p')){t.classList.remove('jump');void t.offsetWidth;t.classList.add('jump');setTimeout(()=>t.classList.remove('jump'),650);const r=t.getBoundingClientRect();hearts(r.left+r.width/2,r.top,8);return}
   if(d.del){const[k,i]=d.del.split(':');S[k].splice(+i,1);if(k==='quiz')qi=0;all();save();return}
-  if(d.tog){const[k,i,f]=d.tog.split(':');S[k][i][f]=S[k][i][f]?0:1;lists();save();if(S[k][i][f])hearts(e.clientX,e.clientY,6);if(k==='coupons'&&S[k][i][f])toast('Vale canjeado. ¡A disfrutarlo!');if(k==='movies')toast(S[k][i][f]?'¡Pasada a vistas! Ahora ponle corazones':'Vuelta a pendientes');return}
+  if(d.tog){const[k,i,f]=d.tog.split(':');S[k][i][f]=S[k][i][f]?0:1;lists();save();sync(k,S[k][i]);if(S[k][i][f])hearts(e.clientX,e.clientY,6);if(k==='coupons'&&S[k][i][f])toast('Vale canjeado. ¡A disfrutarlo!');if(k==='movies')toast(S[k][i][f]?'¡Pasada a vistas! Ahora ponle corazones':'Vuelta a pendientes');return}
   if(d.mt!==undefined){mTab=+d.mt;lists();return}
-  if(d.mdel!==undefined){const m=S.movies.splice(+d.mdel,1)[0];if(m)mDel.push(m.t);lists();save();toast('Quitada');return}
-  if(d.rate){const[i,n]=d.rate.split(':').map(Number);S.movies[i].r=S.movies[i].r===n?0:n;lists();save();return}
+  if(d.mdel!==undefined){const m=S.movies.splice(+d.mdel,1)[0];if(m){mDel.push(m.t);enviar('movie_del',{t:m.t})}lists();save();toast('Quitada');return}
+  if(d.rate){const[i,n]=d.rate.split(':').map(Number);S.movies[i].r=S.movies[i].r===n?0:n;lists();save();enviar('movie_set',{t:S.movies[i].t,r:S.movies[i].r});return}
   if(d.pi){pi=+d.pi;album();return}
   if(t.id==='gp'||t.id==='gn'){pi+=t.id==='gn'?1:-1;album();return}
   if(d.ans){const q=S.quiz[qi];if(+d.ans===q.a){t.classList.add('ok');hearts(e.clientX,e.clientY,6);setTimeout(()=>{qi++;if(qi>=S.quiz.length){ls.set('premio-ok','1');prize();for(let k=0;k<4;k++)setTimeout(()=>hearts(Math.random()*innerWidth,innerHeight*.6,8),k*220)}quiz()},450)}else{t.classList.add('shake');$('#qm').textContent='¡Casi! Inténtalo otra vez.';setTimeout(()=>t.classList.remove('shake'),400)}return}
@@ -706,13 +708,45 @@ function save(){
   m.p.forEach(([t,d])=>{const p=S.plans.find(x=>x.t===t);if(p)p.d=d});
   if(m.m)m.m.forEach(([t,s,r])=>{const v=S.movies.find(x=>x.t===t);if(v){v.s=s;v.r=r}});
   if(m.mv){mDel=m.del||[];const base=S.movies.filter(b=>!m.mv.some(x=>x.t===b.t)&&!mDel.includes(b.t));S.movies=m.mv.concat(base)}}catch(e){}})();
-fetch('fotos/lista.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(L=>{S.photos=(L||[]).map(x=>typeof x==='string'?{src:'fotos/'+x,c:''}:{src:'fotos/'+x.f,c:x.c||''});album()}).catch(()=>{});
+fetch('fotos/lista.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(L=>{repoFotos=(L||[]).map(x=>typeof x==='string'?{src:'fotos/'+x,c:''}:{src:'fotos/'+x.f,c:x.c||''});juntarFotos()}).catch(()=>{});
 
 
 function openVid(el){const v=$('#vmV');v.src=el.dataset.vid;if(el.dataset.poster)v.poster=el.dataset.poster;$('#vmT').textContent=el.querySelector('b').textContent;$('#vm').hidden=false;v.play().catch(()=>{})}
 function closeVid(){const v=$('#vmV');v.pause();v.removeAttribute('src');v.load();$('#vm').hidden=true}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-vid]');if(s){openVid(s);return}if(e.target.id==='vmX'||e.target.id==='vm')closeVid()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#vm').hidden)closeVid();const s=e.target.closest&&e.target.closest('[data-vid]');if(s&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openVid(s)}});
+
+/* ---------- compartido entre los dos (Vercel) ---------- */
+let repoFotos=[],srvFotos=[],codigo=ls.get('codigo')||'',cola=Promise.resolve();
+function juntarFotos(){const vistos=new Set(repoFotos.map(f=>f.src));S.photos=repoFotos.concat(srvFotos.filter(f=>!vistos.has(f.src)));album()}
+function aplicarEstado(e){if(!e)return;if(Array.isArray(e.movies))S.movies=e.movies;if(Array.isArray(e.coupons))S.coupons=e.coupons;if(Array.isArray(e.plans))S.plans=e.plans;srvFotos=Array.isArray(e.photos)?e.photos:[];lists();juntarFotos();save()}
+async function cargar(){try{const r=await fetch('/api/estado',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.estado)aplicarEstado(j.estado)}catch(e){}}
+function asegurarCodigo(){if(codigo)return true;const c=prompt('Escribe vuestro código de pareja para guardar los cambios para los dos:');if(!c)return false;codigo=c.trim();return !!codigo}
+function enviar(op,args){
+  if(!asegurarCodigo()){toast('Sin código, el cambio solo se ve en este móvil');return Promise.resolve()}
+  cola=cola.then(async()=>{try{
+    const r=await fetch('/api/estado',{method:'POST',headers:{'content-type':'application/json','x-codigo':codigo},body:JSON.stringify({op,args,semilla:{movies:S.movies,coupons:S.coupons,plans:S.plans,photos:[]}})});
+    if(r.status===401){codigo='';ls.set('codigo','');toast('Código incorrecto');return cargar()}
+    if(!r.ok){toast('No se ha podido guardar, inténtalo otra vez');return}
+    const j=await r.json();ls.set('codigo',codigo);aplicarEstado(j.estado)}catch(e){toast('Sin conexión: no se ha guardado')}});
+  return cola;
+}
+function sync(k,it){if(k==='movies')enviar('movie_set',{t:it.t,s:it.s});else if(k==='coupons')enviar('coupon_set',{t:it.t,u:it.u});else if(k==='plans')enviar('plan_set',{t:it.t,d:it.d})}
+async function subirFotos(files){
+  if(!files.length||!asegurarCodigo())return;
+  let ok=0;toast(`Subiendo ${files.length} foto(s)…`);
+  for(const f of files){try{
+    const bmp=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+    c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+    const r=await fetch('/api/foto',{method:'POST',headers:{'content-type':'image/jpeg','x-codigo':codigo},body:blob});
+    if(r.status===401){codigo='';ls.set('codigo','');toast('Código incorrecto');return}
+    if(!r.ok)throw 0;const{url}=await r.json();await enviar('photo_add',{src:url});ok++;
+  }catch(e){toast('Una foto no se ha podido subir')}}
+  if(ok){pi=S.photos.length-1;album();toast(ok===1?'¡Foto añadida!':`¡${ok} fotos añadidas!`)}
+}
+document.addEventListener('change',e=>{if(e.target.id==='addF'){subirFotos([...e.target.files]);e.target.value=''}});
+cargar();setInterval(()=>{if(!document.hidden&&!dr)cargar()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cargar()});
 /* ---------- arranque ---------- */
 all();setInterval(tick,1000);
 const start=ST.findIndex(s=>s[0]===(location.hash.slice(1)||ls.get('view')));
