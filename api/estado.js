@@ -20,7 +20,7 @@ function aplicar(e, op, a) {
     case 'artist_add': { const t = txt(a.t); if (t && !e.rartists.some(s => s.t.toLowerCase() === t.toLowerCase())) e.rartists.push({ t, u: okSpot(a.u) ? a.u : '' }); break; }
     case 'artist_del': e.rartists = e.rartists.filter(s => s.t !== a.t); break;
     case 'resto_add': { const t = txt(a.t); if (t && !e.restos.some(r => r.t.toLowerCase() === t.toLowerCase())) e.restos.push(limpiaResto(a)); break; }
-    case 'resto_set': { const r = e.restos.find(r => r.t === a.t); if (r) { if (a.s !== undefined) r.s = a.s ? 1 : 0; if (a.r !== undefined) r.r = Math.max(0, Math.min(5, a.r | 0)); } break; }
+    case 'resto_set': { const r = e.restos.find(r => r.t === a.t); if (r) { if (a.s !== undefined) r.s = a.s ? 1 : 0; if (a.r !== undefined) r.r = Math.max(0, Math.min(5, a.r | 0)); if (a.lat !== undefined) { const la = num(a.lat, 34, 46), lo = num(a.lon, -10, 6); if (la !== null && lo !== null) { r.lat = la; r.lon = lo; } } } break; }
     case 'resto_del': e.restos = e.restos.filter(r => r.t !== a.t); break;
     case 'song_del': e.rsongs = e.rsongs.filter(s => s.t !== a.t); break;
     case 'idea_add': { const t = txt(a.t); if (t && !e.ideas.some(s => s.t.toLowerCase() === t.toLowerCase())) e.ideas.push({ t }); break; }
