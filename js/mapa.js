@@ -68,7 +68,7 @@
       const t = S.trips[+id]; if (!t) return;
       const fechas = [t.d, ...(t.ds || [])].filter(Boolean);
       if ((t.n || 1) > fechas.length) for (let k = fechas.length + 1; k <= t.n; k++) fechas.push(`${k}ª vez`);
-      html = `<b>${E(t.p)}</b>${t.n > 1 ? `<div style="font-weight:800;color:var(--rasp)">Hemos ido ${+t.n} veces</div>` : ''}<ul>${fechas.map(f => `<li>${E(f)}</li>`).join('')}</ul>${t.v ? `<button class="v" data-vid="${E(t.v)}" data-poster="${E(t.poster || '')}"><span hidden><b>${E(t.p)}</b></span>▶ Ver vídeo</button>` : ''}`;
+      html = `<b>${E(t.p)}</b>${t.n > 1 ? `<div style="font-weight:800;color:var(--rasp)">Hemos ido ${+t.n} veces</div>` : ''}<ul>${fechas.map(f => `<li>${E(f)}</li>`).join('')}</ul>${t.v ? `<button type="button" class="mvid" data-vid="${E(t.v)}" data-poster="${E(t.poster || '')}"><span hidden><b>${E(t.p)}</b></span>▶ Ver vídeo</button>` : ''}`;
     }
     pop.innerHTML = `<button class="x" data-mclose aria-label="Cerrar">×</button>${html}`;
     pop.hidden = false;
