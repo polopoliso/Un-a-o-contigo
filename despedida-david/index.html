@@ -299,6 +299,7 @@ const interns=[
  {n:'Chu',d:'Mucho pelo, pero corto. Y gafas.',s:'l',h:'straight',hc:'k',gl:1,as:1,sc:1,say:'¡Oído, David!'},
  {n:'Óscar',d:'',s:'m',h:'straight',hc:'d',sc:.98,say:'¡Gracias por todo, David!'},
  {n:'Alani',d:'',s:'l',h:'pony',hc:'b',gl:1,f:1,sc:1.08,say:'¡Te echaremos de menos, David!'},
+ {n:'Unai',d:'',s:'l',h:'buzz',hc:'y',beard:.5,sc:1,say:'¡Hasta pronto, David!'},
  {n:'Lucía',d:'Rizos rubios y siempre maquillada.',s:'l',h:'curly',hc:'y',f:1,mk:1,sc:.88,say:'¡Te echaremos de menos!'}
 ];
 function cook(c){
@@ -309,7 +310,7 @@ function cook(c){
  if(c.h==='curly')hair=[[18,15],[24,10],[31,9],[38,11],[43,17],[15,21],[45,22]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="${hc}"/>`).join('');
  if(c.h==='buzz')hair=`<path d="M16 22Q16 10 30 10Q44 10 44 22Q40 15 30 15Q20 15 16 22Z" fill="${hc}" opacity=".55"/>`;
  if(c.h==='bun')hair=`<circle cx="30" cy="6" r="6" fill="${hc}"/><path d="M15 26Q13 8 30 9Q47 8 45 26Q42 14 30 14Q18 14 15 26Z" fill="${hc}"/>`;
- const beard=c.beard?`<path d="M16 25Q17 ${c.beard>1?42:38} 30 ${c.beard>1?43:39}Q43 ${c.beard>1?42:38} 44 25Q41 33 30 33Q19 33 16 25Z" fill="${hc}" opacity="${c.beard>1?1:.6}"/>`:'';
+ const beard=c.beard?`<path d="M16 25Q17 ${c.beard>1?42:38} 30 ${c.beard>1?43:39}Q43 ${c.beard>1?42:38} 44 25Q41 33 30 33Q19 33 16 25Z" fill="${hc}" opacity="${c.beard<1?.35:c.beard>1?1:.6}"/>`:'';
  const gl=c.gl?`<g fill="none" stroke="#1b1b1b" stroke-width="1.8"><circle cx="24.5" cy="24" r="4.6"/><circle cx="35.5" cy="24" r="4.6"/><path d="M29 24h2"/></g>`:'';
  const hat=c.star?`<path d="M18 13Q12 4 20 1Q24-6 30-2Q36-6 40 1Q48 4 42 13Z" fill="#fff" stroke="#d9d0c7"/><rect x="18" y="10" width="24" height="6" rx="2" fill="#fff" stroke="#d9d0c7"/><text x="30" y="8" font-size="8" text-anchor="middle" fill="#ffc23c">★</text>`:'';
  if(c.h==='wave')hair=`<path d="M15 23Q14 9 30 9Q46 9 45 23Q44 16 40 15.5Q37 13 33.5 15Q30 12.5 26.5 15Q23 13 20 15.5Q16 16 15 23Z" fill="${hc}"/>`;
