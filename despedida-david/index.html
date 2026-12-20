@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a44">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="David">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<title>El último servicio de David</title>
+<meta name="claude:search" content="Web regalo de despedida para un compañero de cocina, contada como una jornada de trabajo: la brigada de cocineros ilustrados camina por la cocina mientras la luz pasa de la mañana al cierre de noche. Cada parada abre una tarjeta: ficha de cocinero, los jefes y la brigada, los practicantes, las recetas base de producción, fotos y una última carta de despedida. Estilo cálido con arcos de rejilla, madera y azul marino.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Lora:ital@0;1&family=Caveat:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+@property --s1{syntax:'<color>';inherits:true;initial-value:#ffe2c4}
+@property --s2{syntax:'<color>';inherits:true;initial-value:#fff6e8}
+:root{color-scheme:light;--navy:#1f2a44;--cane:repeating-linear-gradient(0deg,#c9a77a 0 2px,#e8d5b5 2px 6px),repeating-linear-gradient(90deg,#b38c5a 0 2px,transparent 2px 6px);--ink:#2b1a14;--soft:#7a5646;--brown:#4a2c20;--apron:#4f3226;--blue:#1f4fd1;--flame:#ff6b1a;--gold:#ffc23c;--steel:#c9ced3;--line:#eadfd7}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden;background:#f4f1ec;touch-action:pan-y}
+h1,h2,h3{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+.hand{font-family:Caveat,cursive}
+button{font:inherit;font-size:16px;cursor:pointer;border:0;border-radius:999px;padding:10px 20px;min-height:44px;background:var(--flame);color:#fff;font-weight:800;transition:transform .15s}
+button:active{transform:scale(.95)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#world{position:fixed;inset:0;overflow:hidden;background:#f4f1ec}
+.layer{position:absolute;left:0;top:0;bottom:0;transition:transform 1.4s cubic-bezier(.65,0,.25,1)}
+#Lb{background:
+ repeating-linear-gradient(90deg,transparent 0 58px,#e2ddd6 58px 60px),
+ repeating-linear-gradient(0deg,transparent 0 28px,#e2ddd6 28px 30px),#f7f5f1}
+.win{position:absolute;top:15vh;width:clamp(120px,15vw,190px);height:30vh;border:7px solid #3a2a20;border-radius:999px 999px 4px 4px;background:linear-gradient(var(--s1),var(--s2));transition:--s1 1.4s,--s2 1.4s;overflow:hidden;box-shadow:inset 0 0 0 2px #b9bfc5}
+.win::after{content:"";position:absolute;left:50%;top:0;bottom:0;right:0;border-left:5px solid #3a2a20;background:var(--cane);opacity:.92}
+.win i{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:var(--st,0);transition:opacity 1.4s}
+.duct{position:absolute;left:0;right:0;top:5vh;height:7vh;background:linear-gradient(#3a3a3e,#1d1d20 60%,#2c2c30);border-radius:40px}
+.duct b{position:absolute;top:20%;width:70px;height:60%;background:repeating-linear-gradient(0deg,#e9ecef 0 4px,#9aa1a8 4px 6px);border-radius:4px}
+.prop{position:absolute;bottom:10vh}
+.prop svg{display:block;height:auto}
+#floor{position:absolute;left:0;right:0;bottom:0;height:11vh;background:repeating-linear-gradient(90deg,#4a3428 0 90px,#3f2c22 90px 92px,#523a2d 92px 180px,#3f2c22 180px 182px);border-top:6px solid #2a1d17}
+#tint{position:absolute;inset:0;background:#141238;opacity:0;transition:opacity 1.4s;pointer-events:none;mix-blend-mode:multiply}
+.flame{transform-origin:50% 100%;animation:fl .5s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scaleY(1.25) scaleX(.9)}}
+.big .flame{animation-duration:.2s;transform:scale(1.8)}
+</style>
+<div id="world">
+<div class="layer" id="Lb"><div class="duct" id="duct"></div></div>
+<div class="layer" id="Lm"></div>
+<div id="floor"></div>
+<div id="tint"></div>
+</div>
+
+<style>
+.crew{position:fixed;left:50%;bottom:calc(3vh + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:flex-end;z-index:6;pointer-events:none;width:max-content;max-width:100vw}
+.crew .p{width:clamp(30px,5.6vh,58px);margin:0 -3px;pointer-events:auto;cursor:pointer;position:relative;background:none;padding:0;min-height:0;border-radius:0}
+.crew .p svg{width:100%;height:auto;display:block}
+.crew.walk .p{animation:walk .34s ease-in-out infinite alternate}
+.crew.walk .p:nth-child(even){animation-delay:-.17s}
+@keyframes walk{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
+.crew .p.jump{animation:jump .6s}
+@keyframes jump{40%{transform:translateY(-30px) rotate(-8deg)}}
+.crew .p.star{width:clamp(38px,7vh,72px);z-index:2}
+.say{position:fixed;z-index:40;background:#fff;color:var(--ink);font-weight:800;font-size:14px;padding:6px 12px;border-radius:14px;box-shadow:0 6px 18px rgb(40 20 10/.2);pointer-events:none;transform:translate(-50%,-100%);white-space:nowrap;animation:say 1.8s forwards}
+@keyframes say{0%{opacity:0;margin-top:8px}12%,80%{opacity:1;margin-top:0}100%{opacity:0}}
+.pop{position:fixed;z-index:60;pointer-events:none;font-size:22px;animation:popup 1.4s ease-out forwards}
+@keyframes popup{to{transform:translate(var(--dx),-160px) rotate(var(--r)) scale(.6);opacity:0}}
+</style>
+<div class="crew" id="crew"></div>
+
+<style>
+.trail{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:20;width:min(640px,calc(100vw - 16px));height:62px;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 4px 0}
+.trail::before{content:"";position:absolute;left:18px;right:18px;top:24px;border-top:3px dashed rgb(43 26 20/.35)}
+.trail .st{position:relative;width:30px;height:30px;min-height:30px;padding:0;border-radius:50%;background:#fff;color:var(--soft);font-size:12px;font-weight:800;box-shadow:0 2px 8px rgb(40 20 10/.2)}
+.trail .st.past{background:#ffe0c9;color:var(--ink)}
+.trail .st.now{background:var(--flame);color:#fff;transform:scale(1.2)}
+.trail .tag{position:absolute;top:44px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:12px;padding:2px 10px;border-radius:999px;white-space:nowrap;pointer-events:none;transition:left .6s}
+.sign{position:fixed;bottom:calc(3vh + clamp(30px,5.6vh,58px) * 2 + 16px);z-index:12;background:none;padding:0;min-height:0;display:flex;flex-direction:column;align-items:center;transition:transform .2s}
+.sign .pl{background:#fff;border:3px solid var(--ink);color:var(--ink);padding:7px 14px;font-weight:800;font-size:14px;box-shadow:0 4px 0 var(--ink);white-space:nowrap;border-radius:8px}
+.sign.nx{right:max(8px,calc(50vw - 380px))}.sign.pv{left:max(8px,calc(50vw - 380px))}
+.sign.nx .pl{background:var(--flame);color:#fff}
+.sign.nx.hint{animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{translate:6px}}
+.sign[hidden]{display:none}
+@media(max-width:600px){.sign .pl{font-size:13px;padding:6px 10px}.sign{bottom:calc(3vh + clamp(30px,5.6vh,58px) * 1.9 + 6px)}}
+</style>
+<nav class="trail" id="trail" aria-label="Paradas de la jornada"><div class="tag" id="lbl"></div></nav>
+<button class="sign pv" id="prev"><span class="pl" id="pvL"></span></button>
+<button class="sign nx" id="next"><span class="pl" id="nxL"></span></button>
+
+<style>
+.stage{position:fixed;z-index:10;left:50%;top:calc(84px + env(safe-area-inset-top));bottom:calc(3vh + clamp(30px,5.6vh,58px) * 2 + 74px);width:min(720px,calc(100vw - 20px));transform:translateX(-50%);pointer-events:none}
+@media(max-width:600px){.stage{bottom:calc(3vh + clamp(30px,5.6vh,58px) * 1.9 + 60px)}}
+.stop{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none;opacity:0;visibility:hidden}
+.stop.on{pointer-events:auto;visibility:visible;animation:cin .85s cubic-bezier(.2,.9,.3,1) forwards}
+.stop{transform-origin:50% 0}
+.stop.out{visibility:visible;animation:cout .45s ease-in forwards}
+@keyframes cin{0%{opacity:0;transform:perspective(1000px) rotateX(-78deg) scaleY(.35)}55%{opacity:1}80%{transform:perspective(1000px) rotateX(6deg)}100%{opacity:1;transform:none}}
+@keyframes cout{from{opacity:1}to{opacity:0;transform:perspective(1000px) rotateX(70deg) scaleY(.4)}}
+.stage.peek .stop.on{opacity:.25!important;transition:opacity .2s}
+.panel{background:rgb(255 255 255/.95);border-radius:24px;padding:18px clamp(16px,3vw,26px) 22px;box-shadow:0 18px 50px rgb(40 20 10/.2);overflow:auto;max-height:100%;overscroll-behavior:contain;border-top:12px solid #c9a77a;background-image:linear-gradient(rgb(255 255 255/.95),rgb(255 255 255/.95))}
+.panel::before{content:"";display:block;height:10px;margin:-18px -26px 14px;background:var(--cane)}
+.panel h2{font-size:clamp(28px,6vw,44px);color:var(--navy)}
+.lede{color:var(--soft);margin:6px 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+<main class="stage" id="stage">
+
+<section class="stop" data-t="Vestuario" data-sky="#ffd9b8,#fff3e0">
+<style>
+.hero{text-align:center}
+.hero .kick{display:inline-block;background:var(--apron);color:#fff;font-weight:800;font-size:14px;padding:4px 14px;border-radius:999px}
+.hero h1{font-size:clamp(38px,9vw,64px);color:var(--brown);margin:12px 0 6px}
+.hero h1 span{color:var(--flame)}
+.hero p{max-width:52ch;margin:0 auto 16px}
+</style>
+<div class="panel hero">
+<span class="kick">Compartir Barcelona · 20 de diciembre</span>
+<h1>El último servicio de <span>David</span></h1>
+<p>Desde el 5 de mayo has sido uno más de esta cocina. Hoy te pones la chaquetilla por última vez con nosotros. La brigada te ha preparado una jornada especial: del vestuario al cierre de cocina, parada a parada.</p>
+<p class="hand" style="font-size:24px;margin-bottom:14px">Toca a cada cocinero de abajo para saludarlo 👇</p>
+<button id="start">¡Empieza el servicio!</button>
+</div>
+</section>
+
+<section class="stop" data-t="Tu ficha" data-sky="#ffe7c2,#fffaf0">
+<style>
+.cromo{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:18px;align-items:center}
+.cromo .pic{background:var(--cane);border-radius:120px 120px 20px 20px;padding:22px 12px 12px;border:5px solid #3a2a20;text-align:center}
+.cromo .pic b{background:#fff;border-radius:8px;padding:0 8px;display:inline-block!important}
+.cromo .pic small{display:block;background:#fff;border-radius:6px;margin:4px auto 0;width:max-content;padding:0 6px}
+.since{background:var(--navy);color:#fff;border-radius:12px;padding:8px 12px;margin:0 0 6px;font-size:15px}
+.quote{margin:10px 0 0;padding-left:12px;border-left:4px solid #c9a77a;color:var(--soft)}
+.cromo .pic svg{width:100%;max-width:130px}
+.cromo .pic b{display:block;font-family:Caprasimo;font-size:24px;color:var(--brown)}
+.bar{margin:8px 0}.bar span{display:flex;justify-content:space-between;font-weight:800;font-size:15px}
+.bar i{display:block;height:12px;border-radius:9px;background:#f1e7df;overflow:hidden}
+.bar i b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--flame),var(--gold));border-radius:9px;transition:width 1.2s .3s}
+.stop.on .bar i b{width:var(--w)}
+@media(max-width:520px){.cromo{grid-template-columns:1fr}.cromo .pic{max-width:200px;margin:auto}}
+</style>
+<div class="panel">
+<h2>Ficha de cocinero</h2>
+<p class="lede">Carta oficial de la brigada. Nivel: legendario.</p>
+<div class="cromo">
+<div class="pic"><div id="davidBig"></div><b>DAVID</b><small>Edición limitada</small></div>
+<div><p class="since">En Compartir del <b>5 de mayo</b> al <b>20 de diciembre</b> · 229 días de servicio</p><div id="stats"></div><p class="quote">Un poco cascarrabias y a veces un pelín prepotente… pero un compañero de los buenos: <b>siempre va de cara y nunca por la espalda.</b></p></div>
+</div>
+</div>
+</section>
+
+<section class="stop" data-t="Tu equipo" data-sky="#cfe8ff,#f3f9ff">
+<style>
+.crewgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.mate{background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px;text-align:center;color:var(--ink);font-weight:400;display:block;min-height:0}
+.mate svg{width:56px;height:auto}
+.mate b{display:block;font-family:Caprasimo;font-size:20px;font-weight:400;color:var(--brown)}
+.mate small{display:block;color:var(--soft);font-size:13px;line-height:1.3}
+.mate:hover{border-color:var(--flame)}
+.mate.boss{background:#f3ede4;border-color:#c9a77a}.mate.boss b{color:var(--navy)}
+.jefes{display:block;width:100%;padding:0;min-height:0;border-radius:18px;overflow:hidden;background:none}
+.jefes img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 18%}
+</style>
+<div class="panel">
+<h2>Tu equipo</h2>
+<p class="lede">Los que han compartido fogones contigo. Toca a cada uno.</p>
+<h3 style="font-size:26px;color:var(--navy);margin:4px 0">Los jefes de Compartir</h3>
+<div class="crewgrid" id="bosses" style="margin:10px 0 18px"></div>
+<h3 style="font-size:26px;color:var(--brown);margin:0 0 8px">La brigada</h3>
+<div class="crewgrid" id="grid"></div>
+</div>
+</section>
+
+<section class="stop" data-t="Practicantes" data-sky="#ffe6b8,#fff6e2">
+<div class="panel">
+<h2>Tus practicantes</h2>
+<p class="lede">Todos los que han aprendido a tu lado (y te han aguantado). Toca a cada uno.</p>
+<div class="crewgrid" id="interns"></div>
+</div>
+</section>
+
+<section class="stop" data-t="Recetas" data-sky="#ffd9a8,#fff1dc">
+<style>
+.wb{background:#fff;border:9px solid #141414;border-radius:6px;padding:12px 14px;font-family:Caveat,cursive;color:#1c2a6b;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 18px}
+.wb h4{font-family:Caveat;font-size:26px;margin:6px 0 0;color:#111;text-decoration:underline;text-underline-offset:4px}
+.wb ul{list-style:none;margin:0;padding:0;font-size:21px;line-height:1.15}
+.wb li b{font-weight:700;color:#111;margin-right:6px}
+.wb table{font-size:20px;border-collapse:collapse}.wb td,.wb th{padding:0 6px;text-align:left}
+.wb small{font-size:17px;color:#555}
+.orig{margin-top:12px;background:var(--navy)}
+</style>
+<div class="panel">
+<h2>Recetas base de produ</h2>
+<p class="lede">La pizarra de producción, pasada a limpio. Para que te las lleves allá donde vayas.</p>
+<div class="wb" id="wb"></div>
+<button class="orig" id="orig">Ver la pizarra original</button>
+</div>
+</section>
+
+<section class="stop" data-t="Fotos" data-sky="#ffb98a,#ffe0c4">
+<style>
+.door{background:linear-gradient(90deg,#c4c9ce,#e7eaed 40%,#c4c9ce);border-radius:16px;padding:16px;border:3px solid #9aa1a8}
+.pols{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.pol{background:#fff;padding:8px 8px 6px;box-shadow:0 6px 14px rgb(0 0 0/.2);transform:rotate(var(--r));border-radius:2px;min-height:0;color:var(--ink);font-weight:400;position:relative}
+.pol::before{content:"";position:absolute;top:-7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--c);box-shadow:0 2px 3px rgb(0 0 0/.3)}
+.pol img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pol{padding-bottom:16px!important}
+.pol:hover{transform:rotate(0) scale(1.04);z-index:2}
+</style>
+<div class="panel">
+<h2>La puerta de la cámara</h2>
+<p class="lede">Fotos pegadas con imanes, como debe ser. Toca una para verla en grande.</p>
+<div class="door"><div class="pols" id="pols"></div></div>
+</div>
+</section>
+
+<section class="stop" data-t="La última comanda" data-sky="#1c1d4a,#3a2f6b">
+<style>
+.letter{max-width:620px;margin:0 auto}
+.letter .tkt{font-family:'Courier New',monospace;font-size:14px;border-bottom:2px dashed #bbb;padding-bottom:8px;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;color:var(--soft)}
+.letter .tkt b{color:var(--ink)}
+.letter h2{font-size:clamp(30px,6.5vw,48px);margin-bottom:12px}
+.letter p{font-family:Lora,Georgia,serif;font-size:17.5px;line-height:1.7;margin:0 0 14px;text-wrap:pretty}
+.letter p:first-of-type::first-letter{font-family:Caprasimo,serif;font-size:3.1em;float:left;line-height:.9;margin:4px 8px 0 0;color:var(--navy)}
+.letter .oido{font-style:italic;color:var(--navy)}
+.letter .sig{font-family:Caveat,cursive;font-size:38px;color:var(--flame);margin:4px 0 16px;text-align:right}
+.letter .end{text-align:center}
+</style>
+<div class="panel"><div class="letter">
+<div class="tkt"><span><b>COMANDA FINAL</b></span><span>Mesa: David</span><span>20 · 12 · 2026</span><span>De: Pol</span></div>
+<h2>La última comanda</h2>
+<p>Dicen los viejos cocineros que una brigada se parece mucho a una familia: nadie la elige del todo, pero acaba dejándote su marca para siempre. Hoy, mientras recoges los cuchillos por última vez, me toca a mí cantar esta comanda, y no encuentro mejor manera de hacerlo que con gratitud.</p>
+<p>Llegaste un 5 de mayo y, sin pedir permiso a nadie, te convertiste en una de esas presencias que ponen orden en una cocina. Siempre tuviste el pulso firme, la voz clara y la exigencia de quien sabe que este oficio no admite atajos. Contigo entendí que la disciplina no es lo contrario del cariño, sino muchas veces su forma más honesta.</p>
+<p>No voy a fingir que todo fue sencillo. Hubo días en que tu rigor me pareció excesivo, y más de una vez apreté los dientes más de la cuenta. Pero el tiempo, que es el mejor de los reposos, me ha enseñado a leer aquellas correcciones de otra manera. Como la masa que solo crece cuando se trabaja, yo también crecí bajo tus manos: a veces a regañadientes, siempre para bien.</p>
+<p>Me llevo mucho más que técnica. Me llevo las risas a destiempo en mitad del servicio, los enfados que se evaporaban antes del cierre, las charlas de vestuario y una certeza que nunca hizo falta decir en voz alta: detrás de tu carácter había un hombre noble. Tú nunca fuiste por la espalda. Lo que tenías que decir lo decías de frente, y eso, en los tiempos que corren, es una virtud cada vez más escasa.</p>
+<p>Gracias por educarme cuando no te tocaba, por enseñarme cuando nadie te lo pedía y por tener la paciencia (o la terquedad) de no rendirte conmigo.</p>
+<p>Allá donde vayas, que la cocina te devuelva todo lo que has dado. Y si alguna vez echas de menos el ruido de esta brigada, recuerda que en el pase siempre quedará un hueco con tu nombre.</p>
+<p class="oido">Oído, chef. Y gracias.</p>
+<div class="sig">Pol</div>
+<div class="end"><button id="bell">🔔 Tocar la campana una última vez</button></div>
+</div></div>
+</section>
+
+</main>
+
+<style>
+.modal{position:fixed;inset:0;z-index:80;background:rgb(30 15 10/.7);display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.modal .box{background:#fff;border-radius:20px;max-width:min(520px,100%);max-height:90vh;overflow:auto;padding:14px;text-align:center}
+.modal img{width:100%;border-radius:12px;display:block;max-height:62vh;object-fit:contain;background:#111}
+.modal p{margin:10px 4px}
+.modal .x{background:var(--ink)}
+.mnav{display:flex;gap:8px;justify-content:center;margin-top:10px}
+</style>
+<div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true"><img id="mImg" alt=""><p id="mTxt" hidden></p><div class="mnav"><button class="x" id="mPrev" aria-label="Anterior">←</button><button class="x" id="mClose">Cerrar</button><button class="x" id="mNext" aria-label="Siguiente">→</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* ---------- Personajes ---------- */
+const SK={l:'#f3cfb3',m:'#e2b08c',t:'#c98f69'};
+const HR={d:'#2a1d17',b:'#5b3a24',y:'#e0b45a',g:'#8f8f8f',s:'#4a4038',h:'#c9a060',k:'#111',p:'#f1e3a0'};
+const bosses=[
+ {n:'Oriol Castro',d:'Jefe de Compartir y Disfrutar.',s:'m',h:'buzz',hc:'s',boss:1,old:1,sc:1},
+ {n:'Mateu Casañas',d:'Jefe de Compartir y Disfrutar. «Tu amigo».',s:'m',h:'short',hc:'g',boss:1,old:1,sc:1},
+ {n:'Eduard',d:'Jefe de Compartir y Disfrutar.',s:'m',h:'short',hc:'d',beard:1,boss:1,old:1,sc:1},
+ {n:'Nil Dulcet',d:'Jefe de Compartir.',s:'l',h:'wave',hc:'d',beard:1,boss:1,sc:1.03,young:1}
+];
+const crew=[
+ {n:'Dome',r:'El chef',d:'Italiano, chulo, prepotente… y un crack.',s:'m',h:'wave',hc:'d',beard:2,gl:1,sc:.95,say:'¡Servicio, señores!'},
+ {n:'Gallego',r:'',d:'Es de Galicia. Yonki y rápido.',s:'l',h:'buzz',hc:'d',beard:1,tat:1,sc:.88,say:'¡Oído, chef!'},
+ {n:'Isaac',r:'',d:'Català de la terra. No se le entiende.',s:'l',h:'curly',hc:'b',sc:1,say:'Som-hi, David!'},
+ {n:'Luca',r:'',d:'Inexplicable.',s:'l',h:'short',hc:'b',beard:1,wide:1,sc:.98,say:'¡Te voy a echar de menos!'},
+ {n:'Gus',r:'',d:'Brasileiro, meu amigo.',s:'m',h:'wave',hc:'d',beard:2,sc:1.06,say:'Valeu, meu amigo! 🇧🇷'},
+ {n:'David',r:'El protagonista',star:1,s:'m',h:'short',hc:'d',beard:2,sc:1.04,say:'¡Gracias, brigada!'},
+ {n:'Hugo',r:'La máquina',d:'El mejor de todos y tu mejor amigo.',s:'l',h:'wave',hc:'b',beard:1,gl:1,sc:1,say:'¡Hermano!'},
+ {n:'Pol',r:'',d:'El más listo.',s:'l',h:'messy',hc:'b',sc:1,say:'¡Pulgares arriba! 👍'},
+ {n:'Álvaro',r:'',d:'Rubio de ojos azules… que te caía mal.',s:'l',h:'short',hc:'y',eye:'#3b7fd6',sc:1,say:'¡A tope, David!'},
+ {n:'Miguel',r:'',d:'El segundo de cocina…',s:'l',h:'buzz',hc:'b',beard:1,sc:1,say:'¡Qué crack!'},
+ {n:'Julia',r:'',d:'La novia de Miguel.',s:'l',h:'bun',hc:'h',gl:1,f:1,sc:.92,say:'¡Mucha suerte!'},
+ {n:'Laia',r:'',d:'Se queja mucho, está de baja… le duelen los pies.',s:'l',h:'long',hc:'b',f:1,sc:.92,say:'¡Te vamos a echar de menos!'},
+ {n:'Pau',r:'',d:'Chino y guapo.',s:'l',h:'straight',hc:'d',as:1,sc:1,say:'¡Hasta pronto, David!'},
+ {n:'Gorka',r:'',d:'Viejo y cascarrabias.',s:'l',h:'buzz',hc:'d',gauge:1,wide:1,sc:.98,say:'¡Aúpa, David!'}
+];
+const interns=[
+ {n:'Uina',d:'Bajita y un amor.',s:'l',h:'bun',hc:'k',f:1,wide:1,as:1,sc:.86,say:'早上好, David!'},
+ {n:'Salomón',d:'Venezolano, rubio platino, con cadenas.',s:'t',h:'bowl',hc:'p',chain:1,sc:1,say:'¡Épale, chamo!'},
+ {n:'Bruno',d:'Alto, delgado y fuerte. Moreno.',s:'m',h:'short',hc:'d',sc:1.2,say:'¡Gracias por todo, jefe!'},
+ {n:'Zlata',d:'Ucraniana, rubia, pelo recogido.',s:'l',h:'slick',hc:'y',f:1,sc:.88,say:'¡Mucha suerte, David!'},
+ {n:'Chu',d:'Mucho pelo, pero corto. Y gafas.',s:'l',h:'straight',hc:'k',gl:1,as:1,sc:1,say:'¡Oído, David!'},
+ {n:'Lucía',d:'Rizos rubios y siempre maquillada.',s:'l',h:'curly',hc:'y',f:1,mk:1,sc:.88,say:'¡Te echaremos de menos!'}
+];
+function cook(c){
+ const sk=SK[c.s],hc=HR[c.hc],w=c.wide?8:0;
+ let hair='';
+ if(c.h==='short')hair=`<path d="M15 24Q14 8 30 8Q46 8 45 24Q42 15 30 15Q19 15 15 24Z" fill="${hc}"/>`;
+ if(c.h==='messy')hair=`<path d="M15 24Q13 6 30 7Q47 7 45 24Q43 16 36 14L33 18L30 13L25 18L22 14Q17 17 15 24Z" fill="${hc}"/>`;
+ if(c.h==='curly')hair=[[18,15],[24,10],[31,9],[38,11],[43,17],[15,21],[45,22]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="${hc}"/>`).join('');
+ if(c.h==='buzz')hair=`<path d="M16 22Q16 10 30 10Q44 10 44 22Q40 15 30 15Q20 15 16 22Z" fill="${hc}" opacity=".55"/>`;
+ if(c.h==='bun')hair=`<circle cx="30" cy="6" r="6" fill="${hc}"/><path d="M15 26Q13 8 30 9Q47 8 45 26Q42 14 30 14Q18 14 15 26Z" fill="${hc}"/>`;
+ const beard=c.beard?`<path d="M16 25Q17 ${c.beard>1?42:38} 30 ${c.beard>1?43:39}Q43 ${c.beard>1?42:38} 44 25Q41 33 30 33Q19 33 16 25Z" fill="${hc}" opacity="${c.beard>1?1:.6}"/>`:'';
+ const gl=c.gl?`<g fill="none" stroke="#1b1b1b" stroke-width="1.8"><circle cx="24.5" cy="24" r="4.6"/><circle cx="35.5" cy="24" r="4.6"/><path d="M29 24h2"/></g>`:'';
+ const hat=c.star?`<path d="M18 13Q12 4 20 1Q24-6 30-2Q36-6 40 1Q48 4 42 13Z" fill="#fff" stroke="#d9d0c7"/><rect x="18" y="10" width="24" height="6" rx="2" fill="#fff" stroke="#d9d0c7"/><text x="30" y="8" font-size="8" text-anchor="middle" fill="#ffc23c">★</text>`:'';
+ if(c.h==='wave')hair=`<path d="M15 23Q14 9 30 9Q46 9 45 23Q44 16 40 15.5Q37 13 33.5 15Q30 12.5 26.5 15Q23 13 20 15.5Q16 16 15 23Z" fill="${hc}"/>`;
+ if(c.h==='straight')hair=`<path d="M15 25Q13 7 30 7Q47 7 45 25L43 18L40 21L37 17L34 20L31 16L28 20L25 16L22 20L19 17L17 21Z" fill="${hc}"/>`;
+ if(c.h==='long')hair=`<path d="M15.5 21Q15 8 30 8Q45 8 44.5 21Z" fill="${hc}"/>`;
+ if(c.h==='bowl')hair=`<path d="M14 25Q12 5 30 5Q48 5 46 25L44 19H16Z" fill="${hc}" stroke="#d8c27a" stroke-width=".6"/>`;
+ if(c.h==='slick')hair=`<path d="M15 22Q15 6 30 7Q45 6 45 22Q42 12 31 11Q19 12 15 22Z" fill="${hc}"/><path d="M31 8V12" stroke="#b8913f" stroke-width="1"/>`;
+ if(c.h==='bob')hair=`<path d="M13 32Q10 7 30 7Q50 7 47 32L42 32Q43 16 30 15Q17 16 18 32Z" fill="${hc}"/>`;
+ const cap=c.cap?`<path d="M14 18Q14 4 30 4Q46 4 46 18Z" fill="#1b1b1b"/><path d="M40 16Q52 15 56 19L44 19Z" fill="#1b1b1b"/>`:'';
+ const chain=c.chain?`<path d="M21 40Q30 52 39 40" stroke="#e0b100" stroke-width="2.2" fill="none" stroke-dasharray="2 1.4"/>`:'';
+ const gauge=c.gauge?`<circle cx="15" cy="28" r="2.2" fill="#1b1b1b"/><circle cx="45" cy="28" r="2.2" fill="#1b1b1b"/>`:'';
+ const tat=c.tat?`<rect x="${6-w}" y="54" width="10" height="17" rx="4" fill="${sk}"/><rect x="${44+w}" y="54" width="10" height="17" rx="4" fill="${sk}"/><g stroke="#2c3e6b" stroke-width="1.4" fill="none"><path d="M${8-w} 57l6 3M${8-w} 61l6 3M${9-w} 66q3-3 5 0"/><circle cx="${49+w}" cy="60" r="2.4"/><path d="M${46+w} 66l6 2M${47+w} 69h5"/><path d="M27 35l2 2l2-2"/></g>`:'';
+ const lips=c.mk?'#d2304a':c.f?'#c4675a':'#8a4b3b';
+ return `<svg viewBox="-6 -8 72 122" aria-hidden="true">
+<rect x="20" y="86" width="8" height="20" rx="3" fill="#25252b"/><rect x="32" y="86" width="8" height="20" rx="3" fill="#25252b"/>
+<rect x="17" y="103" width="12" height="6" rx="3" fill="#111"/><rect x="31" y="103" width="12" height="6" rx="3" fill="#111"/>
+<rect x="${6-w}" y="42" width="10" height="28" rx="5" fill="#fff" stroke="#ddd"/><rect x="${44+w}" y="42" width="10" height="28" rx="5" fill="#fff" stroke="#ddd"/>
+<circle cx="${11-w}" cy="72" r="4.5" fill="${sk}"/><circle cx="${49+w}" cy="72" r="4.5" fill="${sk}"/>${tat}
+<rect x="${13-w}" y="38" width="${34+2*w}" height="52" rx="12" fill="#fff" stroke="#ddd"/>
+${c.boss?`<g fill="#1f2a44">${[46,54,62,70,78].map(y=>`<circle cx="33" cy="${y}" r="1.7"/>`).join('')}</g><path d="M22 40L33 46" stroke="#ddd" stroke-width="1.5"/>`:`<path d="M${17-w} 52H${43+w}V88Q30 94 ${17-w} 88Z" fill="#4f3226"/><path d="M22 52L19 40M38 52L41 40" stroke="#4f3226" stroke-width="3"/>
+<circle cx="25" cy="45" r="1.4" fill="#aaa"/><circle cx="35" cy="45" r="1.4" fill="#aaa"/>`}
+<rect x="26" y="32" width="8" height="8" fill="${sk}"/>
+${c.h==='long'?`<path d="M14 24Q12 6 30 6Q48 6 46 24V52Q41 56 38 50V32H22V50Q19 56 14 52Z" fill="${hc}"/>`:''}<ellipse cx="30" cy="24" rx="${14+(c.wide?2:0)}" ry="15" fill="${sk}"/>
+<circle cx="15.5" cy="25" r="3" fill="${sk}"/><circle cx="44.5" cy="25" r="3" fill="${sk}"/>
+${gauge}${hair}${beard}${chain}
+${c.as?'<path d="M22 24.5q2.5-1.6 5 0M33 24.5q2.5-1.6 5 0" stroke="#1b1b1b" stroke-width="1.8" fill="none" stroke-linecap="round"/>':`<circle cx="24.5" cy="24" r="2" fill="${c.eye||'#1b1b1b'}"/><circle cx="35.5" cy="24" r="2" fill="${c.eye||'#1b1b1b'}"/>`}${c.old?'<path d="M24 17.5h12M25.5 15h9" stroke="#a9775a" stroke-width="1" opacity=".7"/><path d="M19.5 22l-2 1M40.5 22l2 1" stroke="#a9775a" stroke-width="1"/>':''}
+<path d="M25 31Q30 35 35 31" stroke="${lips}" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="21" cy="29" r="2.4" fill="#f08a7a" opacity=".35"/><circle cx="39" cy="29" r="2.4" fill="#f08a7a" opacity=".35"/>
+${c.mk?'<circle cx="21" cy="29" r="3" fill="#f06a8a" opacity=".55"/><circle cx="39" cy="29" r="3" fill="#f06a8a" opacity=".55"/>':''}${gl}${cap}${hat}</svg>`;
+}
+const crewEl=$('crew');
+crewEl.innerHTML=crew.map((c,i)=>`<button class="p${c.star?' star':''}" data-i="${i}" aria-label="${c.n}" style="transform-origin:bottom;scale:${c.sc}">${cook(c)}</button>`).join('');
+function say(el,txt){
+ const r=el.getBoundingClientRect(),s=document.createElement('div');
+ s.className='say';s.textContent=txt;s.style.top=(r.top-4)+'px';
+ document.body.append(s);const w=s.offsetWidth;s.style.left=Math.max(w/2+6,Math.min(innerWidth-w/2-6,r.left+r.width/2))+'px';setTimeout(()=>s.remove(),1900);
+}
+function jump(el){el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump');}
+crewEl.addEventListener('click',e=>{
+ const b=e.target.closest('.p');if(!b)return;const c=crew[b.dataset.i];
+ jump(b);say(b,c.n+': '+c.say);
+});
+$('davidBig').innerHTML=cook(crew[5]);
+
+/* ---------- Ficha ---------- */
+const stats=[['Pelo en el pecho',100],['Va de cara',100],['Barba',99],['Compañerismo',96],['Velocidad en el pase',92],['Chulería',90],['Cascarrabias',88]];
+$('stats').innerHTML=stats.map(([k,v])=>`<div class="bar"><span>${k}<em style="font-style:normal">${v}</em></span><i><b style="--w:${v}%"></b></i></div>`).join('');
+
+/* ---------- Brigada ---------- */
+const mates=crew.filter(c=>!c.star);
+$('grid').innerHTML=mates.map(c=>`<button class="mate" data-n="${c.n}">${cook(c)}<b>${c.n}</b><small>${c.r?c.r+'<br>':''}${c.d}</small></button>`).join('');
+$('bosses').innerHTML=bosses.map(c=>`<div class="mate boss">${cook(c)}<b>${c.n}</b><small>${c.d}</small></div>`).join('');
+$('interns').innerHTML=interns.map((c,i)=>`<button class="mate" data-i="${i}">${cook(c)}<b>${c.n}</b><small>Practicante</small></button>`).join('');
+$('interns').addEventListener('click',e=>{const b=e.target.closest('.mate');if(b)say(b,interns[b.dataset.i].say);});
+$('grid').addEventListener('click',e=>{
+ const b=e.target.closest('.mate');if(!b)return;const c=crew.find(x=>x.n===b.dataset.n);
+ say(b,c.say);const p=crewEl.querySelector(`[data-i="${crew.indexOf(c)}"]`);p&&jump(p);
+});
+
+/* ---------- Fotos y comandas ---------- */
+const photos=['img/furgo.jpg','img/rosa.jpg','img/coche.jpg','img/cena.jpg','img/profe.jpg','img/cata.jpg','img/huesos.jpg','img/selfiecocina.jpg','img/bodega.jpg','img/pegatina.jpg','img/tasca.jpg','img/pau.jpg','img/gyozas.jpg','img/comida.jpg','img/hacha.jpg','img/luka.jpg'];
+const pins=['#e63946','#1f4fd1','#ffc23c','#2a9d8f','#ff6b1a'];
+$('pols').innerHTML=photos.map((f,i)=>`<button class="pol" data-i="${i}" aria-label="Foto ${i+1}" style="--r:${(i%2?1:-1)*(1+i%3)}deg;--c:${pins[i%5]}"><img src="${f}" alt="" loading="lazy"></button>`).join('');
+function open(src,txt,nav=true){$('mPrev').hidden=$('mNext').hidden=!nav;$('mImg').src=src;$('mImg').alt=txt;$('mTxt').textContent=txt;$('modal').hidden=false;$('mClose').focus();}
+let pi=0;const showP=i=>{pi=(i+photos.length)%photos.length;open(photos[pi],'');};
+$('pols').addEventListener('click',e=>{const b=e.target.closest('.pol');if(b)showP(+b.dataset.i);});
+$('mPrev').onclick=()=>showP(pi-1);$('mNext').onclick=()=>showP(pi+1);
+$('mClose').onclick=()=>$('modal').hidden=true;
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').hidden=true;});
+
+/* ---------- Recetas ---------- */
+const recs=[
+ ['Marinada sardina',[['3 L','agua'],['1,2 L','vinagre de vino blanco'],['140 g','sal']]],
+ ['Relleno atún',[['1 kg','atún'],['100 g','tomate'],['125 g','AOVE']],'Pollo cocción: 63 °C – 1 h'],
+ ['Caballa',[['10','filetes'],['250 g','marinada']]],
+ ['Marinada caballa',[['2,4 L','soja'],['5,4 L','agua'],['0,4 L','zumo de limón'],['1,75 L','vinagre de arroz'],['55 g','azúcar']]],
+ ['Bou',[['285 g','por 1 kg de bou']]],
+ ['Vinagre de algas',[['7 L','vinagre de arroz'],['1,4 kg','azúcar'],['30 g','sal']]],
+ ['Picada',[['45 g','perejil'],['12','ajos'],['200 g','AOVE']]],
+ ['Aceite de ajo',[['1,750 kg','ajo'],['5 L','AOVE']]],
+ ['Bombones',[['2.940','agua'],['210','azúcar'],['2.100','chocolate 68 %'],['168','nata'],['1.120','leche']]],
+ ['Aceite de albahaca',[['100 g','albahaca'],['400 g','aceite de girasol']]],
+ ['Aceite de cilantro',[['250 g','cilantro'],['250 g','aceite de maíz']]],
+ ['Agua de perejil',[['200 g','perejil escaldado'],['1 L','agua']]],
+ ['Catalana',[['1.600','—'],['3.200','cebolla'],['4.800','vino rancio']]]
+];
+$('wb').innerHTML=recs.map(([t,it,n])=>`<div><h4>${t}:</h4><ul>${it.map(([q,x])=>`<li><b>${q}</b>${x}</li>`).join('')}</ul>${n?`<small>${n}</small>`:''}</div>`).join('')+
+ `<div><h4>Brasas:</h4><table><tr><th></th><th>AOVE</th><th>Zan.</th><th>Ceb.</th><th>Tom.</th></tr><tr><td><b>Fumet</b></td><td>300</td><td>1</td><td>3,2</td><td>1</td></tr><tr><td><b>Cerdo</b></td><td>300</td><td>0,5</td><td>2</td><td>0,3</td></tr></table></div>`;
+$('orig').onclick=()=>open('img/pizarra.jpg','',false);
+
+/* ---------- Sonido campana ---------- */
+let ac;
+function ding(){try{ac=ac||new AudioContext();const t=ac.currentTime;[1320,2640].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25/(i+1),t);g.gain.exponentialRampToValueAtTime(.001,t+1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.6);});}catch(e){}}
+
+/* ---------- Escenario ---------- */
+const stops=[...document.querySelectorAll('.stop')],N=stops.length;
+const lockers=`<svg viewBox="0 0 150 170" width="150">${[0,1,2].map(i=>`<rect x="${i*50}" y="10" width="48" height="160" fill="#1f4fd1" stroke="#c9ced3" stroke-width="3"/><rect x="${i*50+12}" y="30" width="24" height="3" fill="#163a9c"/><rect x="${i*50+12}" y="38" width="24" height="3" fill="#163a9c"/><rect x="${i*50+34}" y="90" width="8" height="18" rx="2" fill="#c9ced3"/><text x="${i*50+24}" y="22" font-size="9" fill="#fff" text-anchor="middle">${i+1}</text>`).join('')}<rect x="8" y="0" width="22" height="10" rx="3" fill="#333"/><rect x="60" y="0" width="22" height="10" rx="3" fill="#fff" stroke="#999"/></svg>`;
+const board=t=>`<svg viewBox="0 0 200 130" width="200"><rect width="200" height="130" fill="#fff" stroke="#1d1d20" stroke-width="7"/><path d="M70 0V130M0 60H70" stroke="#1d1d20" stroke-width="4"/><g stroke="#3a4a8a" stroke-width="2"><path d="M10 15h40M10 25h30M10 35h45M80 20h60M80 32h90M80 44h50M80 90h80M80 102h40"/></g><text x="135" y="75" font-family="Caveat" font-size="22" fill="#c22b2b" text-anchor="middle">${t}</text></svg>`;
+const shelf=`<svg viewBox="0 0 170 130" width="170"><rect y="40" width="170" height="6" fill="#aab0b6"/><rect y="100" width="170" height="6" fill="#aab0b6"/><rect x="5" y="46" width="4" height="84" fill="#8d949a"/><rect x="161" y="46" width="4" height="84" fill="#8d949a"/><rect x="15" y="12" width="44" height="28" rx="4" fill="#d5d9dd" stroke="#8d949a"/><rect x="70" y="20" width="34" height="20" rx="3" fill="#d5d9dd" stroke="#8d949a"/><rect x="115" y="4" width="40" height="36" rx="3" fill="#e9d8b6" stroke="#b9925a"/><rect x="18" y="72" width="60" height="28" rx="3" fill="#fff" stroke="#bbb"/><circle cx="120" cy="88" r="14" fill="#c9ced3" stroke="#8d949a"/></svg>`;
+const pass=`<svg viewBox="0 0 220 150" width="220"><rect x="10" y="0" width="200" height="8" fill="#9aa1a8"/>${[40,110,180].map(x=>`<path d="M${x} 8V30" stroke="#555" stroke-width="2"/><path d="M${x-20} 50L${x-12} 30H${x+12}L${x+20} 50Z" fill="#2b2b2f"/><ellipse cx="${x}" cy="52" rx="16" ry="4" fill="#ffb347" opacity=".8"/>`).join('')}<rect x="0" y="100" width="220" height="10" fill="#c9ced3"/><rect x="0" y="110" width="220" height="40" fill="#e3e6e9"/>${[30,80,130,170].map((x,i)=>`<rect x="${x}" y="${66+i%2*4}" width="26" height="34" fill="#fffdf7" stroke="#ccc" transform="rotate(${i%2?3:-3} ${x+13} 66)"/>`).join('')}<circle cx="190" cy="94" r="7" fill="#d4a017"/><rect x="186" y="84" width="8" height="4" fill="#d4a017"/></svg>`;
+const camara=`<svg viewBox="0 0 140 200" width="140"><rect width="140" height="200" rx="4" fill="#d5d9dd" stroke="#8d949a" stroke-width="4"/><circle cx="70" cy="70" r="26" fill="#9fc3e6" stroke="#b9925a" stroke-width="6"/><rect x="112" y="90" width="10" height="40" rx="4" fill="#8d949a"/><rect x="30" y="140" width="80" height="34" fill="#fff" stroke="#555"/><text x="70" y="152" font-size="9" text-anchor="middle" font-weight="800">PUERTA</text><text x="70" y="162" font-size="9" text-anchor="middle" font-weight="800">CON</text><text x="70" y="172" font-size="9" text-anchor="middle" font-weight="800">PRECAUCIÓN</text></svg>`;
+const fogones=`<button aria-label="Subir el fuego" style="background:none;padding:0;min-height:0;border-radius:0" class="fire"><svg viewBox="0 0 220 140" width="220"><rect y="50" width="220" height="90" fill="#3a3a3e"/><rect y="44" width="220" height="10" fill="#c9ced3"/>${[45,110,175].map(x=>`<ellipse cx="${x}" cy="44" rx="24" ry="5" fill="#222"/><g class="flame" style="transform-box:fill-box"><path d="M${x-14} 44Q${x-10} 26 ${x} 18Q${x+10} 26 ${x+14} 44Z" fill="#ff6b1a"/><path d="M${x-7} 44Q${x-4} 32 ${x} 28Q${x+4} 32 ${x+7} 44Z" fill="#ffd23c"/></g>`).join('')}${[45,110,175].map(x=>`<circle cx="${x}" cy="100" r="8" fill="#c9ced3"/>`).join('')}</svg></button>`;
+const pot=`<svg viewBox="0 0 120 90" width="120"><rect x="10" y="30" width="100" height="60" rx="8" fill="#c9ced3" stroke="#8d949a" stroke-width="3"/><rect x="0" y="40" width="14" height="8" rx="4" fill="#8d949a"/><rect x="106" y="40" width="14" height="8" rx="4" fill="#8d949a"/><g fill="#fff" opacity=".8"><circle cx="40" cy="20" r="6"><animate attributeName="cy" values="26;0" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="2s" repeatCount="indefinite"/></circle><circle cx="75" cy="18" r="8"><animate attributeName="cy" values="26;-4" dur="2.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="2.6s" repeatCount="indefinite"/></circle></g></svg>`;
+const exit=`<svg viewBox="0 0 130 210" width="130"><rect x="25" y="0" width="80" height="22" rx="3" fill="#1e9e57"/><text x="65" y="15" font-size="12" fill="#fff" text-anchor="middle" font-weight="800">SALIDA</text><rect x="10" y="30" width="110" height="180" fill="#5b3a24" stroke="#3a2416" stroke-width="5"/><rect x="25" y="45" width="80" height="60" fill="#ffe9a8" opacity=".9"/><circle cx="100" cy="125" r="5" fill="#d4a017"/></svg>`;
+const arch=`<svg viewBox="0 0 160 230" width="160"><defs><pattern id="cn" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#e2c99f"/><path d="M0 3h6M3 0v6" stroke="#a9814f" stroke-width="1.2"/></pattern></defs><path d="M6 230V80A74 74 0 0 1 154 80V230Z" fill="#2b2f38" stroke="#3a2a20" stroke-width="6"/><path d="M62 230V14A74 74 0 0 1 154 80V230Z" fill="url(#cn)" stroke="#3a2a20" stroke-width="5"/><path d="M108 230V30" stroke="#3a2a20" stroke-width="4"/><rect x="0" y="196" width="160" height="34" rx="4" fill="#1f2a44"/></svg>`;
+const props=[[lockers,arch],[board('DAVID ★'),pass],[arch,shelf],[shelf,arch],[board('Produ'),shelf],[camara,fogones],[arch,exit]];
+const Lm=$('Lm'),Lb=$('Lb');
+Lm.style.width=N*100+'vw';Lb.style.width=(N*50+100)+'vw';
+Lm.innerHTML=props.map(([a,b],i)=>`<div class="prop" style="left:calc(${i*100}vw + 2vw)">${a}</div><div class="prop" style="left:calc(${i*100}vw + 98vw);translate:-100% 0">${b}</div>`).join('');
+let wins='';for(let i=0;i<N+2;i++)wins+=`<div class="win" style="left:${i*50+18}vw">${Array.from({length:8},()=>`<i style="left:${Math.random()*100}%;top:${Math.random()*100}%"></i>`).join('')}</div>`;
+Lb.insertAdjacentHTML('beforeend',wins);
+let vents='';for(let i=0;i<N*2+2;i++)vents+=`<b style="left:${i*25+6}vw"></b>`;$('duct').innerHTML=vents;
+Lm.addEventListener('click',e=>{const f=e.target.closest('.fire');if(f){f.classList.add('big');setTimeout(()=>f.classList.remove('big'),900);say(f,'¡Fuego!');}});
+document.querySelectorAll('.prop svg').forEach(s=>{s.style.width='clamp(90px,'+(parseInt(s.getAttribute('width'))/10)+'vw,'+s.getAttribute('width')+'px)';s.style.height='auto';});
+
+/* ---------- Navegación ---------- */
+const trail=$('trail');
+stops.forEach((s,i)=>trail.insertAdjacentHTML('beforeend',`<button class="st" data-i="${i}" aria-label="${s.dataset.t}">${i+1}</button>`));
+const dots=[...trail.querySelectorAll('.st')];
+let cur=-1;
+function go(i){
+ i=Math.max(0,Math.min(N-1,i));if(i===cur)return;const prev=cur;cur=i;
+ clearTimeout(go.show);stops.forEach(s=>s.classList.remove('on','out'));
+ if(prev>=0)stops[prev].classList.add('out');
+ go.show=setTimeout(()=>{stops.forEach(s=>s.classList.remove('out'));stops[i].classList.add('on');},prev>=0?1150:0);
+ dots.forEach((d,k)=>{d.classList.toggle('now',k===i);d.classList.toggle('past',k<i);});
+ const d=dots[i];$('lbl').textContent=stops[i].dataset.t;{const L=$('lbl'),w=L.offsetWidth/2,W=trail.clientWidth;L.style.left=Math.max(w,Math.min(W-w,d.offsetLeft+15))+'px';}
+ Lm.style.transform=`translateX(${-i*100}vw)`;Lb.style.transform=`translateX(${-i*50}vw)`;
+ const [a,b]=stops[i].dataset.sky.split(',');const R=document.documentElement.style;R.setProperty('--s1',a);R.setProperty('--s2',b);
+ document.querySelectorAll('.win').forEach(w=>{w.style.setProperty('--s1',a);w.style.setProperty('--s2',b);w.style.setProperty('--st',i===N-1?1:0);});
+ $('tint').style.opacity=i===N-1?.38:i===N-2?.1:0;
+ $('prev').hidden=i===0;$('next').hidden=i===N-1;
+ $('pvL').textContent='← '+(stops[i-1]?.dataset.t||'');$('nxL').textContent=(stops[i+1]?.dataset.t||'')+' →';
+ $('next').classList.toggle('hint',i===0);
+ if(prev>=0){crewEl.classList.add('walk');clearTimeout(go.t);go.t=setTimeout(()=>crewEl.classList.remove('walk'),1400);}
+ window.claude?.hot?.snapshot?.(()=>({cur}));
+}
+$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
+$('start').onclick=()=>{ding();go(1);};
+trail.addEventListener('click',e=>{const b=e.target.closest('.st');if(b)go(+b.dataset.i);});
+addEventListener('keydown',e=>{if(!$('modal').hidden){if(e.key==='Escape')$('modal').hidden=true;if(e.key==='ArrowRight'&&$('mPrev').offsetParent)showP(pi+1);if(e.key==='ArrowLeft'&&$('mPrev').offsetParent)showP(pi-1);return;}if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+/* arrastrar hacia el lado: el fondo se mueve con el dedo */
+let dr=null;const LAY=[[Lm,1],[Lb,.5]];
+addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button,a,.panel,.modal'))return;dr={x:e.clientX,y:e.clientY,dx:0,on:false};});
+addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;
+ if(!dr.on){if(Math.abs(dx)<12)return;if(Math.abs(dy)>Math.abs(dx)){dr=null;return}dr.on=true;LAY.forEach(([el])=>el.style.transition='none');crewEl.classList.add('walk');$('stage').classList.add('peek');}
+ dr.dx=dx;const edge=(cur===0&&dx>0)||(cur===N-1&&dx<0)?.25:1;
+ LAY.forEach(([el,k])=>el.style.transform=`translateX(calc(${-cur*100*k}vw + ${dx*k*edge}px))`);});
+const endDrag=()=>{if(!dr)return;const d=dr;dr=null;if(!d.on)return;
+ $('stage').classList.remove('peek');LAY.forEach(([el])=>el.style.transition='');
+ const t=cur+(d.dx<-70?1:d.dx>70?-1:0);
+ if(t!==cur&&t>=0&&t<N)go(t);else{crewEl.classList.remove('walk');LAY.forEach(([el,k])=>el.style.transform=`translateX(${-cur*100*k}vw)`);}};
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
+
+/* ---------- Efectos ---------- */
+function confetti(n=40){const em=['🥟','⭐','🔥','👨‍🍳','🎉','❤️'];for(let i=0;i<n;i++){const s=document.createElement('div');s.className='pop';s.textContent=em[i%em.length];s.style.left=(10+Math.random()*80)+'vw';s.style.top=(50+Math.random()*40)+'vh';s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.setProperty('--r',(Math.random()*90-45)+'deg');s.style.animationDelay=Math.random()*.6+'s';document.body.append(s);setTimeout(()=>s.remove(),2200);}}
+$('bell').onclick=()=>{ding();confetti(50);crewEl.querySelectorAll('.p').forEach((p,i)=>setTimeout(()=>{jump(p);if(i===5)say(p,'¡Gracias, brigada! ❤️');},i*90));};
+
+/* ---------- Arranque ---------- */
+function boot(d){go(Math.min(d?.cur??0,N-1));}
+const h=window.claude?.hot;h?.ready?h.ready(boot):boot(h?.data??{});
+}
+</script>
+</body>
+</html>
