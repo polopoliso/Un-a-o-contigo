@@ -372,7 +372,7 @@ $('grid').addEventListener('click',e=>{
 });
 
 /* ---------- Fotos y comandas ---------- */
-const photos=['img/furgo.jpg','img/rosa.jpg','img/coche.jpg','img/cena.jpg','img/profe.jpg','img/cata.jpg','img/huesos.jpg','img/selfiecocina.jpg','img/bodega.jpg','img/pegatina.jpg','img/tasca.jpg','img/pau.jpg','img/comida.jpg','img/hacha.jpg','img/luka.jpg','img/salomon.jpg'];
+const photos=['img/furgo.jpg','img/rosa.jpg','img/coche.jpg','img/cena.jpg','img/profe.jpg','img/cata.jpg','img/huesos.jpg','img/selfiecocina.jpg','img/bodega.jpg','img/pegatina.jpg','img/tasca.jpg','img/pau.jpg','img/gyozas.jpg','img/comida.jpg','img/hacha.jpg','img/luka.jpg','img/salomon.jpg'];
 const pins=['#e63946','#1f4fd1','#ffc23c','#2a9d8f','#ff6b1a'];
 $('pols').innerHTML=photos.map((f,i)=>`<button class="pol" data-i="${i}" aria-label="Foto ${i+1}" style="--r:${(i%2?1:-1)*(1+i%3)}deg;--c:${pins[i%5]}"><img src="${f}" alt="" loading="lazy"></button>`).join('');
 function open(src,txt,nav=true){$('mPrev').hidden=$('mNext').hidden=!nav;$('mImg').src=src;$('mImg').alt=txt;$('mTxt').textContent=txt;$('modal').hidden=false;$('mClose').focus();}
@@ -467,7 +467,7 @@ const endDrag=()=>{if(!dr)return;const d=dr;dr=null;if(!d.on)return;
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 
 /* ---------- Efectos ---------- */
-function confetti(n=40){const em=['🥟','⭐','🔥','👨‍🍳','🎉','❤️'];for(let i=0;i<n;i++){const s=document.createElement('div');s.className='pop';s.textContent=em[i%em.length];s.style.left=(10+Math.random()*80)+'vw';s.style.top=(50+Math.random()*40)+'vh';s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.setProperty('--r',(Math.random()*90-45)+'deg');s.style.animationDelay=Math.random()*.6+'s';document.body.append(s);setTimeout(()=>s.remove(),2200);}}
+function confetti(n=40){const em=['⭐','🔥','👨‍🍳','🎉','❤️','🔔'];for(let i=0;i<n;i++){const s=document.createElement('div');s.className='pop';s.textContent=em[i%em.length];s.style.left=(10+Math.random()*80)+'vw';s.style.top=(50+Math.random()*40)+'vh';s.style.setProperty('--dx',(Math.random()*120-60)+'px');s.style.setProperty('--r',(Math.random()*90-45)+'deg');s.style.animationDelay=Math.random()*.6+'s';document.body.append(s);setTimeout(()=>s.remove(),2200);}}
 $('bell').onclick=()=>{ding();confetti(50);crewEl.querySelectorAll('.p').forEach((p,i)=>setTimeout(()=>{jump(p);if(i===5)say(p,'¡Gracias, equipo! ❤️');},i*90));};
 
 /* ---------- Arranque ---------- */
