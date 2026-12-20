@@ -372,7 +372,7 @@ $('grid').addEventListener('click',e=>{
 });
 
 /* ---------- Fotos y comandas ---------- */
-const photos=['img/furgo.jpg','img/rosa.jpg','img/coche.jpg','img/cena.jpg','img/profe.jpg','img/cata.jpg','img/huesos.jpg','img/selfiecocina.jpg','img/bodega.jpg','img/pegatina.jpg','img/tasca.jpg','img/pau.jpg','img/gyozas.jpg','img/comida.jpg','img/hacha.jpg','img/luka.jpg','img/salomon.jpg'];
+const photos=['img/furgo.jpg','img/rosa.jpg','img/coche.jpg','img/cena.jpg','img/profe.jpg','img/cata.jpg','img/huesos.jpg','img/selfiecocina.jpg','img/bodega.jpg','img/pegatina.jpg','img/tasca.jpg','img/pau.jpg','img/comida.jpg','img/hacha.jpg','img/luka.jpg','img/salomon.jpg'];
 const pins=['#e63946','#1f4fd1','#ffc23c','#2a9d8f','#ff6b1a'];
 $('pols').innerHTML=photos.map((f,i)=>`<button class="pol" data-i="${i}" aria-label="Foto ${i+1}" style="--r:${(i%2?1:-1)*(1+i%3)}deg;--c:${pins[i%5]}"><img src="${f}" alt="" loading="lazy"></button>`).join('');
 function open(src,txt,nav=true){$('mPrev').hidden=$('mNext').hidden=!nav;$('mImg').src=src;$('mImg').alt=txt;$('mTxt').textContent=txt;$('modal').hidden=false;$('mClose').focus();}
