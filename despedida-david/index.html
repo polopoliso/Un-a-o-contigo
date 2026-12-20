@@ -298,6 +298,7 @@ const interns=[
  {n:'Zlata',d:'Ucraniana, rubia, pelo recogido.',s:'l',h:'slick',hc:'y',f:1,sc:.88,say:'¡Mucha suerte, David!'},
  {n:'Chu',d:'Mucho pelo, pero corto. Y gafas.',s:'l',h:'straight',hc:'k',gl:1,as:1,sc:1,say:'¡Oído, David!'},
  {n:'Óscar',d:'',s:'m',h:'straight',hc:'d',sc:.98,say:'¡Gracias por todo, David!'},
+ {n:'Alani',d:'',s:'l',h:'pony',hc:'b',gl:1,f:1,sc:1.08,say:'¡Te echaremos de menos, David!'},
  {n:'Lucía',d:'Rizos rubios y siempre maquillada.',s:'l',h:'curly',hc:'y',f:1,mk:1,sc:.88,say:'¡Te echaremos de menos!'}
 ];
 function cook(c){
@@ -316,6 +317,7 @@ function cook(c){
  if(c.h==='long')hair=`<path d="M15.5 21Q15 8 30 8Q45 8 44.5 21Z" fill="${hc}"/>`;
  if(c.h==='bowl')hair=`<path d="M14 25Q12 5 30 5Q48 5 46 25L44 19H16Z" fill="${hc}" stroke="#d8c27a" stroke-width=".6"/>`;
  if(c.h==='slick')hair=`<path d="M15 22Q15 6 30 7Q45 6 45 22Q42 12 31 11Q19 12 15 22Z" fill="${hc}"/><path d="M31 8V12" stroke="#b8913f" stroke-width="1"/>`;
+ if(c.h==='pony')hair=`<path d="M15 23Q14 6 30 7Q46 6 45 23Q42 12 31 11Q19 12 15 23Z" fill="${hc}"/><circle cx="44" cy="14" r="3" fill="#c0392b"/>`;
  if(c.h==='bob')hair=`<path d="M13 32Q10 7 30 7Q50 7 47 32L42 32Q43 16 30 15Q17 16 18 32Z" fill="${hc}"/>`;
  const cap=c.cap?`<path d="M14 18Q14 4 30 4Q46 4 46 18Z" fill="#1b1b1b"/><path d="M40 16Q52 15 56 19L44 19Z" fill="#1b1b1b"/>`:'';
  const chain=c.chain?`<path d="M21 40Q30 52 39 40" stroke="#e0b100" stroke-width="2.2" fill="none" stroke-dasharray="2 1.4"/>`:'';
@@ -331,7 +333,7 @@ function cook(c){
 ${c.boss?`<g fill="#1f2a44">${[46,54,62,70,78].map(y=>`<circle cx="33" cy="${y}" r="1.7"/>`).join('')}</g><path d="M22 40L33 46" stroke="#ddd" stroke-width="1.5"/>`:`<path d="M${17-w} 52H${43+w}V88Q30 94 ${17-w} 88Z" fill="#4f3226"/><path d="M22 52L19 40M38 52L41 40" stroke="#4f3226" stroke-width="3"/>
 <circle cx="25" cy="45" r="1.4" fill="#aaa"/><circle cx="35" cy="45" r="1.4" fill="#aaa"/>`}
 <rect x="26" y="32" width="8" height="8" fill="${sk}"/>
-${c.h==='long'?`<path d="M14 24Q12 6 30 6Q48 6 46 24V52Q41 56 38 50V32H22V50Q19 56 14 52Z" fill="${hc}"/>`:''}<ellipse cx="30" cy="24" rx="${14+(c.wide?2:0)}" ry="15" fill="${sk}"/>
+${c.h==='pony'?`<path d="M43 13Q56 16 52 34Q50 44 46 48Q48 36 44 22Z" fill="${hc}"/>`:''}${c.h==='long'?`<path d="M14 24Q12 6 30 6Q48 6 46 24V52Q41 56 38 50V32H22V50Q19 56 14 52Z" fill="${hc}"/>`:''}<ellipse cx="30" cy="24" rx="${14+(c.wide?2:0)}" ry="15" fill="${sk}"/>
 <circle cx="15.5" cy="25" r="3" fill="${sk}"/><circle cx="44.5" cy="25" r="3" fill="${sk}"/>
 ${gauge}${hair}${beard}${chain}
 ${c.as?'<path d="M22 24.5q2.5-1.6 5 0M33 24.5q2.5-1.6 5 0" stroke="#1b1b1b" stroke-width="1.8" fill="none" stroke-linecap="round"/>':`<circle cx="24.5" cy="24" r="2" fill="${c.eye||'#1b1b1b'}"/><circle cx="35.5" cy="24" r="2" fill="${c.eye||'#1b1b1b'}"/>`}${c.old?'<path d="M24 17.5h12M25.5 15h9" stroke="#a9775a" stroke-width="1" opacity=".7"/><path d="M19.5 22l-2 1M40.5 22l2 1" stroke="#a9775a" stroke-width="1"/>':''}
