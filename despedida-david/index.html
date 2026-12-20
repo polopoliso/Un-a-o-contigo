@@ -297,6 +297,7 @@ const interns=[
  {n:'Bruno',d:'Alto, delgado y fuerte. Moreno.',s:'m',h:'short',hc:'d',sc:1.2,say:'¡Gracias por todo, jefe!'},
  {n:'Zlata',d:'Ucraniana, rubia, pelo recogido.',s:'l',h:'slick',hc:'y',f:1,sc:.88,say:'¡Mucha suerte, David!'},
  {n:'Chu',d:'Mucho pelo, pero corto. Y gafas.',s:'l',h:'straight',hc:'k',gl:1,as:1,sc:1,say:'¡Oído, David!'},
+ {n:'Óscar',d:'',s:'m',h:'straight',hc:'d',sc:.98,say:'¡Gracias por todo, David!'},
  {n:'Lucía',d:'Rizos rubios y siempre maquillada.',s:'l',h:'curly',hc:'y',f:1,mk:1,sc:.88,say:'¡Te echaremos de menos!'}
 ];
 function cook(c){
@@ -368,7 +369,7 @@ $('grid').addEventListener('click',e=>{
 });
 
 /* ---------- Fotos y comandas ---------- */
-const photos=['img/furgo.jpg','img/rosa.jpg','img/coche.jpg','img/cena.jpg','img/profe.jpg','img/cata.jpg','img/huesos.jpg','img/selfiecocina.jpg','img/bodega.jpg','img/pegatina.jpg','img/tasca.jpg','img/pau.jpg','img/gyozas.jpg','img/comida.jpg','img/hacha.jpg','img/luka.jpg'];
+const photos=['img/furgo.jpg','img/rosa.jpg','img/coche.jpg','img/cena.jpg','img/profe.jpg','img/cata.jpg','img/huesos.jpg','img/selfiecocina.jpg','img/bodega.jpg','img/pegatina.jpg','img/tasca.jpg','img/pau.jpg','img/gyozas.jpg','img/comida.jpg','img/hacha.jpg','img/luka.jpg','img/salomon.jpg'];
 const pins=['#e63946','#1f4fd1','#ffc23c','#2a9d8f','#ff6b1a'];
 $('pols').innerHTML=photos.map((f,i)=>`<button class="pol" data-i="${i}" aria-label="Foto ${i+1}" style="--r:${(i%2?1:-1)*(1+i%3)}deg;--c:${pins[i%5]}"><img src="${f}" alt="" loading="lazy"></button>`).join('');
 function open(src,txt,nav=true){$('mPrev').hidden=$('mNext').hidden=!nav;$('mImg').src=src;$('mImg').alt=txt;$('mTxt').textContent=txt;$('modal').hidden=false;$('mClose').focus();}
