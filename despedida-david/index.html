@@ -237,11 +237,11 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <div class="tkt"><span><b>COMANDA FINAL</b></span><span>Mesa: David</span><span>20 · 12 · 2026</span><span>De: Pol</span></div>
 <h2>La última comanda</h2>
 <p>No sé muy bien cómo se escribe una carta así, de modo que la voy a escribir como se trabaja en cocina: con lo que hay a mano y sin entretenerme demasiado.</p>
-<p>Llegaste el 5 de mayo, gato de los de verdad, con ese desparpajo madrileño que no se aprende en ninguna escuela de hostelería, y en un par de semanas ya parecía que llevabas años en el pase. Un poco de chulería castiza, mucho oficio y cero paciencia para las tonterías. Así te recuerdo desde el primer día, y así te voy a seguir recordando.</p>
+<p>Llegaste el 5 de mayo, gato de los de verdad, con ese desparpajo madrileño que no se aprende en ninguna escuela de hostelería, y en un par de semanas ya parecía que llevabas años en esta cocina. Un poco de chulería castiza, mucho oficio y cero paciencia para las tonterías. Así te recuerdo desde el primer día, y así te voy a seguir recordando.</p>
 <p>Dice el refrán que <em>«quien bien te quiere te hará llorar»</em>, y nunca lo había entendido del todo hasta que me tocó trabajar a tu lado. Hubo días en que me corregiste tanto que volví a casa con la cabeza como un bombo, y alguna vez, para qué negarlo, te pasaste de frenada. Pero con el tiempo he comprendido que cada bronca llevaba dentro una lección, y que esa mano firme era tu manera de enseñar. Gracias a ella hoy trabajo mejor, y sospecho que también soy un poco mejor persona.</p>
 <p>Me quedo con muchas cosas: las risas en mitad de un servicio que se nos iba de las manos, los enfados que se evaporaban antes de fregar, las charlas en el vestuario. Y, sobre todo, con algo que escasea mucho últimamente: tú siempre has ido de cara. Lo que no te gustaba lo decías mirando a los ojos, nunca a la espalda. Eso vale más que cualquier técnica.</p>
 <p>Machado escribió aquello de <em>«caminante, no hay camino, se hace camino al andar»</em>. Ahora te toca abrir uno nuevo, y estoy convencido de que lo harás como lo haces todo: con exigencia, con carácter y sin pedir permiso a nadie.</p>
-<p>Dicen que de Madrid, al cielo. Yo solo añadiría que, antes del cielo, te tocaba pasar por Compartir. Aquí dejas un hueco en el pase y un equipo que te va a echar de menos, aunque alguno no lo vaya a reconocer jamás.</p>
+<p>Dicen que de Madrid, al cielo. Yo solo añadiría que, antes del cielo, te tocaba pasar por Compartir. Aquí dejas un hueco en la cocina y un equipo que te va a echar de menos, aunque alguno no lo vaya a reconocer jamás.</p>
 <p>Gracias por todo lo que me has enseñado, por tu paciencia (poca, pero alguna) y por ser, debajo de tanto carácter, un tío de los buenos.</p>
 <p class="oido">Oído, chef. Ha sido un honor.</p>
 <div class="sig">Pol</div>
@@ -357,7 +357,7 @@ crewEl.addEventListener('click',e=>{
 $('davidBig').innerHTML=cook(crew[5]);
 
 /* ---------- Ficha ---------- */
-const stats=[['Pelo en el pecho',100],['Va de cara',100],['Barba',99],['Compañerismo',96],['Velocidad en el pase',92],['Chulería',90],['Cascarrabias',88]];
+const stats=[['Pelo en el pecho',100],['Va de cara',100],['Barba',99],['Compañerismo',96],['Velocidad con el cuchillo',92],['Chulería',90],['Cascarrabias',88]];
 $('stats').innerHTML=stats.map(([k,v])=>`<div class="bar"><span>${k}<em style="font-style:normal">${v}</em></span><i><b style="--w:${v}%"></b></i></div>`).join('');
 
 /* ---------- Equipo ---------- */
