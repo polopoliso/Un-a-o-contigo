@@ -1,0 +1,2 @@
+import I from './_imgs.js'; import { llegir } from './_llegir.js';
+export async function GET(){ const o={}; await Promise.all(Object.entries(I).map(async([n,[f,c]])=>{const t=Date.now(),r=await llegir(f);o[n]={ok:r.ok,serie:r.serie,model:r.model,error:r.error,falten:r.falten,igual:JSON.stringify(r.nums)===JSON.stringify(c),mal:r.nums.filter((x,i)=>x!==c[i]).length,ms:Date.now()-t}})); return Response.json(o); }
