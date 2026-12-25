@@ -1,0 +1,43 @@
+// Partida compartida. GET la lee cualquiera; POST pide el código (QUINTO_CODI).
+import { getCache } from '@vercel/functions';
+import { createHash, timingSafeEqual } from 'node:crypto';
+import BASE from './_cartones.js';
+
+const KEY = 'quinto-estado-v1', TTL = 60 * 60 * 24 * 30;
+const num = x => Number.isInteger(x) && x >= 1 && x <= 90;
+const h = s => createHash('sha256').update(String(s)).digest();
+const same = c => !!process.env.QUINTO_CODI && timingSafeEqual(h(c), h(process.env.QUINTO_CODI));
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+
+function seed() {
+  let names = {}; try { names = JSON.parse(process.env.QUINTO_NOMS || '{}'); } catch {}
+  const cards = {};
+  for (const { n, nums } of BASE) cards['c' + n] = { name: 'Cartón ' + n + (names[n] ? ' · ' + names[n] : ''), nums, order: n, cols: 2 };
+  return { rev: 0, called: [], cards };
+}
+const okCalled = a => Array.isArray(a) && a.length <= 90 && a.every(num) && new Set(a).size === a.length;
+const okId = id => /^c\d{1,16}$/.test(id);
+function card(c) {
+  if (!c || !Array.isArray(c.nums) || !c.nums.length || c.nums.length > 90 || c.nums.length % 15 || !c.nums.every(x => x === 0 || num(x))) return null;
+  return { name: String(c.name || 'Cartón').slice(0, 60), nums: c.nums, order: Number(c.order) || 0, cols: [1, 2, 3].includes(c.cols) ? c.cols : 2 };
+}
+
+export async function GET() {
+  return json((await getCache().get(KEY)) || seed());
+}
+export async function POST(req) {
+  if (!same(req.headers.get('x-codi') || '')) { await new Promise(r => setTimeout(r, 700)); return json({ error: 'codi' }, 401); }
+  let b; try { b = await req.json(); } catch { return json({ error: 'json' }, 400); }
+  if (b?.op === 'prova') return json({ ok: true });
+  const cache = getCache(), s = structuredClone((await cache.get(KEY)) || seed());
+  if (b?.op === 'called' && okCalled(b.called)) s.called = b.called;
+  else if (b?.op === 'card' && okId(b.id) && card(b.card) && (s.cards[b.id] || Object.keys(s.cards).length < 200)) s.cards[b.id] = card(b.card);
+  else if (b?.op === 'del' && okId(b.id)) delete s.cards[b.id];
+  else if (b?.op === 'restaura' && s.rev === 0 && okCalled(b.called) && b.cards && Object.keys(b.cards).length <= 200) {
+    s.called = b.called; s.cards = {};
+    for (const [id, c] of Object.entries(b.cards)) if (okId(id) && card(c)) s.cards[id] = card(c);
+  } else return json({ error: 'dades' }, 400);
+  s.rev = Math.max(s.rev + 1, Date.now());
+  await cache.set(KEY, s, { ttl: TTL, tags: ['quinto'] });
+  return json(s);
+}

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>El lloro del Quinto</title>
+<meta name="description" content="Marca los números del Quinto y mira a quién le falta uno.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffc62e">
+<meta property="og:title" content="El lloro del Quinto">
+<meta property="og:description" content="La partida en directo: quién va a quinto y quién va a plena.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23a5152a'/%3E%3Ctext x='16' y='22' font-size='17' font-family='sans-serif' font-weight='900' text-anchor='middle' fill='%23ffc62e'%3E5%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Titan+One&display=swap">
+<style>
+:root{color-scheme:light;--sun:#ffc62e;--red:#a5152a;--deep:#7c0c1d;--ink:#2b1206;--paper:#fffaf0;--leaf:#1c9a4b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Titan One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}
+.band{padding:22px max(4vw,16px)}.in{max-width:1240px;margin:auto}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;padding:8px 16px;font-weight:800;background:var(--paper);cursor:pointer}
+button:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+.go{background:var(--red);color:#fff}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--sun)}
+#top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px 32px;align-items:center}
+h1{font-size:clamp(30px,4.6vw,48px)}
+.stage{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:8px;align-items:center;margin:12px 0}
+.stage svg{width:100%;display:block}
+.say{background:var(--paper);border-radius:22px;padding:12px 18px;position:relative;min-height:150px;display:grid;align-content:center}
+.say::before{content:"";position:absolute;left:-14px;top:52px;border:9px solid transparent;border-right-color:var(--paper);border-left:0}
+.say .num{font-size:clamp(64px,9vw,104px);color:var(--red)}
+.say p{margin:4px 0 0;font-size:17px;line-height:1.3}
+#last{font-size:14px;margin:0 0 10px;min-height:21px}
+form.call{display:flex;gap:8px}
+.call input{flex:1;width:80px;min-height:52px;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:4px 14px;font-size:22px;font-weight:900}
+.call button{min-height:52px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row button[aria-pressed=true]{background:var(--leaf);color:#fff}
+#near{background:var(--deep);color:#fff;border-radius:16px;padding:12px 14px;margin-top:12px}
+.goal{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.goal button{background:#ffffff26;color:#fff}.goal button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+#near h3{font-size:18px;color:var(--sun);margin-top:12px}#near ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+#near li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:800}#near li>span{margin-right:auto;overflow-wrap:anywhere}
+#near b{background:#fff;color:var(--ink);border-radius:99px;min-width:38px;padding:3px 9px;text-align:center;font-weight:900}#near .one b{background:var(--sun);font-size:22px;line-height:1.2}#near p{margin:10px 0 0}
+#msg{min-height:22px;margin:8px 0 0;font-size:14px;font-weight:800}
+#board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+#board button{min-height:44px;padding:0;border-radius:10px;background:#ffe28f;font-weight:900}
+#board button.on{background:var(--red);color:#fff}
+#board button.now{background:var(--ink);color:#fff}
+#wing{animation:flap .35s ease-in-out 3;transform-origin:120px 150px}
+#beak{transform-origin:150px 88px}
+.talk #beak{animation:beak .18s linear 6 alternate}
+@keyframes flap{50%{transform:rotate(-22deg)}}@keyframes beak{to{transform:rotate(14deg)}}
+@media(max-width:820px){#top .in{grid-template-columns:minmax(0,1fr)}.stage{grid-template-columns:minmax(0,120px) minmax(0,1fr)}.say{min-height:120px}}
+</style>
+<header class="band" id="top"><div class="in">
+<div>
+<h1>El lloro del Quinto</h1>
+<div class="stage" id="stage">
+<svg viewBox="0 0 220 260" role="img" aria-label="Loro verde con barretina">
+<rect x="10" y="222" width="200" height="14" rx="7" fill="#7a4418"/><rect x="10" y="222" width="200" height="5" rx="2.5" fill="#a9682f"/>
+<path d="M78 190 L52 256 L78 248 L92 258 L112 200Z" fill="#0f6fb8"/><path d="M78 190 L66 252 L78 248 L96 200Z" fill="#d9263c"/>
+<path d="M60 130C56 70 90 42 128 46c40 4 52 40 46 74-6 40-26 104-70 104-36 0-42-54-44-94z" fill="#1fae55"/>
+<path d="M150 118c4 40-14 90-46 104 40 4 62-54 70-104z" fill="#ffd84d"/>
+<g id="wing"><path d="M70 122c26-12 58 4 60 34 2 28-20 48-46 52-14-22-22-56-14-86z" fill="#128040"/><path d="M84 208c-4-8-8-20-10-32 20 6 38 2 54-10-4 22-22 38-44 42z" fill="#0f6fb8"/></g>
+<circle cx="140" cy="86" r="21" fill="#fff"/><circle cx="146" cy="87" r="10" fill="#2b1206"/><circle cx="150" cy="83" r="3.5" fill="#fff"/>
+<path d="M166 72c30-2 42 22 28 46-4-14-14-20-30-20z" fill="#ff8a1f"/><path id="beak" d="M164 100c12 0 20 6 22 18-12 2-22-4-22-18z" fill="#c95d08"/>
+<path d="M78 64C60 20 20 18 14 62c-2 12 10 18 16 8 6-14 16-10 24 2z" fill="#d9263c"/><path d="M74 66C80 16 150 6 168 52z" fill="#d9263c"/><path d="M72 58c30-16 66-22 98-14l0 14c-34-8-66-2-96 14z" fill="#2b1206"/>
+<path d="M92 218v14M104 218v14M122 214v18M134 208v24" stroke="#c95d08" stroke-width="7" stroke-linecap="round"/>
+</svg>
+<div class="say" aria-live="polite"><div class="num" id="big">—</div><p id="dita">Remena bé la garrafa i digues-me el primer!</p></div>
+</div>
+<p id="last"></p>
+<form class="call" id="f"><input id="n" inputmode="numeric" autocomplete="off" placeholder="Número" aria-label="Número cantado"><button class="go">Marcar</button></form>
+<div id="near"><div class="goal"><span>Vamos a por</span><button id="gq" type="button">Quinto</button><button id="gp" type="button">Plena</button></div><div id="nl" aria-live="polite"></div></div>
+<div class="row"><button id="undo">Deshacer</button><button id="mic" aria-pressed="false" hidden>Dictar</button><button id="voice" aria-pressed="false" hidden>Que cante el loro</button><button id="draw">Sacar bola al azar</button><button id="new">Partida nueva</button></div>
+<p id="msg" role="status"></p>
+</div>
+<div id="board" aria-label="Números del 1 al 90"></div>
+</div></header>
+<style>
+#res{background:var(--deep);color:#fff}
+#res .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#res h2{font-size:22px;color:var(--sun)}#res p{margin:4px 0 0}
+@media(max-width:640px){#res .in{grid-template-columns:minmax(0,1fr);gap:12px}}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:22px;margin-top:16px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:#fff}.head h2{font-size:32px}.head button{color:var(--ink)}
+#ex{color:#fff;margin:8px 0 0}
+.card{border-radius:14px;padding:12px;background:var(--c);box-shadow:0 7px 0 #0004;max-width:620px}
+.card header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.card h3{font-size:22px;overflow-wrap:anywhere}
+.card header button{min-height:44px;padding:4px 12px}
+.boxes{display:grid;gap:8px}
+.box{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:2px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--paper)}
+.box span{height:34px;display:grid;place-items:center;font-weight:900;font-size:clamp(14px,4vw,18px);border:1px solid #2b120633}
+.box .on{color:#fff;background:radial-gradient(circle,var(--red) 0 13px,transparent 14px)}
+.box .now{background:radial-gradient(circle,var(--ink) 0 14px,transparent 15px)}
+.box .q{background-color:#ffd84d}.box.p span{background-color:#8fe0a8}
+.box .need{box-shadow:inset 0 0 0 4px var(--leaf)}.grp{grid-column:1/-1;color:var(--sun);font-size:24px;margin-top:6px}
+.near{margin:8px 0 0;font-size:15px;line-height:1.35}
+#win{position:fixed;inset:0;z-index:9;background:#a5152aee;color:#fff;display:grid;place-content:center;justify-items:center;text-align:center;padding:20px;overflow:hidden}
+#win h2{font-size:clamp(56px,14vw,150px);color:var(--sun)}#win p{font-size:22px;margin:10px 0 20px;max-width:30ch}
+#win button{color:var(--ink);z-index:1}
+#win i{position:absolute;top:-30px;width:14px;height:22px;border-radius:4px;animation:fall 3s linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+dialog{border:0;border-radius:18px;padding:20px;width:min(560px,calc(100vw - 24px));background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#2b1206aa}
+dialog h2{font-size:26px}dialog label{display:block;margin-top:12px;font-weight:800}
+dialog input,dialog textarea{width:100%;border:2px solid var(--ink);border-radius:10px;padding:10px;background:#fff;font-size:16px}
+#err{min-height:24px;margin:8px 0 0;color:var(--red);font-weight:800}
+dialog .row button{background:#ffe28f}dialog .row .go{background:var(--red)}
+</style>
+<section class="band" id="res"><div class="in">
+<div><h2>Quinto (una fila)</h2><p id="rq"></p></div><div><h2>Plena (una caja)</h2><p id="rp"></p></div>
+</div></section>
+<main class="band"><div class="in"><div class="head"><h2>Cartones</h2><button id="add">Añadir cartón</button></div><p id="ex"></p><div id="cards"></div></div></main>
+<div id="win" hidden role="alertdialog" aria-labelledby="wt"><h2 id="wt"></h2><p id="wp"></p><button id="wc">Seguir jugando</button></div>
+<dialog id="dlg"><h2 id="dt">Cartón</h2><label for="cn">Nombre o jugador</label><input id="cn" maxlength="40"><label for="ct">Números, caja por caja y fila por fila</label><textarea id="ct" rows="9" inputmode="numeric" placeholder="Los 15 de la primera caja, luego los 15 de la segunda…"></textarea><p id="err" role="alert"></p><div class="row"><button class="go" id="save">Guardar</button><button id="del">Borrar cartón</button><button id="close">Cancelar</button></div></dialog>
+<script src="compartir.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const DITES=["El més petit de tots! Remena bé!","L'aneguet: cuà, cuà!","Bon dia, pare! Els tres Reis d'Orient","Les potes de la taula","Els ditets de la mà","Mitja dotzena d'ous","Els dies de la setmana","Les ulleres de l'àvia","Qui té el nou, té un ou!","Pelat i ben pelat!","Les cames primes","Les campanades: a menjar raïm!","Toquem fusta!","El dia dels enamorats","La nena bonica","Setze jutges d'un jutjat…","Disset, i encara té set!","Ja pot conduir!","Dinou, i a fora plou","Vint, i bufa el vent","Un vint-i-un sense cartes","Els dos aneguets: cuà, cuà!","Vint-i-tres, i no tinc res","Nit de Nadal: caga, Tió!","Bon Nadal! Fum, fum, fum!","Sant Esteve: canelons!","Vint-i-set, quin fred que fa, xiquet","Els Innocents: et passen la llufa!","Vint-i-nou, qui no plora no mou","Pelat: un mes sencer","Cap d'Any! Salut i cava!","Totes les dents a la boca","Digui trenta-tres! Respiri fons…","Trenta-quatre, poseu-hi el plat","Trenta-cinc, l'escudella ja la tinc","Tres dotzenes de neules","Trenta-set: això ja és febre!","Una sabata ben gran","Trenta-nou: encara no en fa quaranta!","Pelat: l'edat de les crisis","Quarts d'una: a dinar!","Quarts de dues: encara a taula","Quarts de tres: ara els torrons","Parella de quatres: les cadires!","Mitja part! Un got d'aigua","Quaranta-sis, l'oncle ja està vermell","Quaranta-set, passa'm un canapè petitet","Quatre dotzenes de galets","Quaranta-nou, qui ha amagat el torró de rovell d'ou?","Pelat: mig centenar!","Cinquanta-un, d'això no n'hi ha cap més que un","Totes les setmanes de l'any","Cinquanta-tres, l'avi no hi sent res","Cinquanta-quatre, el gat sota el plat","Parella de cincs: xoca-la!","Cinquanta-sis, encara queda pa de pessic","Cinquanta-set, el cunyat ja canta","Cinquanta-vuit, qui s'ha menjat el tall de rostit?","Cinquanta-nou, gairebé un pelat nou","Pelat: un minut sencer!","Seixanta-un, i no m'atrapa ningú","Seixanta-dos, un polvoró o dos?","Seixanta-tres, tothom calladet","Totes les caselles dels escacs","Avui ja em jubilo!","Parella de sisos: les cireres","La carretera sense mapa","Seixanta-vuit, visca la minifalda!","Cap amunt i cap avall, sempre igual","Pelat: porta el bastó!","Setanta-un, la sogra fa trampes: segur!","Setanta-dos, tres dies en hores","Setanta-tres, un cafè amb llet i res més","Setanta-quatre, algú ronca al sofà","Tres quarts de cent!","Setanta-sis, compte amb el pessebre!","Les dues destrals","Setanta-vuit, com un tocadiscos","Setanta-nou, la penúltima copa","Pelat: la volta al món en vuitanta dies!","Vuitanta-un, nou files de nou","Vuitanta-dos, en Naranjito!","Vuitanta-tres, ja no hi cap res més","Vuitanta-quatre, set dotzenes de croquetes","Vuitanta-cinc, un altre tall? Vinga!","Vuitanta-sis, desa'm un tros de tortell","Vuitanta-set, l'àvia guanya sempre","Els dos ninots de neu","Vuitanta-nou, l'avi ja es mou","L'avi! El més vell de tots!"];
+const COL=["#ffd84d","#ff9fb4","#8fd0f5","#9fe0ae","#ffb070"];
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const okNum=x=>Number.isInteger(x)&&x>=1&&x<=90;
+const clean=a=>[...new Set((Array.isArray(a)?a:[]).filter(okNum))];
+let called=clean(ls.get('q-called')),cards=ls.get('q-cards')||[],ready=false,db=null,gameRead=false,added=[],pending=false,rec=null,listening=false,sing=false,editId=null,armed=0,delArmed=false;
+
+// Cartones de ejemplo hasta que haya reales
+const examples=()=>{let s=1225;const r=()=>(s=(s*16807)%2147483647)/2147483647;return[1,2].map(k=>{const a=Array.from({length:90},(_,i)=>i+1);for(let i=89;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return{id:'ej'+k,name:'Ejemplo '+k,nums:a,ex:true}})};
+const shown=()=>cards.length?cards:ready?examples():[];
+
+// Reglas: quinto = fila de 5, plena = caja de 15
+const chunk=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
+function status(c,list){const pos=new Map(list.map((x,i)=>[x,i]));
+ const done=g=>{const v=g.filter(Boolean);return v.length&&v.every(x=>pos.has(x))?Math.max(...v.map(x=>pos.get(x))):Infinity};
+ const boxes=chunk(c.nums,15);
+ const need=gs=>{const m=gs.filter(g=>g.some(Boolean)).map(g=>g.filter(x=>x&&!pos.has(x))),n=Math.min(...m.map(g=>g.length));return{n,opts:m.filter(g=>g.length===n)}};
+ return{q:Math.min(...chunk(c.nums,5).map(done)),p:Math.min(...boxes.map(done)),nq:need(chunk(c.nums,5)),np:need(boxes),done}}
+function first(kind,list){const s=shown().map(c=>({c,at:status(c,list)[kind]})).filter(x=>x.at<Infinity).sort((a,b)=>a.at-b.at);return{at:s.length?s[0].at:-1,who:s.filter(x=>x.at===s[0].at).map(x=>x.c.name),all:s}}
+
+$('board').innerHTML=Array.from({length:90},(_,i)=>`<button type="button" data-n="${i+1}">${i+1}</button>`).join('');
+let built='',els=new Map(),order='',goal=ls.get('q-goal');
+const autoGoal=()=>goal||(first('q',called).at>=0?'p':'q');
+const setGoal=g=>{goal=g;ls.set('q-goal',g);paint()};
+$('gq').onclick=()=>setGoal('q');$('gp').onclick=()=>setGoal('p');
+function build(){const list=shown(),key=JSON.stringify(list);if(key===built)return;built=key;order='';els=new Map();
+ $('ex').textContent=!list.length?'Cargando cartones…':cards.length?'':'Estos dos son de ejemplo, para probar. Desaparecen al añadir el primero de verdad.';
+ $('cards').replaceChildren(...list.map((c,i)=>{const el=document.createElement('article');el.className='card';el.style.setProperty('--c',COL[i%5]);
+  const cols=c.cols>=1&&c.cols<=3?c.cols:2;
+  el.innerHTML=`<header><h3></h3>${c.ex?'':'<button>Editar</button>'}</header><div class="boxes" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${chunk(c.nums,15).map(b=>`<div class="box">${b.map(x=>`<span data-n="${+x||0}">${+x||''}</span>`).join('')}</div>`).join('')}</div><p class="near"></p>`;
+  el.querySelector('h3').textContent=c.name;const b=el.querySelector('header button');if(b)b.onclick=()=>openCard(c);els.set(c.id,el);return el}))}
+function paint(){build();const set=new Set(called),now=called[called.length-1];
+ for(const b of $('board').children){const x=+b.dataset.n;b.className=x===now?'now':set.has(x)?'on':'';b.setAttribute('aria-pressed',set.has(x))}
+ const list=shown(),g=autoGoal(),K=g==='q'?'nq':'np',word=g==='q'?'quinto':'plena';
+ $('gq').setAttribute('aria-pressed',g==='q');$('gp').setAttribute('aria-pressed',g==='p');
+ // Menos por salir primero; a igualdad, quien gana con más números distintos; luego, quien va mejor en el otro premio
+ const O=g==='q'?'np':'nq',ways=x=>new Set(x.opts.flat()).size;
+ const rank=list.map((c,i)=>({c,i,st:status(c,called)})).sort((a,b)=>a.st[K].n-b.st[K].n||(a.st[K].n===1?ways(b.st[K])-ways(a.st[K]):b.st[K].opts.length-a.st[K].opts.length)||a.st[O].n-b.st[O].n||a.i-b.i);
+ const left=n=>n===0?(g==='q'?'Quinto hecho':'Plena hecha'):n===1?'Falta 1':'Faltan '+n;
+ rank.forEach(({c,st})=>{const el=els.get(c.id),need=new Set(st[K].n===1?st[K].opts.flat():[]);
+  [...el.querySelectorAll('.box')].forEach((bx,k)=>{const nums=c.nums.slice(k*15,k*15+15);bx.classList.toggle('p',st.done(nums)<Infinity);
+   [...bx.children].forEach((s,j)=>{const x=nums[j],r=Math.floor(j/5)*5;s.className=(x&&set.has(x)?'on ':'')+(x&&x===now?'now ':'')+(need.has(x)?'need ':'')+(st.done(nums.slice(r,r+5))<Infinity?'q':'')})});
+  const nums=o=>[...new Set(o.opts.flat())].sort((a,b)=>a-b).join(' o ');
+  const part=(o,done,w)=>o.n===0?done:o.n===1?'le falta 1 para '+w+' ('+nums(o)+')':'le faltan '+o.n+' para '+w;
+  const t=[part(st.nq,'quinto hecho','quinto'),part(st.np,'¡plena!','plena')].join('; ')+'.';el.querySelector('.near').textContent=t[0].toUpperCase()+t.slice(1)});
+ const ord=rank.map(x=>x.c.id+':'+x.st[K].n).join();
+ if(ord!==order){order=ord;let last=-1;const out=[];for(const{c,st}of rank){const n=st[K].n;if(called.length&&n!==last){const h=document.createElement('h3');h.className='grp';h.textContent=left(n)+(n?' para '+word:'');out.push(h);last=n}out.push(els.get(c.id))}$('cards').replaceChildren(...out)}
+ // Resumen junto a la casilla
+ const ul=(t,rows,k,one)=>{if(!rows.length)return[];const h=document.createElement('h3'),u=document.createElement('ul');h.textContent=t;if(one)u.className='one';
+  if(!one&&rows.length>2){const q=document.createElement('p');q.style.marginTop='4px';q.textContent=rows.map(x=>x.c.name).join(', ');return[h,q]}
+  for(const{c,st}of rows){const l=document.createElement('li'),n=document.createElement('span');n.textContent=c.name;l.append(n);
+   st[k].opts.forEach((o,i)=>{if(i>=4)return;if(i)l.append(' o ');o.forEach((x,j)=>{if(j)l.append(' y ');const b=document.createElement('b');b.textContent=x;l.append(b)})});if(st[k].opts.length>4)l.append(' y más');u.append(l)}return[h,u]};
+ const by=(k,n)=>rank.filter(x=>x.st[k].n===n),nl=[...(g==='q'?ul('Falta 1 para plena',by('np',1),'np',true):[]),...ul('Falta 1 para '+word,by(K,1),K,true),...ul('Faltan 2 para '+word,by(K,2),K,false)];
+ if(!nl.length){const e=document.createElement('p'),m=rank.find(x=>x.st[K].n>0);e.textContent=called.length&&m?'El más cerca de '+word+': '+m.c.name+', le faltan '+m.st[K].n+'.':'Aquí saldrá a quién le falta 1 y con qué número gana.';nl.push(e)}
+ $('nl').replaceChildren(...nl);
+ const q=first('q',called),p=first('p',called);
+ const txt=w=>w.at<0?'Todavía nadie':w.who.join(' y ')+', con el '+called[w.at]+' (bola '+(w.at+1)+')';
+ $('rq').textContent=txt(q);$('rp').textContent=txt(p);
+ $('big').textContent=now||'—';$('dita').textContent=now?DITES[now-1]:'Remena bé la garrafa i digues-me el primer!';
+ $('last').textContent=called.length?called.length+(called.length===1?' bola. ':' bolas. ')+(called.length>1?'Antes: '+called.slice(-6,-1).reverse().join(', '):''):'';
+ $('undo').disabled=!called.length}
+const say=t=>{$('msg').textContent=t};
+
+// Guardado compartido, con copia en el navegador
+async function push(){ls.set('q-called',called);if(!db||!gameRead||pending)return;pending=true;
+ try{let sent;do{sent=JSON.stringify(called);await db.doc('game/current').set({called:JSON.parse(sent)})}while(sent!==JSON.stringify(called))}
+ catch(e){say('Sin conexión para compartir: la partida sigue guardada en este dispositivo.')}pending=false}
+function celebrate(before){for(const[k,t]of[['p','¡PLENA!'],['q','¡QUINTO!']]){if(k==='q'&&goal==='p')continue;const w=first(k,called);if(w.at>=0&&first(k,before).at<0){
+ $('wt').textContent=t;$('wp').textContent=w.who.join(' y ')+' con el '+called[w.at]+'. ¡Que nadie toque las guixes!';
+ $('win').querySelectorAll('i').forEach(x=>x.remove());
+ for(let i=0;i<36;i++){const c=document.createElement('i');c.style.cssText=`left:${i*2.8}%;background:${COL[i%5]};animation-delay:${-(i*37%30)/10}s`;$('win').append(c)}
+ $('win').hidden=false;$('wc').focus({preventScroll:true});return}}}
+function sound(x){const s=self.speechSynthesis;if(!sing||listening||!s)return;try{s.cancel();const u=new SpeechSynthesisUtterance(x+'. '+DITES[x-1]);u.lang='ca-ES';const v=s.getVoices().find(v=>/^ca/i.test(v.lang));if(v)u.voice=v;u.pitch=1.6;s.speak(u)}catch{}}
+function call(x){if(!okNum(x)){say('Tiene que ser un número del 1 al 90.');return}
+ if(called.includes(x)){say('El '+x+' ya había salido.');return}
+ const before=called;called=[...called,x];if(!gameRead)added.push(x);say('');paint();$('stage').classList.remove('talk');void $('stage').offsetWidth;$('stage').classList.add('talk');sound(x);celebrate(before);push()}
+function drop(x){called=called.filter(y=>y!==x);added=added.filter(y=>y!==x);say('Quitado el '+x+'.');paint();push()}
+$('board').onclick=e=>{const x=+e.target.dataset?.n;if(x)called.includes(x)?drop(x):call(x)};
+$('f').onsubmit=e=>{e.preventDefault();const a=($('n').value.match(/\d+/g)||[]).map(Number);if(!a.length)say('Escribe un número del 1 al 90.');a.forEach(call);$('n').value='';$('n').focus({preventScroll:true})};
+$('undo').onclick=()=>called.length&&drop(called[called.length-1]);
+$('draw').onclick=()=>{const l=Array.from({length:90},(_,i)=>i+1).filter(x=>!called.includes(x));l.length?call(l[Math.floor(Math.random()*l.length)]):say('Ya han salido las 90.')};
+$('new').onclick=()=>{if(called.length&&Date.now()-armed>4000){armed=Date.now();$('new').textContent='¿Seguro? Toca otra vez';setTimeout(()=>$('new').textContent='Partida nueva',4000);return}armed=0;$('new').textContent='Partida nueva';called=[];added=[];goal=null;ls.set('q-goal',null);say('Partida nueva. ¡Remena bé!');paint();push()};
+$('wc').onclick=()=>{$('win').hidden=true};
+
+// Dictado: cifras o palabras, en castellano o catalán
+const W=new Map(),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+{const es='uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve'.split(' ');
+ const ca='un dos tres quatre cinc sis set vuit nou deu onze dotze tretze catorze quinze setze disset divuit dinou vint'.split(' ');
+ es.forEach((w,i)=>W.set(w,i+1));ca.forEach((w,i)=>W.set(w,i+1));
+ for(let u=1;u<10;u++)W.set('vint i '+ca[u-1],20+u);W.set('vint i u',21);
+ 'treinta cuarenta cincuenta sesenta setenta ochenta noventa'.split(' ').forEach((t,i)=>{const d=30+i*10;W.set(t,d);if(d<90)for(let u=1;u<10;u++)W.set(t+' y '+es[u-1],d+u)});
+ 'trenta quaranta cinquanta seixanta setanta vuitanta noranta'.split(' ').forEach((t,i)=>{const d=30+i*10;W.set(t,d);if(d<90){for(let u=1;u<10;u++)W.set(t+' '+ca[u-1],d+u);W.set(t+' u',d+1)}})}
+function hear(s){const t=norm(s).split(' '),out=[];for(let i=0;i<t.length;){let hit=0;for(let l=3;l&&!hit;l--){const w=t.slice(i,i+l).join(' '),x=/^\d+$/.test(w)?+w:W.get(w);if(okNum(x)){out.push(x);hit=l}}i+=hit||1}
+ const big=out.filter(x=>x>9);return[...new Set(big.length?big:out)]}
+const SR=self.SpeechRecognition||self.webkitSpeechRecognition;
+function micOff(t){listening=false;$('mic').setAttribute('aria-pressed','false');$('mic').textContent='Dictar';try{rec?.stop()}catch{}if(t)say(t)}
+if(SR){$('mic').hidden=false;$('mic').onclick=()=>{if(listening)return micOff('Dictado parado.');
+ rec=new SR();rec.lang='es-ES';rec.continuous=true;rec.interimResults=false;
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){const s=e.results[i][0].transcript,a=hear(s);if(a.length)a.forEach(call);else say('He oído «'+s.trim()+'», pero ningún número.')}};
+ rec.onerror=e=>{if(/not-allowed|audio-capture|service/.test(e.error)){micOff('Aquí no puedo usar el micrófono. Toca los números en la tabla o escríbelos.')}};
+ rec.onend=()=>{if(listening)setTimeout(()=>{if(listening)try{rec.start()}catch{micOff('El dictado se ha parado.')}},300)};
+ try{rec.start();listening=true;$('mic').setAttribute('aria-pressed','true');$('mic').textContent='Escuchando…';say('Di los números, en castellano o en catalán.')}catch{micOff('No he podido abrir el micrófono.')}}}
+if(self.speechSynthesis){$('voice').hidden=false;$('voice').onclick=()=>{sing=!sing;$('voice').setAttribute('aria-pressed',sing);if(sing&&called.length)sound(called[called.length-1]);if(!sing)speechSynthesis.cancel()}}
+
+// Cartones
+function openCard(c){editId=c?.id||null;delArmed=false;$('del').textContent='Borrar cartón';$('dt').textContent=c?'Editar cartón':'Cartón nuevo';$('cn').value=c?.name||'';$('ct').value=c?chunk(c.nums,5).map((r,i)=>r.join(' ')+(i%3===2?'\n':'')).join('\n').trim():'';$('err').textContent='';$('del').hidden=!c;$('dlg').showModal()}
+$('add').onclick=()=>openCard(null);$('close').onclick=()=>$('dlg').close();
+const setCards=l=>{cards=l;ls.set('q-cards',cards);paint()};
+$('save').onclick=async()=>{const a=($('ct').value.match(/\d+/g)||[]).map(Number),dup=[...new Set(a.filter((x,i)=>x&&a.indexOf(x)!==i))],bad=a.filter(x=>x>90);
+ const falta=a.length>=75?Array.from({length:90},(_,i)=>i+1).filter(x=>!a.includes(x)):[];
+ const e=!a.length?'Faltan los números.':bad.length?'Fuera del 1 al 90: '+bad.join(', '):dup.length?'Repetidos: '+dup.join(', ')+(falta.length?'. No están: '+falta.join(', '):''):a.length%15?'Hay '+a.length+' números y cada caja lleva 15.'+(falta.length?' No están: '+falta.join(', '):''):'';
+ if(e){$('err').textContent=e;return}
+ const old=cards.find(c=>c.id===editId),id=editId||'c'+Date.now(),c={name:$('cn').value.trim()||old?.name||'Cartón '+(cards.length+1),nums:a,order:old?.order??Date.now(),cols:old?.cols||2};
+ try{if(db)await db.doc('cards/'+id).set(c);setCards(old?cards.map(x=>x.id===id?{id,...c}:x):[...cards.filter(x=>x.id!==id),{id,...c}]);$('dlg').close()}catch{$('err').textContent='No se ha podido guardar. Prueba otra vez.'}};
+$('del').onclick=async()=>{if(!delArmed){delArmed=true;$('del').textContent='¿Seguro? Toca otra vez';return}try{if(db)await db.doc('cards/'+editId).delete();setCards(cards.filter(c=>c.id!==editId));$('dlg').close()}catch{$('err').textContent='No se ha podido borrar.'}};
+
+paint();
+setTimeout(()=>{if(!ready){ready=true;paint()}},10000);
+(async()=>{let d=null;try{d=await self.claude?.use?.('db')}catch{}if(!d){ready=true;paint();return}db=d;
+ db.doc('game/current').onSnapshot(s=>{if(pending||(s.metadata?.fromCache&&!s.exists))return;const r=s.exists?clean(s.data().called):[];const before=called,was=gameRead;gameRead=true;
+  if(!was&&added.length){called=[...new Set([...r,...added])];added=[];paint();push();return}
+  called=r;ls.set('q-called',called);paint();if(was&&called.length>before.length)celebrate(before)},()=>say('No puedo leer la partida compartida; se guarda solo en este dispositivo.'));
+ db.collection('cards').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;ready=true;setCards(s.docs.map(x=>({id:x.id,...x.data()})).filter(c=>Array.isArray(c.nums)).sort((a,b)=>(a.order||0)-(b.order||0)).map(c=>({...c,name:String(c.name||'Cartón')})))},()=>{ready=true;paint()});
+})();
+const hot=self.claude?.hot;
+hot?.snapshot?.(()=>({open:$('dlg').open,id:editId,n:$('cn').value,t:$('ct').value,x:$('n').value}));
+const back=d=>{if(!d)return;$('n').value=d.x||'';if(d.open){openCard(cards.find(c=>c.id===d.id)||null);editId=d.id;$('cn').value=d.n;$('ct').value=d.t}};
+hot?.ready?hot.ready(back):back(hot?.data);
+}
+</script></body></html>
