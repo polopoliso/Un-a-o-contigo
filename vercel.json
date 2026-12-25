@@ -1,1 +1,10 @@
-{ "regions": ["cdg1"] }
+{
+  "regions": [
+    "cdg1"
+  ],
+  "functions": {
+    "api/foto.js": {
+      "maxDuration": 120
+    }
+  }
+}

@@ -38,11 +38,20 @@ const db = {
     : { set: async d => take(await send({ op: 'card', id, card: d })), delete: async () => take(await send({ op: 'del', id })) }; },
   collection: () => ({ onSnapshot(f) { cardCb.push(f); lastCards = ''; emit(); } })
 };
+self.quinto = {
+  copia: () => structuredClone(state?.cards || {}),
+  todos: async cards => take(await send({ op: 'cards', cards })),
+  poner: async (id, card) => take(await send({ op: 'card', id, card })),
+  async foto(foto) {
+    const r = await fetch('/api/foto', { method: 'POST', headers: { 'content-type': 'application/json', 'x-codi': code }, body: JSON.stringify({ foto }) });
+    if (!r.ok) throw Error(r.status === 401 ? 'codi' : 'red'); return r.json();
+  }
+};
 self.claude = { use: async n => n === 'db' ? db : null };
 
 // Mirar o marcar
 document.head.insertAdjacentHTML('beforeend', `<style>
-.mira .call,.mira #undo,.mira #mic,.mira #draw,.mira #new,.mira #add,.mira .card header button{display:none!important}
+.mira .call,.mira #undo,.mira #mic,.mira #draw,.mira #new,.mira #up,.mira #undoc,.mira .cb{display:none!important}
 .mira #board{pointer-events:none}
 #dir{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:10px 0 0;font-size:15px}
 #dir button{background:transparent;border:2px solid var(--ink);padding:4px 12px}

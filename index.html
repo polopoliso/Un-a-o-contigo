@@ -87,6 +87,12 @@ form.call{display:flex;gap:8px}
 @media(max-width:640px){#res .in{grid-template-columns:minmax(0,1fr);gap:12px}}
 #cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:22px;margin-top:16px}
 .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:#fff}.head h2{font-size:32px}.head button{color:var(--ink)}
+#up{background:var(--deep);color:#fff;border-radius:16px;padding:14px;margin-top:12px}.upf{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.upf input{flex:1 1 180px;max-width:320px;min-height:44px;border:0;border-radius:10px;padding:6px 12px;background:#fff;color:var(--ink);font-size:16px}
+.upb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.upb button{color:var(--ink)}#all{background:transparent;color:#fff;border:2px solid #fff}
+.pick{min-height:44px;border-radius:12px;padding:10px 18px;font-weight:900;background:var(--sun);color:var(--ink);cursor:pointer}#fotos{position:absolute;width:1px;height:1px;opacity:0}#fotos:focus-visible+*{outline:3px solid #fff}
+#ups{list-style:none;margin:0;padding:0}#ups li{display:flex;gap:12px;align-items:center;margin-top:10px;line-height:1.3}#ups img{width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none}#ups span{flex:1}#ups button{color:var(--ink)}
+#undoc{color:#fff;font-weight:800;margin:12px 0 0}#undoc button{color:var(--ink);margin-left:8px}.cb{display:flex;gap:6px;flex:none}
 #ex{color:#fff;margin:8px 0 0}
 .card{border-radius:14px;padding:12px;background:var(--c);box-shadow:0 7px 0 #0004;max-width:620px}
 .card header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
@@ -115,7 +121,9 @@ dialog .row button{background:#ffe28f}dialog .row .go{background:var(--red)}
 <section class="band" id="res"><div class="in">
 <div><h2>Quinto (una fila)</h2><p id="rq"></p></div><div><h2>Plena (una caja)</h2><p id="rp"></p></div>
 </div></section>
-<main class="band"><div class="in"><div class="head"><h2>Cartones</h2><button id="add">Añadir cartón</button></div><p id="ex"></p><div id="cards"></div></div></main>
+<main class="band"><div class="in"><div class="head"><h2>Cartones</h2></div>
+<div id="up"><div class="upf"><label for="own">¿De quién son? (si quieres)</label><input id="own" maxlength="24" autocomplete="off" placeholder="Pol, Cesc, Izan…"></div><div class="upb"><label class="pick" for="fotos">Subir fotos de cartones</label><input id="fotos" type="file" accept="image/*" multiple><button id="add">Escribirlo a mano</button><button id="all">Borrar todos</button></div><ul id="ups" aria-live="polite"></ul></div>
+<p id="undoc" role="status" hidden><span></span> <button type="button">Recuperar</button></p><p id="ex"></p><div id="cards"></div></div></main>
 <div id="win" hidden role="alertdialog" aria-labelledby="wt"><h2 id="wt"></h2><p id="wp"></p><button id="wc">Seguir jugando</button></div>
 <dialog id="dlg"><h2 id="dt">Cartón</h2><label for="cn">Nombre o jugador</label><input id="cn" maxlength="40"><label for="ct">Números, caja por caja y fila por fila</label><textarea id="ct" rows="9" inputmode="numeric" placeholder="Los 15 de la primera caja, luego los 15 de la segunda…"></textarea><p id="err" role="alert"></p><div class="row"><button class="go" id="save">Guardar</button><button id="del">Borrar cartón</button><button id="close">Cancelar</button></div></dialog>
 <script src="compartir.js"></script>
@@ -131,7 +139,7 @@ let called=clean(ls.get('q-called')),cards=ls.get('q-cards')||[],ready=false,db=
 
 // Cartones de ejemplo hasta que haya reales
 const examples=()=>{let s=1225;const r=()=>(s=(s*16807)%2147483647)/2147483647;return[1,2].map(k=>{const a=Array.from({length:90},(_,i)=>i+1);for(let i=89;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return{id:'ej'+k,name:'Ejemplo '+k,nums:a,ex:true}})};
-const shown=()=>cards.length?cards:ready?examples():[];
+const shown=()=>cards;
 
 // Reglas: quinto = fila de 5, plena = caja de 15
 const chunk=(a,n)=>Array.from({length:Math.ceil(a.length/n)},(_,i)=>a.slice(i*n,i*n+n));
@@ -148,11 +156,11 @@ const autoGoal=()=>goal||(first('q',called).at>=0?'p':'q');
 const setGoal=g=>{goal=g;ls.set('q-goal',g);paint()};
 $('gq').onclick=()=>setGoal('q');$('gp').onclick=()=>setGoal('p');
 function build(){const list=shown(),key=JSON.stringify(list);if(key===built)return;built=key;order='';els=new Map();
- $('ex').textContent=!list.length?'Cargando cartones…':cards.length?'':'Estos dos son de ejemplo, para probar. Desaparecen al añadir el primero de verdad.';
+ $('ex').textContent=!list.length?(ready?'No hay ningún cartón todavía.':'Cargando cartones…'):'';
  $('cards').replaceChildren(...list.map((c,i)=>{const el=document.createElement('article');el.className='card';el.style.setProperty('--c',COL[i%5]);
   const cols=c.cols>=1&&c.cols<=3?c.cols:2;
-  el.innerHTML=`<header><h3></h3>${c.ex?'':'<button>Editar</button>'}</header><div class="boxes" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${chunk(c.nums,15).map(b=>`<div class="box">${b.map(x=>`<span data-n="${+x||0}">${+x||''}</span>`).join('')}</div>`).join('')}</div><p class="near"></p>`;
-  el.querySelector('h3').textContent=c.name;const b=el.querySelector('header button');if(b)b.onclick=()=>openCard(c);els.set(c.id,el);return el}))}
+  el.innerHTML=`<header><h3></h3><div class="cb"><button>Editar</button><button class="bx">Borrar</button></div></header><div class="boxes" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${chunk(c.nums,15).map(b=>`<div class="box">${b.map(x=>`<span data-n="${+x||0}">${+x||''}</span>`).join('')}</div>`).join('')}</div><p class="near"></p>`;
+  el.querySelector('h3').textContent=c.name;const b=el.querySelector('header button');if(b)b.onclick=()=>openCard(c);const x=el.querySelector('.bx');let t=0;x.onclick=async()=>{if(Date.now()-t>4000){t=Date.now();x.textContent='¿Seguro?';setTimeout(()=>{x.textContent='Borrar'},4000);return}x.disabled=true;const antes=self.quinto.copia();try{await db.doc('cards/'+c.id).delete();self.quinto.borrado(antes,c.name+' borrado.')}catch{x.disabled=false;x.textContent='No va. Otra vez'}};els.set(c.id,el);return el}))}
 function paint(){build();const set=new Set(called),now=called[called.length-1];
  for(const b of $('board').children){const x=+b.dataset.n;b.className=x===now?'now':set.has(x)?'on':'';b.setAttribute('aria-pressed',set.has(x))}
  const list=shown(),g=autoGoal(),K=g==='q'?'nq':'np',word=g==='q'?'quinto':'plena';
@@ -238,6 +246,7 @@ $('save').onclick=async()=>{const a=($('ct').value.match(/\d+/g)||[]).map(Number
  try{if(db)await db.doc('cards/'+id).set(c);setCards(old?cards.map(x=>x.id===id?{id,...c}:x):[...cards.filter(x=>x.id!==id),{id,...c}]);$('dlg').close()}catch{$('err').textContent='No se ha podido guardar. Prueba otra vez.'}};
 $('del').onclick=async()=>{if(!delArmed){delArmed=true;$('del').textContent='¿Seguro? Toca otra vez';return}try{if(db)await db.doc('cards/'+editId).delete();setCards(cards.filter(c=>c.id!==editId));$('dlg').close()}catch{$('err').textContent='No se ha podido borrar.'}};
 
+self.quintoPagina={abrir(name,nums){openCard(null);$('cn').value=name;$('ct').value=chunk(nums.map(x=>x||'?'),5).map((r,i)=>r.join(' ')+(i%3===2?'\n':'')).join('\n').trim()}};
 paint();
 setTimeout(()=>{if(!ready){ready=true;paint()}},10000);
 (async()=>{let d=null;try{d=await self.claude?.use?.('db')}catch{}if(!d){ready=true;paint();return}db=d;
@@ -251,4 +260,4 @@ hot?.snapshot?.(()=>({open:$('dlg').open,id:editId,n:$('cn').value,t:$('ct').val
 const back=d=>{if(!d)return;$('n').value=d.x||'';if(d.open){openCard(cards.find(c=>c.id===d.id)||null);editId=d.id;$('cn').value=d.n;$('ct').value=d.t}};
 hot?.ready?hot.ready(back):back(hot?.data);
 }
-</script></body></html>
+</script><script src="fotos.js"></script></body></html>

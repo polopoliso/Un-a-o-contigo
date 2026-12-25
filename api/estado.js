@@ -1,12 +1,10 @@
 // Partida compartida. GET la lee cualquiera; POST pide el código (QUINTO_CODI).
 import { getCache } from '@vercel/functions';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { codiBo } from './_codi.js';
 import BASE from './_cartones.js';
 
 const KEY = 'quinto-estado-v1', TTL = 60 * 60 * 24 * 30;
 const num = x => Number.isInteger(x) && x >= 1 && x <= 90;
-const h = s => createHash('sha256').update(String(s)).digest();
-const same = c => !!process.env.QUINTO_CODI && timingSafeEqual(h(c), h(process.env.QUINTO_CODI));
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 function seed() {
@@ -26,13 +24,14 @@ export async function GET() {
   return json((await getCache().get(KEY)) || seed());
 }
 export async function POST(req) {
-  if (!same(req.headers.get('x-codi') || '')) { await new Promise(r => setTimeout(r, 700)); return json({ error: 'codi' }, 401); }
+  if (!codiBo(req)) { await new Promise(r => setTimeout(r, 700)); return json({ error: 'codi' }, 401); }
   let b; try { b = await req.json(); } catch { return json({ error: 'json' }, 400); }
   if (b?.op === 'prova') return json({ ok: true });
   const cache = getCache(), s = structuredClone((await cache.get(KEY)) || seed());
   if (b?.op === 'called' && okCalled(b.called)) s.called = b.called;
   else if (b?.op === 'card' && okId(b.id) && card(b.card) && (s.cards[b.id] || Object.keys(s.cards).length < 200)) s.cards[b.id] = card(b.card);
   else if (b?.op === 'del' && okId(b.id)) delete s.cards[b.id];
+  else if (b?.op === 'cards' && b.cards && typeof b.cards === 'object' && Object.entries(b.cards).length <= 200 && Object.entries(b.cards).every(([id, c]) => okId(id) && card(c))) s.cards = Object.fromEntries(Object.entries(b.cards).map(([id, c]) => [id, card(c)]));
   else if (b?.op === 'restaura' && s.rev === 0 && okCalled(b.called) && b.cards && Object.keys(b.cards).length <= 200) {
     s.called = b.called; s.cards = {};
     for (const [id, c] of Object.entries(b.cards)) if (okId(id) && card(c)) s.cards[id] = card(c);
