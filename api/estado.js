@@ -11,7 +11,7 @@ function seed() {
   let names = {}; try { names = JSON.parse(process.env.QUINTO_NOMS || '{}'); } catch {}
   const cards = {};
   for (const { n, nums } of BASE) cards['c' + n] = { name: 'Cartón ' + n + (names[n] ? ' · ' + names[n] : ''), nums, order: n, cols: 2 };
-  return { rev: 0, called: [], cards };
+  return { rev: 0, partida: 0, called: [], cards };
 }
 const okCalled = a => Array.isArray(a) && a.length <= 90 && a.every(num) && new Set(a).size === a.length;
 const okId = id => /^c\d{1,16}$/.test(id);
@@ -23,12 +23,19 @@ function card(c) {
 export async function GET() {
   return json((await getCache().get(KEY)) || seed());
 }
+// Las escrituras van de una en una: si dos personas marcan a la vez, se guardan las dos
+let cola = Promise.resolve();
 export async function POST(req) {
   if (!codiBo(req)) { await new Promise(r => setTimeout(r, 700)); return json({ error: 'codi' }, 401); }
   let b; try { b = await req.json(); } catch { return json({ error: 'json' }, 400); }
   if (b?.op === 'prova') return json({ ok: true });
+  const r = cola.then(() => aplica(b)); cola = r.catch(() => {}); return r;
+}
+async function aplica(b) {
   const cache = getCache(), s = structuredClone((await cache.get(KEY)) || seed());
-  if (b?.op === 'called' && okCalled(b.called)) s.called = b.called;
+  if (b?.op === 'mas' && num(b.x)) { if (s.called.includes(b.x)) return json(s); s.called.push(b.x); s.quitados = (s.quitados || []).filter(x => x !== b.x); }
+  else if (b?.op === 'menos' && num(b.x)) { s.called = s.called.filter(x => x !== b.x); s.quitados = [...new Set([...(s.quitados || []), b.x])]; }
+  else if (b?.op === 'nueva') { s.called = []; s.quitados = []; s.partida = (s.partida || 0) + 1; }
   else if (b?.op === 'card' && okId(b.id) && card(b.card) && (s.cards[b.id] || Object.keys(s.cards).length < 200)) s.cards[b.id] = card(b.card);
   else if (b?.op === 'del' && okId(b.id)) delete s.cards[b.id];
   else if (b?.op === 'cards' && b.cards && typeof b.cards === 'object' && Object.entries(b.cards).length <= 200 && Object.entries(b.cards).every(([id, c]) => okId(id) && card(c))) s.cards = Object.fromEntries(Object.entries(b.cards).map(([id, c]) => [id, card(c)]));

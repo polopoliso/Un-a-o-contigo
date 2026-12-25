@@ -194,24 +194,24 @@ function paint(){build();const set=new Set(called),now=called[called.length-1];
 const say=t=>{$('msg').textContent=t};
 
 // Guardado compartido, con copia en el navegador
-async function push(){ls.set('q-called',called);if(!db||!gameRead||pending)return;pending=true;
- try{let sent;do{sent=JSON.stringify(called);await db.doc('game/current').set({called:JSON.parse(sent)})}while(sent!==JSON.stringify(called))}
- catch(e){say('Sin conexión para compartir: la partida sigue guardada en este dispositivo.')}pending=false}
+const push=o=>{ls.set('q-called',called);self.quinto.marca(o)};
+self.quinto.fallo=o=>say(o.x?'El '+o.x+' no se ha guardado. Márcalo otra vez.':'No se ha guardado. Prueba otra vez.');
 function celebrate(before){for(const[k,t]of[['p','¡PLENA!'],['q','¡QUINTO!']]){if(k==='q'&&goal==='p')continue;const w=first(k,called);if(w.at>=0&&first(k,before).at<0){
  $('wt').textContent=t;$('wp').textContent=w.who.join(' y ')+' con el '+called[w.at]+'. ¡Que nadie toque las guixes!';
  $('win').querySelectorAll('i').forEach(x=>x.remove());
  for(let i=0;i<36;i++){const c=document.createElement('i');c.style.cssText=`left:${i*2.8}%;background:${COL[i%5]};animation-delay:${-(i*37%30)/10}s`;$('win').append(c)}
  $('win').hidden=false;$('wc').focus({preventScroll:true});return}}}
 function sound(x){const s=self.speechSynthesis;if(!sing||listening||!s)return;try{s.cancel();const u=new SpeechSynthesisUtterance(x+'. '+DITES[x-1]);u.lang='ca-ES';const v=s.getVoices().find(v=>/^ca/i.test(v.lang));if(v)u.voice=v;u.pitch=1.6;s.speak(u)}catch{}}
-function call(x){if(!okNum(x)){say('Tiene que ser un número del 1 al 90.');return}
+function call(x){if(!gameRead){say('Un momento, cargando la partida…');return}
+ if(!okNum(x)){say('Tiene que ser un número del 1 al 90.');return}
  if(called.includes(x)){say('El '+x+' ya había salido.');return}
- const before=called;called=[...called,x];if(!gameRead)added.push(x);say('');paint();$('stage').classList.remove('talk');void $('stage').offsetWidth;$('stage').classList.add('talk');sound(x);celebrate(before);push()}
-function drop(x){called=called.filter(y=>y!==x);added=added.filter(y=>y!==x);say('Quitado el '+x+'.');paint();push()}
+ const before=called;called=[...called,x];if(!gameRead)added.push(x);say('');paint();$('stage').classList.remove('talk');void $('stage').offsetWidth;$('stage').classList.add('talk');sound(x);celebrate(before);push({op:'mas',x})}
+function drop(x){if(!gameRead)return;called=called.filter(y=>y!==x);added=added.filter(y=>y!==x);say('Quitado el '+x+'.');paint();push({op:'menos',x})}
 $('board').onclick=e=>{const x=+e.target.dataset?.n;if(x)called.includes(x)?drop(x):call(x)};
 $('f').onsubmit=e=>{e.preventDefault();const a=($('n').value.match(/\d+/g)||[]).map(Number);if(!a.length)say('Escribe un número del 1 al 90.');a.forEach(call);$('n').value='';$('n').focus({preventScroll:true})};
 $('undo').onclick=()=>called.length&&drop(called[called.length-1]);
 $('draw').onclick=()=>{const l=Array.from({length:90},(_,i)=>i+1).filter(x=>!called.includes(x));l.length?call(l[Math.floor(Math.random()*l.length)]):say('Ya han salido las 90.')};
-$('new').onclick=()=>{if(called.length&&Date.now()-armed>4000){armed=Date.now();$('new').textContent='¿Seguro? Toca otra vez';setTimeout(()=>$('new').textContent='Partida nueva',4000);return}armed=0;$('new').textContent='Partida nueva';called=[];added=[];goal=null;ls.set('q-goal',null);say('Partida nueva. ¡Remena bé!');paint();push()};
+$('new').onclick=()=>{if(called.length&&Date.now()-armed>4000){armed=Date.now();$('new').textContent='¿Seguro? Toca otra vez';setTimeout(()=>$('new').textContent='Partida nueva',4000);return}armed=0;$('new').textContent='Partida nueva';called=[];added=[];goal=null;ls.set('q-goal',null);say('Partida nueva. ¡Remena bé!');paint();push({op:'nueva'})};
 $('wc').onclick=()=>{$('win').hidden=true};
 
 // Dictado: cifras o palabras, en castellano o catalán
@@ -251,7 +251,7 @@ paint();
 setTimeout(()=>{if(!ready){ready=true;paint()}},10000);
 (async()=>{let d=null;try{d=await self.claude?.use?.('db')}catch{}if(!d){ready=true;paint();return}db=d;
  db.doc('game/current').onSnapshot(s=>{if(pending||(s.metadata?.fromCache&&!s.exists))return;const r=s.exists?clean(s.data().called):[];const before=called,was=gameRead;gameRead=true;
-  if(!was&&added.length){called=[...new Set([...r,...added])];added=[];paint();push();return}
+  if(!r.length&&before.length){goal=null;ls.set('q-goal',null)}
   called=r;ls.set('q-called',called);paint();if(was&&called.length>before.length)celebrate(before)},()=>say('No puedo leer la partida compartida; se guarda solo en este dispositivo.'));
  db.collection('cards').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;ready=true;setCards(s.docs.map(x=>({id:x.id,...x.data()})).filter(c=>Array.isArray(c.nums)).sort((a,b)=>(a.order||0)-(b.order||0)).map(c=>({...c,name:String(c.name||'Cartón')})))},()=>{ready=true;paint()});
 })();

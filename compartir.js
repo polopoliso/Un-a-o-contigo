@@ -1,17 +1,35 @@
 // Une la página con /api/estado: todos ven la partida, y marca quien tiene el código.
 {
 const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+let fila = [], mios = [], enviando = false; // lo que he marcado y aún no ha confirmado el servidor
 let code = ls.get('q-codi') || '', state = null, gameCb = [], cardCb = [], lastGame = '', lastCards = '';
 const snap = (id, d) => ({ id, exists: !!d, data: () => d, metadata: { fromCache: false } });
 
 function take(s) {
   if (!s || !Array.isArray(s.called) || !s.cards || (state && s.rev < state.rev)) return;
-  state = s; if (code && s.rev) ls.set('q-copia', JSON.stringify(s)); emit();
+  state = s; if (code && s.rev) ls.set('q-copia', JSON.stringify(s));
+  // Si al coincidir dos personas se ha perdido un número mío, lo vuelvo a mandar una vez
+  mios = mios.filter(m => Date.now() - m.t < 6000 && m.partida === (s.partida || 0));
+  for (const m of mios) if (!m.otra && !s.called.includes(m.x) && !s.quitados?.includes(m.x)) { m.otra = true; fila.push({ op: 'mas', x: m.x }); vacia(); }
+  emit();
+}
+const vista = () => fila.reduce((l, o) => o.op === 'nueva' ? [] : o.op === 'menos' ? l.filter(x => x !== o.x) : l.includes(o.x) ? l : [...l, o.x], state.called);
+async function vacia() {
+  if (enviando) return; enviando = true;
+  while (fila.length) {
+    const o = fila[0]; let s = null;
+    for (let i = 0; i < 4 && !s; i++) try { s = await send(o); } catch (e) { if (e.message === 'codi') break; await new Promise(r => setTimeout(r, 800 * (i + 1))); }
+    fila.shift();
+    if (o.op === 'menos') mios = mios.filter(m => m.x !== o.x);
+    if (s) { if (o.op === 'mas' && !mios.some(m => m.x === o.x)) mios.push({ x: o.x, t: Date.now(), partida: s.partida || 0 }); take(s); emit(); }
+    else { fila = []; emit(); self.quinto.fallo?.(o); }
+  }
+  enviando = false;
 }
 function emit() {
   if (!state) return;
-  const g = JSON.stringify(state.called), c = JSON.stringify(state.cards);
-  if (g !== lastGame) { lastGame = g; gameCb.forEach(f => f(snap('current', { called: [...state.called] }))); }
+  const v = vista(), g = JSON.stringify(v), c = JSON.stringify(state.cards);
+  if (g !== lastGame) { lastGame = g; gameCb.forEach(f => f(snap('current', { called: v }))); }
   if (c !== lastCards) { lastCards = c; const docs = Object.entries(state.cards).map(([id, d]) => snap(id, d)); cardCb.forEach(f => f({ docs, metadata: { fromCache: false } })); }
 }
 async function send(body, codi = code) {
@@ -34,11 +52,12 @@ async function poll() {
 }
 const db = {
   doc(p) { const id = p.split('/')[1]; return p === 'game/current'
-    ? { set: async d => take(await send({ op: 'called', called: d.called })), onSnapshot(f) { gameCb.push(f); lastGame = ''; emit(); } }
+    ? { onSnapshot(f) { gameCb.push(f); lastGame = ''; emit(); } }
     : { set: async d => take(await send({ op: 'card', id, card: d })), delete: async () => take(await send({ op: 'del', id })) }; },
   collection: () => ({ onSnapshot(f) { cardCb.push(f); lastCards = ''; emit(); } })
 };
 self.quinto = {
+  marca: o => { fila.push(o); emit(); vacia(); },
   copia: () => structuredClone(state?.cards || {}),
   todos: async cards => take(await send({ op: 'cards', cards })),
   poner: async (id, card) => take(await send({ op: 'card', id, card })),
@@ -64,7 +83,7 @@ const $ = i => document.getElementById(i);
 function mode() {
   document.body.classList.toggle('mira', !code);
   for (const b of $('board').children) b.tabIndex = code ? 0 : -1;
-  $('dirt').textContent = code ? 'Marcas tú. Los demás lo ven en directo.' : 'Partida en directo. Se actualiza sola.';
+  $('dirt').textContent = code ? 'Puedes marcar. Si marcáis varios, se junta todo.' : 'Partida en directo. Se actualiza sola.';
   $('dirb').textContent = code ? 'Solo mirar' : 'Marcar yo';
 }
 $('dirb').onclick = () => { if (code) { code = ''; ls.set('q-codi', ''); mode(); } else { $('ce').textContent = ''; $('ci').value = ''; $('cd').showModal(); } };
@@ -73,5 +92,5 @@ $('cf').onsubmit = async e => { e.preventDefault(); const c = $('ci').value.trim
   try { await send({ op: 'prova' }, c); code = c; ls.set('q-codi', c); mode(); $('cd').close(); poll(); }
   catch (x) { $('ce').textContent = x.message === 'codi' ? 'Ese código no es.' : 'No hay conexión. Prueba otra vez.'; } };
 mode(); document.addEventListener('DOMContentLoaded', mode);
-poll(); setInterval(poll, 3000); document.addEventListener('visibilitychange', poll);
+poll(); setInterval(poll, 2000); document.addEventListener('visibilitychange', poll);
 }

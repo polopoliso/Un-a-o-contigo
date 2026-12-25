@@ -20,7 +20,7 @@ async function una(f, own) {
     try {
       const r = await self.quinto.foto(foto), base = r.serie ? 'Cartón ' + r.serie : 'Cartón nuevo', name = base + (own ? ' · ' + own : '');
       if (!r.ok) {
-        if (r.nums.length) { sp.textContent = base + ': no me cuadran todos los números. No están: ' + r.falten.join(', ') + '.'; boton('Revisar', () => self.quintoPagina.abrir(name, r.nums)); }
+        if (r.nums.length) { sp.textContent = base + (r.falten.length ? ': no me cuadran todos los números. No están: ' + r.falten.join(', ') + '.' : ': no lo leo con seguridad. Repásalo antes de guardarlo, o haz otra foto más recta y sin brillos.'); boton('Revisar', () => self.quintoPagina.abrir(name, r.nums)); }
         else { sp.textContent = r.error === 'lector' ? 'El lector de fotos no responde ahora.' : 'No veo un cartón entero en esta foto.'; boton('Otra vez', va); }
         return;
       }
