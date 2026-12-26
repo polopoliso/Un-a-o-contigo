@@ -13,6 +13,12 @@ function seed() {
   for (const { n, nums } of BASE) cards['c' + n] = { name: 'Cartón ' + n + (names[n] ? ' · ' + names[n] : ''), nums, order: n, cols: 2 };
   return { rev: 0, partida: 0, called: [], cards };
 }
+// QUINTO_DUENOS: JSON cartón → jugador. Solo rellena los cartones que no tienen nombre puesto
+function conDuenos(s) {
+  let d = {}; try { d = JSON.parse(process.env.QUINTO_DUENOS || '{}'); } catch {}
+  const cards = Object.fromEntries(Object.entries(s.cards).map(([id, c]) => { const n = id.slice(1); return [id, d[n] && c.name === 'Cartón ' + n ? { ...c, name: c.name + ' · ' + d[n] } : c]; }));
+  return { ...s, cards };
+}
 const okCalled = a => Array.isArray(a) && a.length <= 90 && a.every(num) && new Set(a).size === a.length;
 const okId = id => /^c\d{1,16}$/.test(id);
 function card(c) {
@@ -21,7 +27,7 @@ function card(c) {
 }
 
 export async function GET() {
-  return json((await getCache().get(KEY)) || seed());
+  return json(conDuenos((await getCache().get(KEY)) || seed()));
 }
 // Las escrituras van de una en una: si dos personas marcan a la vez, se guardan las dos
 let cola = Promise.resolve();
@@ -33,7 +39,7 @@ export async function POST(req) {
 }
 async function aplica(b) {
   const cache = getCache(), s = structuredClone((await cache.get(KEY)) || seed());
-  if (b?.op === 'mas' && num(b.x)) { if (s.called.includes(b.x)) return json(s); s.called.push(b.x); s.quitados = (s.quitados || []).filter(x => x !== b.x); }
+  if (b?.op === 'mas' && num(b.x)) { if (s.called.includes(b.x)) return json(conDuenos(s)); s.called.push(b.x); s.quitados = (s.quitados || []).filter(x => x !== b.x); }
   else if (b?.op === 'menos' && num(b.x)) { s.called = s.called.filter(x => x !== b.x); s.quitados = [...new Set([...(s.quitados || []), b.x])]; }
   else if (b?.op === 'nueva') { s.called = []; s.quitados = []; s.partida = (s.partida || 0) + 1; }
   else if (b?.op === 'card' && okId(b.id) && card(b.card) && (s.cards[b.id] || Object.keys(s.cards).length < 200)) s.cards[b.id] = card(b.card);
@@ -45,5 +51,5 @@ async function aplica(b) {
   } else return json({ error: 'dades' }, 400);
   s.rev = Math.max(s.rev + 1, Date.now());
   await cache.set(KEY, s, { ttl: TTL, tags: ['quinto'] });
-  return json(s);
+  return json(conDuenos(s));
 }
