@@ -13,10 +13,10 @@ function seed() {
   for (const { n, nums } of BASE) cards['c' + n] = { name: 'Cartón ' + n + (names[n] ? ' · ' + names[n] : ''), nums, order: n, cols: 2 };
   return { rev: 0, partida: 0, called: [], cards };
 }
-// QUINTO_DUENOS: JSON cartón → jugador. Solo rellena los cartones que no tienen nombre puesto
+// QUINTO_DUENOS: JSON cartón → jugador. Rellena los que no tienen nombre; con {era, es} cambia un nombre concreto
 function conDuenos(s) {
   let d = {}; try { d = JSON.parse(process.env.QUINTO_DUENOS || '{}'); } catch {}
-  const cards = Object.fromEntries(Object.entries(s.cards).map(([id, c]) => { const n = id.slice(1); return [id, d[n] && c.name === 'Cartón ' + n ? { ...c, name: c.name + ' · ' + d[n] } : c]; }));
+  const cards = Object.fromEntries(Object.entries(s.cards).map(([id, c]) => { const n = id.slice(1), v = d[n], base = 'Cartón ' + n, quien = v?.es || v; return [id, v && (c.name === base || c.name === v.era) ? { ...c, name: base + ' · ' + quien } : c]; }));
   return { ...s, cards };
 }
 const okCalled = a => Array.isArray(a) && a.length <= 90 && a.every(num) && new Set(a).size === a.length;
