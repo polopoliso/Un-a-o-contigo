@@ -46,9 +46,12 @@ form.call{display:flex;gap:8px}
 .row button[aria-pressed=true]{background:var(--leaf);color:#fff}
 #near{background:var(--deep);color:#fff;border-radius:16px;padding:12px 14px;margin-top:12px}
 .goal{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.goal button{background:#ffffff26;color:#fff}.goal button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
-#near h3{font-size:18px;color:var(--sun);margin-top:12px}#near ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
-#near li{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-weight:800}#near li>span{margin-right:auto;overflow-wrap:anywhere}
-#near b{background:#fff;color:var(--ink);border-radius:99px;min-width:38px;padding:3px 9px;text-align:center;font-weight:900}#near .one b{background:var(--sun);font-size:22px;line-height:1.2}#near p{margin:10px 0 0}
+#near h3{font-size:18px;color:var(--sun);margin-top:12px}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px 22px;margin-top:6px}.who strong{display:block;font-weight:900;font-size:17px;border-bottom:2px solid #ffffff40}
+#near ul{list-style:none;margin:0;padding:0}#near li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #ffffff1f}#near li span{font-weight:900;font-size:18px;overflow-wrap:anywhere}
+#near li.corto{grid-template-columns:auto minmax(0,1fr);gap:12px;border:0;padding:2px 0}#near li.corto span{font-size:16px}#near li.corto div{font-size:16px}
+#near li div{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:15px}
+#near b{background:#fff;color:var(--ink);border-radius:99px;min-width:36px;padding:2px 8px;text-align:center;font-weight:900}#near .one b{background:var(--sun);font-size:21px;line-height:1.25}#near p{margin:10px 0 0}
 #msg{min-height:22px;margin:8px 0 0;font-size:14px;font-weight:800}
 #board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 #board button{min-height:44px;padding:0;border-radius:10px;background:#ffe28f;font-weight:900}
@@ -183,10 +186,21 @@ function paint(){build();const set=new Set(called),now=called[called.length-1];
  const ord=rank.map(x=>x.c.id+':'+x.st[K].n).join();
  if(ord!==order){order=ord;let last=-1;const out=[];for(const{c,st}of rank){const n=st[K].n;if(called.length&&n!==last){const h=document.createElement('h3');h.className='grp';h.textContent=left(n)+(n?' para '+word:'');out.push(h);last=n}out.push(els.get(c.id))}$('cards').replaceChildren(...out)}
  // Resumen junto a la casilla
- const ul=(t,rows,k,one)=>{if(!rows.length)return[];const h=document.createElement('h3'),u=document.createElement('ul');h.textContent=t;if(one)u.className='one';
-  if(!one&&rows.length>2){const q=document.createElement('p');q.style.marginTop='4px';q.textContent=rows.map(x=>x.c.name).join(', ');return[h,q]}
-  for(const{c,st}of rows){const l=document.createElement('li'),n=document.createElement('span');n.textContent=c.name;l.append(n);
-   st[k].opts.forEach((o,i)=>{if(i>=4)return;if(i)l.append(' o ');o.forEach((x,j)=>{if(j)l.append(' y ');const b=document.createElement('b');b.textContent=x;l.append(b)})});if(st[k].opts.length>4)l.append(' y más');u.append(l)}return[h,u]};
+ // Por persona y, dentro, del cartón más pequeño al más grande; las bolas también de menor a mayor
+ const E=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+ const parte=n=>{const m=/^Cartón (\d+)\s*·?\s*(.*)$/.exec(n);return m?{num:+m[1],de:m[2].trim()}:{num:Infinity,de:'',txt:n}};
+ const ul=(t,rows,k,one)=>{if(!rows.length)return[];const G=new Map();
+  rows.map(r=>({...r,...parte(r.c.name)})).sort((a,b)=>!a.de-!b.de||a.de.localeCompare(b.de,'es')||a.num-b.num).forEach(r=>{if(!G.has(r.de))G.set(r.de,[]);G.get(r.de).push(r)});
+  const w=E('div',null,one?'who one':'who');
+  if(!one&&k==='nq'){const u=E('ul');for(const[de,l]of G){const p=E('li',null,'corto');p.append(E('span',de||'Sin nombre'),E('div',l.map(r=>r.txt||r.num).join(', ')));u.append(p)}return[E('h3',t),u]}
+  for(const[de,l]of G){const d=E('div');d.append(E('strong',de||'Sin nombre'));const u=E('ul');
+   for(const r of l){const li=E('li');li.append(E('span',r.txt||r.num));const o=r.st[k].opts,q=E('div');
+    if(one)[...new Set(o.flat())].sort((a,b)=>a-b).forEach(x=>q.append(E('b',x)));
+    else if(o.length<=3)o.map(p=>[...p].sort((a,b)=>a-b)).sort((a,b)=>a[0]-b[0]).forEach((p,i)=>{if(i)q.append(' o ');q.append(E('b',p[0]),' y ',E('b',p[1]))});
+    else q.append(o.length+' cajas a falta de 2');
+    li.append(q);u.append(li)}
+   d.append(u);w.append(d)}
+  return[E('h3',t),w]};
  const by=(k,n)=>rank.filter(x=>x.st[k].n===n),nl=[...(g==='q'?ul('Falta 1 para plena',by('np',1),'np',true):[]),...ul('Falta 1 para '+word,by(K,1),K,true),...ul('Faltan 2 para '+word,by(K,2),K,false)];
  if(!nl.length){const e=document.createElement('p'),m=rank.find(x=>x.st[K].n>0);e.textContent=called.length&&m?'El más cerca de '+word+': '+m.c.name+', le faltan '+m.st[K].n+'.':'Aquí saldrá a quién le falta 1 y con qué número gana.';nl.push(e)}
  $('nl').replaceChildren(...nl);
