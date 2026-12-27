@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Estadísticas del Quinto</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#a5152a">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Titan+One&display=swap">
+<style>
+:root{color-scheme:light;--sun:#ffc62e;--red:#a5152a;--deep:#7c0c1d;--ink:#2b1206;--paper:#fffaf0}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--red);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.n{font-family:"Titan One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0}h1{font-size:clamp(30px,5vw,46px)}h2{font-size:26px}
+section,header{padding:22px max(4vw,16px)}.in{max-width:1100px;margin:auto}header,.sun{background:var(--sun)}.deep{background:var(--deep);color:#fff}.deep h2,.red h2{color:var(--sun)}.red{color:#fff}
+a{color:inherit}select,button{font:inherit;font-weight:800;min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--paper);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+.k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.k .n{font-size:clamp(30px,6vw,52px);color:var(--sun)}
+#b{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:12px}#b div{border-radius:9px;text-align:center;padding:5px 0;font-weight:900;line-height:1.15}#b small{display:block;font-size:13px;font-weight:800}
+table{width:100%;border-collapse:collapse;margin-top:12px}td,th{text-align:right;padding:8px 6px;border-bottom:1px solid #fff4}td:first-child,th:first-child{text-align:left}th{font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px}details{background:var(--paper);border-radius:12px;margin-top:8px;padding:10px 14px}summary{cursor:pointer;font-weight:800}
+@media(max-width:700px){.k{grid-template-columns:1fr 1fr}.two{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><div class="in"><h1>Estadísticas del Quinto</h1><div class="bar"><label for="d">Día</label><select id="d"></select><button id="cp" type="button">Copiar bolas</button><a href="/">Volver a la partida</a></div><p id="m" role="status" style="margin:10px 0 0">Cargando…</p></div></header>
+<section class="deep"><div class="in k" id="k"></div></section>
+<section class="sun"><div class="in"><h2>Cuántas veces ha salido cada bola</h2><p id="bt" style="margin:6px 0 0"></p><div id="b"></div></div></section>
+<section class="red"><div class="in two"><div><h2>Por jugador</h2><table><thead><tr><th>Jugador</th><th>Quintos</th><th>Plenas</th><th>A falta de 1</th></tr></thead><tbody id="j"></tbody></table></div><div><h2>Por cartón</h2><table><thead><tr><th>Cartón</th><th>Quintos</th><th>Plenas</th></tr></thead><tbody id="c"></tbody></table></div></div></section>
+<section class="sun"><div class="in"><h2>Partida a partida</h2><div id="p"></div></div></section>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+const Z={timeZone:'Europe/Madrid'},hora=t=>new Date(t).toLocaleTimeString('es-ES',{...Z,hour:'2-digit',minute:'2-digit'});
+// Lo jugado antes de las 6 de la mañana cuenta en la noche anterior
+const dia=t=>new Date(t-6*36e5).toLocaleDateString('sv-SE',Z),bonito=d=>new Date(d+'T12:00Z').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+const jugador=n=>n.replace(/^Cartón \d+\s*·?\s*/,'').trim()||'Sin nombre',med=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(0):'—';
+let D=null,sel=null,vis=[];
+function pinta(){
+ const dias=[...new Set(D.partidas.map(p=>dia(p.ini)))].reverse();if(sel===null||(sel&&!dias.includes(sel)))sel=dias[0]||'';
+ $('d').replaceChildren(...dias.map(x=>{const o=el('option',bonito(x));o.value=x;return o}),Object.assign(el('option','Todos los días'),{value:''}));$('d').value=sel;
+ const P=vis=D.partidas.filter(p=>!sel||dia(p.ini)===sel),bolas=P.flatMap(p=>p.bolas),q=P.map(p=>p.quinto).filter(Boolean),pl=P.map(p=>p.plena).filter(Boolean);
+ $('m').textContent=P.length?'Se actualiza sola.':'Todavía no hay partidas guardadas. Se guardan desde el '+new Date(D.desde).toLocaleDateString('es-ES',{...Z,day:'numeric',month:'long'})+' a las '+hora(D.desde)+'.';
+ $('k').replaceChildren(...[[P.length,'partidas'],[bolas.length,'bolas cantadas'],[med(q.map(x=>x.bola)),'bolas de media hasta el quinto'],[med(pl.map(x=>x.bola)),'bolas de media hasta la plena']].map(([n,t])=>{const d=el('div'),a=el('div',n);a.className='n';d.append(a,t);return d}));
+ const f=Array(91).fill(0);bolas.forEach(x=>f[x]++);const mx=Math.max(...f),v=f.slice(1),mn=Math.min(...v),de=n=>v.flatMap((x,i)=>x===n?[i+1]:[]);
+ const lista=a=>a.slice(0,8).join(', ')+(a.length>8?' y '+(a.length-8)+' más':'');
+ $('bt').textContent=mx?'La que más: '+lista(de(mx))+' ('+mx+'). La que menos: '+lista(de(mn))+' ('+mn+').':'';
+ $('b').replaceChildren(...v.map((n,i)=>{const e=el('div',i+1),k=mx?n/mx:0;e.append(el('small',n));e.style.background=`color-mix(in srgb,#a5152a ${Math.round(k*100)}%,#ffe9ad)`;e.style.color=k>.45?'#fff':'#2b1206';return e}));
+ const J={},C={},de0=()=>({q:0,p:0,a:0});P.forEach(p=>p.cartones.forEach(n=>{J[jugador(n)]??=de0();C[n]??=de0()}));
+ const suma=(l,k)=>l.forEach(x=>{new Set(x.gana.map(jugador)).forEach(j=>(J[j]??=de0())[k]++);x.gana.forEach(n=>(C[n]??=de0())[k]++);const g=new Set(x.gana.map(jugador));new Set(x.a1.map(jugador)).forEach(j=>{if(!g.has(j))(J[j]??=de0()).a++})});suma(q,'q');suma(pl,'p');
+ const filas=(o,ks)=>Object.entries(o).sort((a,b)=>b[1].p+b[1].q-a[1].p-a[1].q||b[1].p-a[1].p||a[0].localeCompare(b[0],'es',{numeric:true})).map(([n,x])=>{const r=el('tr');r.append(el('td',n),...ks.map(k=>el('td',x[k])));return r});
+ $('j').replaceChildren(...filas(J,['q','p','a']));$('c').replaceChildren(...filas(C,['q','p']));
+ const ab=new Set([...document.querySelectorAll('#p details[open]')].map(x=>x.dataset.i));
+ $('p').replaceChildren(...P.map((p,i)=>{const d=el('details');d.dataset.i=p.ini;d.open=ab.has(String(p.ini));const t=(x,w)=>x?w+': '+x.gana.join(' y ')+', bola '+x.bola+' (el '+x.num+')':w+': nadie';
+  d.append(el('summary','Partida '+(i+1)+' · '+hora(p.ini)+' · '+p.bolas.length+(p.bolas.length===1?' bola':' bolas')+(p.enCurso?' · en curso':'')),el('p',t(p.quinto,'Quinto')+'. '+t(p.plena,'Plena')+'.'),el('p','Bolas en orden: '+p.bolas.join(', ')));return d}).reverse());
+}
+$('d').onchange=e=>{sel=e.target.value;pinta()};
+$('cp').onclick=async()=>{const t=vis.map((p,i)=>'Partida '+(i+1)+' ('+hora(p.ini)+'): '+p.bolas.join(' ')).join('\n');try{await navigator.clipboard.writeText(t);$('m').textContent='Copiado.'}catch{$('m').textContent='No se ha podido copiar.'}};
+let ant='';async function carga(){if(document.hidden)return;try{const r=await fetch('/api/historial');if(!r.ok)throw 0;const t=await r.text(),k=t.replace(/"fin":\d+/g,'');if(k!==ant){ant=k;D=JSON.parse(t);pinta()}}catch{$('m').textContent='No puedo leer las partidas ahora. Reintentando…'}}
+carga();setInterval(carga,8000);document.addEventListener('visibilitychange',carga);
+}
+</script></body></html>

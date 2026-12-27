@@ -73,11 +73,11 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .mira .call,.mira #undo,.mira #mic,.mira #draw,.mira #new,.mira #up,.mira #undoc,.mira .cb{display:none!important}
 .mira #board{pointer-events:none}
 #dir{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:10px 0 0;font-size:15px}
-#dir button{background:transparent;border:2px solid var(--ink);padding:4px 12px}
+#dir a{color:var(--ink);font-weight:800;padding:10px 4px}#dir button{background:transparent;border:2px solid var(--ink);padding:4px 12px}
 .sinred #dirt::after{content:" Sin conexión: reintentando…";color:var(--red);font-weight:800}
 </style>`);
 const h1 = document.querySelector('h1');
-h1.insertAdjacentHTML('afterend', '<div id="dir"><span id="dirt"></span><button id="dirb" type="button"></button></div>');
+h1.insertAdjacentHTML('afterend', '<div id="dir"><span id="dirt"></span><button id="dirb" type="button"></button><a href="/estadisticas.html">Estadísticas</a></div>');
 document.body.insertAdjacentHTML('beforeend', '<dialog id="cd"><h2>¿Marcas tú?</h2><form id="cf"><label for="ci">Código de la mesa</label><input id="ci" inputmode="numeric" autocomplete="off"><p id="ce" role="alert" style="min-height:24px;margin:8px 0 0;font-weight:800;color:var(--red)"></p><div class="row"><button class="go">Entrar</button><button type="button" id="cc">Cancelar</button></div></form></dialog>');
 const $ = i => document.getElementById(i);
 function mode() {

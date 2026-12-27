@@ -2,6 +2,7 @@
 import { getCache } from '@vercel/functions';
 import { codiBo } from './_codi.js';
 import BASE from './_cartones.js';
+import { guarda, premio } from './_historial.js';
 import { ID, CARTONES } from './_recuperar.js';
 
 const KEY = 'quinto-estado-v1', TTL = 60 * 60 * 24 * 30;
@@ -38,8 +39,9 @@ function card(c) {
 
 // Las escrituras van de una en una: si dos personas marcan a la vez, se guardan las dos
 let cola = Promise.resolve();
+export const actual = async () => { const r = cola.then(() => lee(getCache())); cola = r.catch(() => {}); return conDuenos(await r); };
 export async function GET() {
-  const r = cola.then(() => lee(getCache())); cola = r.catch(() => {}); return json(conDuenos(await r));
+  return json(await actual());
 }
 export async function POST(req) {
   if (!codiBo(req)) { await new Promise(r => setTimeout(r, 700)); return json({ error: 'codi' }, 401); }
@@ -49,9 +51,9 @@ export async function POST(req) {
 }
 async function aplica(b) {
   const cache = getCache(), s = await lee(cache);
-  if (b?.op === 'mas' && num(b.x)) { if (s.called.includes(b.x)) return json(conDuenos(s)); s.called.push(b.x); s.quitados = (s.quitados || []).filter(x => x !== b.x); }
+  if (b?.op === 'mas' && num(b.x)) { if (s.called.includes(b.x)) return json(conDuenos(s)); if (!s.called.length || !s.ini) s.ini = Date.now(); s.called.push(b.x); if (premio(s.called, s.cards, 15)?.bola === s.called.length) await guarda(conDuenos(s)); s.quitados = (s.quitados || []).filter(x => x !== b.x); }
   else if (b?.op === 'menos' && num(b.x)) { s.called = s.called.filter(x => x !== b.x); s.quitados = [...new Set([...(s.quitados || []), b.x])]; }
-  else if (b?.op === 'nueva') { s.called = []; s.quitados = []; s.partida = (s.partida || 0) + 1; }
+  else if (b?.op === 'nueva') { if (s.called.length) await guarda(conDuenos(s)); s.called = []; s.ini = 0; s.quitados = []; s.partida = (s.partida || 0) + 1; }
   else if (b?.op === 'card' && okId(b.id) && card(b.card) && (s.cards[b.id] || Object.keys(s.cards).length < 200)) s.cards[b.id] = card(b.card);
   else if (b?.op === 'del' && okId(b.id)) delete s.cards[b.id];
   else if (b?.op === 'cards' && b.cards && typeof b.cards === 'object' && Object.entries(b.cards).length <= 200 && Object.entries(b.cards).every(([id, c]) => okId(id) && card(c))) s.cards = Object.fromEntries(Object.entries(b.cards).map(([id, c]) => [id, card(c)]));
