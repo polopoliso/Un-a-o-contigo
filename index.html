@@ -53,7 +53,7 @@ h1{font-size:clamp(38px,6vw,62px);line-height:.95}
 #riel{position:absolute;inset:0;z-index:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;--p:calc(var(--c)*.6);padding:0 calc(50% - var(--p)/2);touch-action:pan-x pan-y;transition:opacity .9s .15s,transform 1s .15s cubic-bezier(.2,.8,.2,1)}
 .espera #riel{opacity:0;transform:translateY(70px)}
 #riel::-webkit-scrollbar{display:none}
-.hueco{flex:0 0 var(--p);scroll-snap-align:center;position:relative;height:100%}
+.hueco{visibility:hidden;flex:0 0 var(--p);scroll-snap-align:center;position:relative;height:100%}
 .hueco button{position:absolute;left:50%;top:16px;width:var(--c);height:var(--c);margin-left:calc(var(--c)/-2);transform-origin:50% calc(var(--c) + 8px + var(--r));will-change:transform}
 .hueco .tapa{transform:scale(var(--e,1));transform-origin:50% 100%}
 .tapa{position:absolute;inset:0;overflow:hidden;border-radius:7px;background:var(--cc);display:block;box-shadow:0 10px 26px rgba(39,61,98,.28)}
@@ -72,9 +72,41 @@ main{position:relative;z-index:4;background:var(--suave);border-radius:38px 38px
 #actual{padding-top:4px}
 .acc{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
 /* registro */
-.reg{padding-top:34px!important;padding-bottom:130px!important}
-.reg>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:6px 20px;flex-wrap:wrap}
-.reg h2{font-size:42px}.reg p{margin:0}
+.reg{padding-top:30px;padding-bottom:130px}
+.cuantos{text-align:center;padding:0 16px}
+.cuantos b{display:block;font:400 clamp(110px,30vw,210px)/.86 var(--gordo);font-variant-numeric:tabular-nums}
+.cuantos h2{font-size:clamp(34px,8vw,52px);margin-top:4px}
+.cuantos p{margin:8px 0 0}
+.modo{display:flex;justify-content:center;align-items:center;gap:10px;margin:24px 0 18px}
+.seg{display:flex;background:#fff;border-radius:999px;padding:4px}
+.seg button{min-height:40px;padding:0 20px;border-radius:999px;font-weight:500}
+.seg [aria-pressed=true]{background:var(--azul);color:#fff}
+.zoom{display:flex;gap:6px}
+.zoom button{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center}.zoom button:disabled{opacity:.4;cursor:default}.zoom svg{width:20px}
+/* galería como la de fotos del móvil */
+#gal{position:relative;max-width:1500px;margin:0 auto;padding:0 3px}
+#guia{position:sticky;top:12px;z-index:3;height:0;pointer-events:none;text-align:center}
+#guia span{display:inline-block;background:var(--azul);color:#fff;border-radius:999px;padding:2px 20px 6px;font:400 27px/1.15 var(--gordo);opacity:0;transition:opacity .25s;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#guia.ve span{opacity:1}
+#mosaico{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:3px;touch-action:pan-y}
+#mosaico button{position:relative;aspect-ratio:1;content-visibility:auto;border-radius:4px;overflow:hidden;--t:calc(100vw/var(--n,4))}
+#mosaico .tapa{box-shadow:none;border-radius:4px;transition:transform .3s}
+#mosaico button:hover .tapa{transform:scale(1.05)}
+#mosaico button:focus-visible{outline-offset:-3px}
+.crece{animation:crece .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes crece{from{opacity:.4;scale:var(--de,.95)}}
+#canc{padding-top:28px}
+#canc>p{margin:0 0 14px}
+.equis{position:sticky;top:12px;z-index:3;float:right;width:44px;height:44px;margin:-8px -8px 0 0;border-radius:50%;background:#fff;border:1px solid var(--medio);display:grid;place-items:center}
+.equis svg{width:16px}
+.fi .top{clear:none}
+.canc{list-style:none;margin:0 0 22px;padding:0}
+.canc li{display:grid;grid-template-columns:44px 1fr;align-items:center;gap:6px}
+.canc .oy{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-variant-numeric:tabular-nums;color:#5d6a83}
+.canc .oy:hover,.canc .oy.on{background:var(--azul);color:#fff}
+.canc a{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 14px 6px 8px;border-radius:999px;text-decoration:none;line-height:1.25}
+.canc a:hover{background:#fff}.canc a span{flex:1;overflow-wrap:anywhere}.canc a small{font-size:15px;color:#5d6a83}.canc svg{width:15px;flex:none}
+.canc .cara{display:block;font:400 25px/1 var(--gordo);padding:14px 8px 4px}
 .letra{font-family:var(--gordo);font-size:40px;line-height:1;color:#B9777B;padding:26px 4px 6px;break-after:avoid}
 .fila{display:grid;grid-template-columns:66px 1fr auto;gap:16px;align-items:center;width:100%;text-align:left;padding:7px 18px 7px 7px;border-radius:999px;transition:background .2s}
 .fila:hover{background:#fff}
@@ -126,26 +158,24 @@ dt,dd{margin:0;padding:6px 0}dt{color:#5d6a83}dd{font-weight:500;overflow-wrap:a
 /* portada */
 #portada{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,40px);overflow:hidden;cursor:pointer}
 #portada .fondo{position:absolute;inset:0;background:var(--rosa);transition:opacity .9s .25s}
-#portada .d{--d:min(66vw,46vh,400px);position:relative;width:var(--d);height:var(--d);animation:nace 1.7s cubic-bezier(.16,.8,.2,1) backwards;transition:transform 1.25s cubic-bezier(.65,0,.15,1),opacity .35s .95s}
+#portada .d{--d:min(70vw,52vh,440px);position:relative;width:var(--d);height:var(--d);animation:nace 1.7s cubic-bezier(.16,.8,.2,1) backwards;transition:transform 1.25s cubic-bezier(.65,0,.15,1),opacity .35s .95s}
 #portada .gir{position:absolute;inset:0;animation:rueda 5s cubic-bezier(.2,.5,.4,1) both}
 #portada .cen{position:absolute;inset:33%;border-radius:50%;background:var(--rosa);transition:opacity .5s}
 #portada .cen::after{content:"";position:absolute;inset:46%;border-radius:50%;background:var(--azul)}
 #portada .anillo{position:absolute;inset:0;border-radius:50%;border:1px solid var(--azul);animation:onda 2.6s ease-out both}
 #portada .anillo:nth-child(2){animation-delay:.25s}#portada .anillo:nth-child(3){animation-delay:.5s}
-#portada .lema{position:relative;font:400 clamp(44px,13vw,108px)/1.25 var(--gordo);white-space:nowrap;color:var(--azul);padding:0 .25em;-webkit-mask:linear-gradient(100deg,#000 40%,transparent 60%) 100% 0/260% 100% no-repeat;mask:linear-gradient(100deg,#000 40%,transparent 60%) 100% 0/260% 100% no-repeat;animation:escribe 1.7s .85s cubic-bezier(.4,0,.3,1) both;transition:opacity .4s,filter .4s}
-#portada.fuera .fondo{opacity:0}#portada.fuera .lema{opacity:0;filter:blur(8px)}#portada.fuera .cen,#portada.fuera .anillo{opacity:0}#portada.fuera .d{opacity:0}
+#portada.fuera .fondo{opacity:0}#portada.fuera .cen,#portada.fuera .anillo{opacity:0}#portada.fuera .d{opacity:0}
 #portada.fuera{pointer-events:none}
 @keyframes nace{from{opacity:0;scale:.55;filter:blur(14px)}}
 @keyframes rueda{from{rotate:-200deg}to{rotate:60deg}}
 @keyframes onda{from{opacity:.7;scale:.5}to{opacity:0;scale:2.1}}
-@keyframes escribe{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0 0;mask-position:0 0}}
 @media(max-width:560px){dialog{width:100vw;max-width:none;margin:auto 0 0;border-radius:32px 32px 0 0;max-height:94dvh}header .b{padding:8px 14px}.filtros select{max-width:148px}}
 @media(min-width:900px){#lista{columns:2;column-gap:44px}.fila{break-inside:avoid}.letra:first-child{padding-top:20px}}
-@media(prefers-reduced-motion:reduce){#portada *{animation:none!important}#portada .anillo{display:none}#portada .lema{mask:none;-webkit-mask:none}.suena .v{animation:none}#riel{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){#portada *{animation:none!important}#portada .anillo{display:none}.suena .v{animation:none}#riel{scroll-behavior:auto}}
 </style>
 </head>
 <body class="espera">
-<div id="portada" aria-hidden="true"><div class="fondo"></div><div class="d"><i class="anillo"></i><i class="anillo"></i><i class="anillo"></i><div class="gir vinilo"><div class="brillo"></div></div><div class="cen"></div></div><div class="lema">Los vinilos de Ceci</div></div>
+<div id="portada" aria-hidden="true"><div class="fondo"></div><div class="d"><i class="anillo"></i><i class="anillo"></i><i class="anillo"></i><div class="gir vinilo"><div class="brillo"></div></div><div class="cen"></div></div></div>
 <div class="arriba">
 <header class="an"><h1>Los vinilos de Ceci</h1><button class="b f" id="mas">Añadir disco</button></header>
 <div class="an">
@@ -162,7 +192,12 @@ dt,dd{margin:0;padding:6px 0}dt{color:#5d6a83}dd{font-weight:500;overflow-wrap:a
 <main role="tabpanel">
  <div id="hay" hidden>
   <section id="actual" class="an"></section>
-  <section class="reg an"><div><h2 id="rt">Registro completo</h2><p id="resumen"></p></div><div id="lista"></div><div class="ej" id="ej" hidden><span>Estos discos son inventados, para ver cómo queda.</span><button class="b s" id="quitaej">Quitar los inventados</button></div></section>
+  <section class="reg">
+   <div class="cuantos"><b id="num"></b><h2 id="rt"></h2><p id="resumen"></p></div>
+   <div class="modo"><div class="seg" role="group" aria-label="Cómo verlos"><button data-m="gal">Galería</button><button data-m="lis">Lista</button></div><div class="zoom" id="zoom"><button id="lejos" aria-label="Portadas más pequeñas"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10h12"/></svg></button><button id="cerca" aria-label="Portadas más grandes"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 10h12M10 4v12"/></svg></button></div></div>
+   <div id="gal"><div id="guia" aria-hidden="true"><span></span></div><div id="mosaico"></div></div>
+   <div class="an"><div id="lista"></div><div class="ej" id="ej" hidden><span>Estos discos son inventados, para ver cómo queda.</span><button class="b s" id="quitaej">Quitar los inventados</button></div></div>
+  </section>
  </div>
  <div id="nada" class="vacio"><p>Sacando los discos…</p></div>
 </main>

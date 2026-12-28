@@ -35,7 +35,7 @@ const nuevo = d => {
 
 function aplicar(e, op, a) {
   const i = e.discos.findIndex(d => d.id === a.id), d = e.discos[i];
-  if (op === 'poner') { const x = nuevo(a); if (!x.t) throw new Error('op'); if (e.discos.length < 3000) e.discos.push(x); }
+  if (op === 'poner') { const x = nuevo(a); if (!x.t) throw new Error('op'); if (e.discos.length < 20000) e.discos.push(x); }
   else if (op === 'cambiar') {
     if (!d) return;
     const x = { id: d.id, f: d.f, ...limpiar({ ...d, ...a }) };
@@ -51,13 +51,13 @@ function aplicar(e, op, a) {
 
 // Busca la portada de los discos que no la tienen (b = intentos).
 async function portadas(e) {
-  const faltan = e.discos.filter(d => d.b && d.b < 5).slice(0, 12);
+  const faltan = e.discos.filter(d => d.b && d.b < 5).slice(0, 8);
   await Promise.all(faltan.map(async d => {
     try {
       const r = await encontrar(d.t, d.a);
       if (r) { d.p = r.p; d.cid = r.cid; d.y ||= r.y; }
       delete d.b;
-    } catch { d.b++; }
+    } catch (err) { if (!/itunes (403|429)/.test(err.message)) d.b++; }
   }));
   return faltan.length > 0;
 }

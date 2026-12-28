@@ -12,17 +12,19 @@ const riel = $('#riel'), paso = () => riel.firstElementChild?.offsetWidth || 1;
 const colores = d => { const f = FUNDAS[[...d.t + d.a].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7) % FUNDAS.length]; return `--cv:${COL[d.color]};--cc:${f[0]};--ct:${f[1]}`; };
 const tapa = (d, px) => `<span class="tapa" style="${colores(d)}"><em>${esc(d.t)}</em>${d.p ? `<img src="${esc(d.p.replace('600x600', px + 'x' + px))}" alt="" loading="lazy" draggable="false" onerror="this.remove()">` : ''}</span>`;
 const linea = d => esc([d.a, d.y].filter(Boolean).join(', '));
-const ANG = 27; let cuadro = 0;
+const ANG = 27; const visibles = new Set(); let cuadro = 0;
 function coloca() {
-  cuadro = 0; const p = paso(), x0 = riel.scrollLeft / p, k = [...riel.children];
+  cuadro = 0; const p = paso(), x0 = riel.scrollLeft / p, k = riel.children;
   const alcance = 4; $('#brillo').style.transform = `rotate(${-x0 * ANG}deg)`;
-  k.forEach((h, i) => {
-    const x = i - x0, b = h.firstElementChild, lejos = Math.abs(x) > alcance;
-    h.style.visibility = lejos ? 'hidden' : ''; if (lejos) return;
+  const de = Math.max(0, Math.floor(x0) - alcance), a = Math.min(k.length - 1, Math.ceil(x0) + alcance);
+  for (const h of visibles) if (h.i < de || h.i > a) { h.style.visibility = ''; visibles.delete(h); }
+  for (let i = de; i <= a; i++) {
+    const h = k[i], b = h.firstElementChild, x = i - x0; h.i = i;
+    if (!b.firstElementChild) b.innerHTML = tapa(vista[i], 600);
     const g = x * ANG, ap = Math.min(1, Math.abs(x)); // cada disco ocupa su sitio en el borde de la rueda
     b.style.transform = `translateX(${-x * p}px) rotate(${g}deg)`; b.style.setProperty('--e', 1 - ap * .24);
-    h.style.zIndex = 500 - Math.round(Math.abs(x) * 10);
-  });
+    h.style.zIndex = 500 - Math.round(Math.abs(x) * 10); h.style.visibility = 'visible'; visibles.add(h);
+  }
   const n = Math.max(0, Math.min(vista.length - 1, Math.round(x0))); if (n !== pos) { pos = n; actual(true); }
 }
 riel.addEventListener('scroll', () => { cuadro ||= requestAnimationFrame(coloca); }, { passive: true });
@@ -50,8 +52,10 @@ const tiendas = d => {
   return [['Amazon', `https://www.amazon.es/s?k=${qv}`], ['Fnac', `https://www.fnac.es/SearchResult/ResultList.aspx?Search=${qv}`], ['Discogs', `https://www.discogs.com/search/?q=${q}&type=all&format_exact=Vinyl`], ['Wallapop', `https://es.wallapop.com/search?keywords=${qv}`]];
 };
 const enlace = (t, d) => `<a class="b s" href="${esc(t[1])}" target="_blank" rel="noopener" aria-label="Buscar ${esc(d.t)} en ${t[0]}">${t[0]}</a>`;
-const letra = s => { const c = norm(s).replace(/^[^a-z0-9]+/, '')[0] || '#'; return /[a-z]/.test(c) ? c.toUpperCase() : '0-9'; };
+const sinThe = s => norm(s).replace(/^the /, ''); // The Beatles, en la B
+const letra = s => { const c = sinThe(s).replace(/^[^a-z0-9]+/, '')[0] || '#'; return /[a-z]/.test(c) ? c.toUpperCase() : '0-9'; };
 
+const grupo = d => { const o = $('#orden').value; return o === 'a' ? letra(d.a) : o === 't' ? letra(d.t) : o === 'y' ? (d.y ? `Años ${String(d.y).slice(2, 3)}0` : 'Sin año') : ''; };
 function pinta(id = vista[pos]?.id) {
   $$('.tabs button').forEach(b => { const on = b.dataset.s === sec; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (cargado) b.lastElementChild.textContent = delaSec(b.dataset.s).length; });
   $('.tabs').classList.toggle('der', sec === 'pend');
@@ -59,7 +63,7 @@ function pinta(id = vista[pos]?.id) {
   const todos = delaSec(sec), regs = todos.filter(d => d.regalo).length, q = norm($('#busca').value.trim()), o = $('#orden').value;
   if (!regs && sec === 'pend') soloReg = false;
   $('#soloreg').hidden = sec !== 'pend' || !regs; $('#soloreg').textContent = `Carpeta de regalos (${regs})`; $('#soloreg').setAttribute('aria-pressed', soloReg);
-  const cmp = (a, b) => norm(a).localeCompare(norm(b), 'es');
+  const cmp = (a, b) => sinThe(a).localeCompare(sinThe(b), 'es');
   vista = todos.filter(d => (sec === 'casa' || !soloReg || d.regalo) && (!q || norm(`${d.t} ${d.a} ${d.n} ${d.y} ${d.de}`).includes(q)))
     .sort((a, b) => o === 'f' ? b.f - a.f : o === 'y' ? (a.y || 9999) - (b.y || 9999) : o === 't' ? cmp(a.t, b.t) : cmp(a.a, b.a) || (a.y || 0) - (b.y || 0));
   $('#hay').hidden = $('#cub').hidden = !vista.length; $('#nada').hidden = !!vista.length;
@@ -67,15 +71,22 @@ function pinta(id = vista[pos]?.id) {
     $('#nada').innerHTML = todos.length ? '<p>Ningún disco coincide con la búsqueda.</p>' : `<p>${sec === 'casa' ? 'La cubeta está vacía. Añade el primer disco.' : 'Aún no hay ninguno. Añade el próximo que te quieras comprar.'}</p><button class="b f" id="otro">Añadir disco</button>`;
     if ($('#otro')) $('#otro').onclick = () => abre(); return;
   }
-  riel.innerHTML = vista.map((d, i) => `<div class="hueco"><button data-i="${i}" tabindex="-1" aria-label="${esc(d.t)}, ${esc(d.a)}">${tapa(d, 600)}</button></div>`).join('');
+  visibles.clear(); riel.innerHTML = vista.map((d, i) => `<div class="hueco"><button data-i="${i}" tabindex="-1" aria-label="${esc(d.t)}, ${esc(d.a)}"></button></div>`).join('');
   pos = Math.max(0, vista.findIndex(d => d.id === id)); ve(pos, false); coloca(); actual();
-  $('#rt').textContent = q ? 'Resultados' : sec === 'pend' && soloReg ? 'Carpeta de regalos' : 'Registro completo';
+  const uno = vista.length === 1; $('#rt').textContent = q ? (uno ? 'resultado' : 'resultados') : sec === 'casa' ? (uno ? 'vinilo en casa' : 'vinilos en casa') : soloReg ? 'para regalar' : uno ? 'vinilo que quiero' : 'vinilos que quiero';
+  cuenta(vista.length);
   const art = new Set(vista.map(d => norm(d.a))).size, an = vista.map(d => d.y).filter(Boolean);
-  $('#resumen').textContent = `${vista.length} ${vista.length === 1 ? 'disco' : 'discos'}, ${art} ${art === 1 ? 'artista' : 'artistas'}${an.length > 1 ? `, de ${Math.min(...an)} a ${Math.max(...an)}` : ''}`;
-  let l = ''; $('#lista').innerHTML = vista.map(d => {
-    const g = o === 'a' ? letra(d.a) : o === 't' ? letra(d.t) : o === 'y' ? (d.y ? `Años ${String(d.y).slice(2, 3)}0` : 'Sin año') : '', cab = g !== l && g ? `<div class="letra">${g}</div>` : ''; l = g;
-    return `${cab}<button class="fila" data-id="${d.id}"><span class="mini">${tapa(d, 120)}</span><span><b>${esc(o === 'a' ? d.a || 'Sin artista' : d.t)}</b><small>${esc(o === 'a' ? d.t : d.a)}</small></span><i>${d.y || ''}<br>${sec === 'casa' ? FMT[d.fmt || 'lp'] : d.regalo ? 'Regalo' : ''}</i></button>`;
-  }).join('');
+  $('#resumen').textContent = `${art} ${art === 1 ? 'artista' : 'artistas'}${an.length > 1 ? `, de ${Math.min(...an)} a ${Math.max(...an)}` : ''}`;
+  const gal = modo === 'gal'; $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modo));
+  $('#gal').hidden = $('#zoom').hidden = !gal; $('#lista').hidden = gal;
+  if (gal) { $('#lista').innerHTML = ''; mosaico(); }
+  else {
+    $('#mosaico').innerHTML = ''; let l = '';
+    $('#lista').innerHTML = vista.map(d => {
+      const g = grupo(d), cab = g !== l && g ? `<div class="letra">${g}</div>` : ''; l = g;
+      return `${cab}<button class="fila" data-id="${d.id}"><span class="mini">${tapa(d, 120)}</span><span><b>${esc(o === 'a' ? d.a || 'Sin artista' : d.t)}</b><small>${esc(o === 'a' ? d.t : d.a)}</small></span><i>${d.y || ''}<br>${sec === 'casa' ? FMT[d.fmt || 'lp'] : d.regalo ? 'Regalo' : ''}</i></button>`;
+    }).join('');
+  }
   $('#ej').hidden = !discos.some(d => d.ej);
 }
 function ir(s, reg = false) { sec = s; soloReg = reg; $('#busca').value = ''; pos = 0; vista = []; history.replaceState(null, '', reg ? '#regalos' : s === 'pend' ? '#quiero' : location.pathname); pinta(); }
@@ -87,25 +98,92 @@ $('#soloreg').onclick = () => { const r = !soloReg; ir('pend', r); };
 $('#lista').addEventListener('click', e => { const b = e.target.closest('.fila'); if (b) { const i = vista.findIndex(d => d.id === b.dataset.id); ve(i, false); ficha(vista[i]); } });
 $('#quitaej').onclick = async () => { if (await manda('quitar_ejemplos', {})) { para(); tost('Discos inventados quitados'); } };
 
+// ---------- Galería: portadas pegadas, con zoom de pellizco ----------
+let modo = mem.get('vinilos-modo') === 'lis' ? 'lis' : 'gal';
+const TAM = () => innerWidth < 700 ? [2, 3, 4, 6, 9] : [4, 6, 8, 12, 18];
+let niv = Math.max(0, Math.min(4, +(mem.get('vinilos-zoom') ?? 2)));
+const moz = $('#mosaico');
+function mosaico() {
+  const n = TAM()[niv]; moz.style.setProperty('--n', n); $('#cerca').disabled = !niv; $('#lejos').disabled = niv === 4;
+  const px = Math.min(600, Math.max(120, Math.ceil(Math.min(innerWidth, 1500) / n * Math.min(devicePixelRatio, 2) / 60) * 60));
+  moz.innerHTML = vista.map(d => `<button data-id="${d.id}" aria-label="${esc(d.t)}, ${esc(d.a)}">${tapa(d, px)}</button>`).join('');
+}
+function zoom(v) {
+  v = Math.max(0, Math.min(4, v)); if (v === niv || modo !== 'gal') return;
+  const c = moz.getBoundingClientRect(), alto = moz.firstElementChild.offsetHeight + 3, medio = innerHeight / 2, dentro = c.top < medio;
+  const i = Math.min(vista.length - 1, Math.max(0, Math.floor((medio - c.top) / alto) * TAM()[niv] + (TAM()[niv] >> 1))); // el disco que se está mirando
+  moz.style.setProperty('--de', v < niv ? .9 : 1.1); niv = v; mem.set('vinilos-zoom', v); mosaico();
+  if (dentro) { const b = moz.children[i].getBoundingClientRect(); scrollBy(0, b.top + b.height / 2 - medio); }
+  moz.classList.remove('crece'); moz.offsetWidth; moz.classList.add('crece');
+}
+$('#cerca').onclick = () => zoom(niv - 1); $('#lejos').onclick = () => zoom(niv + 1);
+let pz = 0; const sep = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+$('#gal').addEventListener('touchstart', e => { if (e.touches.length === 2) pz = sep(e.touches); }, { passive: true });
+$('#gal').addEventListener('touchmove', e => {
+  if (e.touches.length !== 2) return; if (e.cancelable) e.preventDefault(); if (!pz) return;
+  const k = sep(e.touches) / pz; if (k > 1.35) { pz = sep(e.touches); zoom(niv - 1); } else if (k < .74) { pz = sep(e.touches); zoom(niv + 1); }
+}, { passive: false });
+$('#gal').addEventListener('touchend', () => pz = 0);
+$('#gal').addEventListener('gesturestart', e => e.preventDefault());
+$('#gal').addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); if (Date.now() - pz < 350) return; pz = Date.now(); zoom(niv + Math.sign(e.deltaY)); }, { passive: false });
+moz.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const i = vista.findIndex(d => d.id === b.dataset.id); ve(i, false); ficha(vista[i]); } });
+$('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { modo = b.dataset.m; mem.set('vinilos-modo', modo); pinta(); } });
+let ancho = innerWidth; addEventListener('resize', () => { if (innerWidth !== ancho) { ancho = innerWidth; if (cargado && vista.length && modo === 'gal') mosaico(); } });
+let tg; addEventListener('scroll', () => { // letra o década por la que vas
+  if (modo !== 'gal' || !moz.firstElementChild) return;
+  const c = moz.getBoundingClientRect(), g = $('#guia'), alto = moz.firstElementChild.offsetHeight + 3;
+  if (c.top > 0 || c.bottom < 120) { g.classList.remove('ve'); return; }
+  const t = grupo(vista[Math.min(vista.length - 1, Math.floor((30 - c.top) / alto) * TAM()[niv])]); if (!t) return;
+  g.firstElementChild.textContent = t; g.classList.add('ve'); clearTimeout(tg); tg = setTimeout(() => g.classList.remove('ve'), 1100);
+}, { passive: true });
+let hasta = 0, contado = false, rc; // el número sube solo la primera vez que se ve
+function cuenta(n) { hasta = n; if (contado) { cancelAnimationFrame(rc); $('#num').textContent = n; } else $('#num').textContent = $('#num').textContent || '0'; }
+new IntersectionObserver(es => {
+  if (!es[0].isIntersecting || contado || !cargado) return; contado = true;
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return cuenta(hasta);
+  const t0 = performance.now(), sube = t => { const k = Math.min(1, (t - t0) / 1300); $('#num').textContent = Math.round(hasta * (1 - (1 - k) ** 3)); if (k < 1) rc = requestAnimationFrame(sube); }; rc = requestAnimationFrame(sube);
+}, { threshold: .4 }).observe($('#num'));
+
 // ---------- Ficha ----------
+const guardadas = new Map(); // canciones de cada disco, ya pedidas
+const canciones = async d => {
+  if (!d.cid) return { r: [] }; if (guardadas.has(d.cid)) return guardadas.get(d.cid);
+  const r = await fetch('/api/buscar?pistas=' + d.cid); if (!r.ok) throw 0; const j = await r.json(); guardadas.set(d.cid, j); return j;
+};
+const buscaSp = t => 'https://open.spotify.com/search/' + encodeURIComponent(t);
+const min = s => s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '';
+async function lista(d) {
+  let j; try { j = await canciones(d); } catch { j = null; }
+  const c = $('#canc'); if (abierta !== d.id || !c) return;
+  if (!j) { c.innerHTML = '<p>No se han podido cargar las canciones. Cierra la ficha y vuelve a abrirla.</p>'; return; }
+  if (!j.r.length) { c.innerHTML = `<p>De este disco no tengo las canciones. Pulsa «Editar» y elígelo en el buscador para que salgan.</p><div class="acc"><a class="b s" href="${esc(buscaSp(`${d.a} ${d.t}`))}" target="_blank" rel="noopener">Buscar el disco en Spotify</a></div>`; return; }
+  const varios = j.r.some(x => x.d > 1); let cd = 0;
+  c.innerHTML = `<h3>Canciones</h3><p>Toca una canción para abrirla en Spotify, o su número para oír un trozo.</p><ol class="canc">${j.r.map((x, i) => { const cab = varios && x.d !== cd ? `<li class="cara">Disco ${x.d}</li>` : ''; cd = x.d;
+    return `${cab}<li><button class="oy" data-pista="${i}" ${x.u ? '' : 'disabled'} aria-label="Escuchar un fragmento de ${esc(x.n)}">${x.i}</button><a href="${esc(x.sp || buscaSp(`${x.n} ${x.a}`))}" target="_blank" rel="noopener" aria-label="${esc(x.n)}, en Spotify"><span>${esc(x.n)}</span><small>${min(x.s)}</small><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11 11.500 4.500M6 4.500h5.500V10"/></svg></a></li>`; }).join('')}</ol><div class="acc"><a class="b f s" href="${esc(j.sp || buscaSp(`${d.a} ${d.t}`))}" target="_blank" rel="noopener">Abrir el disco en Spotify</a></div>`;
+  marca();
+}
+const marca = () => $$('#canc .oy').forEach(b => b.classList.toggle('on', puesto?.id === abierta && cola[n]?.k === +b.dataset.pista));
+
 const fic = $('#fic'); let abierta = null;
 function ficha(d) {
   abierta = d.id; const c = d.sitio === 'casa', eur = d.pr ? d.pr.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' }) : '';
   const datos = [['Formato', FMT[d.fmt || 'lp']], c && ['Color', d.color[0].toUpperCase() + d.color.slice(1)], c && ['Estado', EST[d.est || 0]], c && ['De dónde salió', d.de], c && ['Desde', d.fe && new Date(d.fe + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })], !c && ['Ganas', GANAS[d.ganas || 1]], ['Precio', eur], ['Nota', d.n]].filter(x => x && x[1]);
-  $('#fi').innerHTML = `<div data-id="${d.id}"><div class="top"><div class="caj${puesto?.id === d.id ? ' suena' : ''}" style="${colores(d)}"><span class="v"></span>${tapa(d, 600)}</div><div><h2 tabindex="-1">${esc(d.t)}</h2><p>${linea(d)}</p></div></div>
+  $('#fi').innerHTML = `<div data-id="${d.id}"><button class="equis" data-cierra aria-label="Cerrar"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m2.500 2.500 11 11M13.500 2.500l-11 11"/></svg></button><div class="top"><div class="caj${puesto?.id === d.id ? ' suena' : ''}" style="${colores(d)}"><span class="v"></span>${tapa(d, 600)}</div><div><h2 tabindex="-1">${esc(d.t)}</h2><p>${linea(d)}</p></div></div>
+  <div id="canc"><p>Buscando las canciones…</p></div>
   <dl>${datos.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
   ${c ? '' : `<h3>Dónde encontrarlo</h3><div class="acc">${d.u ? `<a class="b s oro" href="${esc(d.u)}" target="_blank" rel="noopener">Mi enlace</a>` : ''}${tiendas(d).map(t => enlace(t, d)).join('')}</div><div class="acc"><button class="b f s" data-ya>Ya lo tengo</button><button class="b s" data-reg>${d.regalo ? 'Sacar de regalos' : 'Guardar en regalos'}</button></div>`}
-  <div class="fin"><button class="b s iz" data-oye>${puesto?.id === d.id ? 'Parar' : 'Escuchar'}</button><button class="b s" data-ed>Editar</button><button class="b s" data-cierra>Cerrar</button></div></div>`;
-  if (!fic.open) fic.showModal(); $('#fi h2').focus({ preventScroll: true });
+  <div class="fin"><button class="b s iz" data-oye>${puesto?.id === d.id ? 'Parar' : 'Escuchar'}</button><button class="b s" data-ed>Editar</button></div></div>`;
+  if (!fic.open) fic.showModal(); $('#fi h2').focus({ preventScroll: true }); lista(d);
 }
 fic.addEventListener('close', () => abierta = null);
 fic.addEventListener('click', e => { if (e.target === fic) fic.close(); });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-id] button'); if (!b) return; const d = discos.find(x => x.id === b.closest('[data-id]').dataset.id); if (!d) return; const k = b.dataset;
   if ('cierra' in k) fic.close();
+  if ('pista' in k) { const i = +k.pista; puesto?.id === d.id && cola[n]?.k === i ? para() : pon(d, i); return; }
   if ('ver' in k) ficha(d);
   if ('ed' in k) { fic.close(); abre(d); }
-  if ('oye' in k) { puesto?.id === d.id ? para() : pon(d); if (abierta) ficha(d); }
+  if ('oye' in k) { puesto?.id === d.id ? para() : pon(d); }
   if ('ya' in k && await manda('cambiar', { id: d.id, sitio: 'casa' })) { fic.close(); tost(`${d.t} ya está en la cubeta`, 'Deshacer', () => manda('cambiar', { ...d })); }
   if ('reg' in k && await manda('cambiar', { id: d.id, regalo: d.regalo ? 0 : 1 })) { const n = discos.find(x => x.id === d.id); if (abierta && n) ficha(n); tost(d.regalo ? 'Fuera de la carpeta de regalos' : 'Guardado en regalos'); }
 });
@@ -113,17 +191,18 @@ document.addEventListener('click', async e => {
 // ---------- Sonido ----------
 const audio = $('#audio'), MUDO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 let puesto = null, cola = [], n = 0, turno = 0;
-async function pon(d) {
+async function pon(d, i = 0) {
   const t = ++turno; audio.pause(); audio.src = MUDO; audio.play().catch(() => {}); // desbloquea el sonido en iPhone
-  puesto = d; cola = []; n = 0; $('#ahora').hidden = false; $('#ahora b').textContent = d.t; $('#ahora small').textContent = d.a; $('#sig').hidden = true;
+  puesto = d; cola = []; n = 0; $('#ahora').hidden = false; $('#ahora b').textContent = d.t; $('#ahora small').textContent = d.a; $('#sig').hidden = true; estado();
   let fallo = false;
-  try { if (d.cid) cola = (await (await fetch('/api/buscar?pistas=' + d.cid)).json()).r || []; } catch { fallo = true; }
+  try { cola = (await canciones(d)).r.map((x, k) => ({ ...x, k })).filter(x => x.u); } catch { fallo = true; }
   if (t !== turno) return;
-  if (cola.length) { $('#sig').hidden = cola.length < 2; pista(); } else { para(); if (abierta === d.id) ficha(d); tost(fallo ? 'No se ha podido cargar el sonido' : 'De este disco no hay fragmentos para escuchar'); }
+  if (cola.length) { n = Math.max(0, cola.findIndex(x => x.k === i)); $('#sig').hidden = cola.length < 2; pista(); } else { para(); tost(fallo ? 'No se ha podido cargar el sonido' : 'De este disco no hay fragmentos para escuchar'); }
 }
-function pista() { audio.src = cola[n].u; audio.play().catch(() => {}); $('#ahora small').textContent = `${cola[n].n}, ${puesto.a}`; }
+function estado() { const x = $('#fi [data-oye]'); if (x) x.textContent = puesto?.id === abierta ? 'Parar' : 'Escuchar'; $('#fi .caj')?.classList.toggle('suena', puesto?.id === abierta); marca(); }
+function pista() { audio.src = cola[n].u; audio.play().catch(() => {}); $('#ahora small').textContent = `${cola[n].n}, ${puesto.a}`; estado(); }
 function sig() { if (cola.length) { n = (n + 1) % cola.length; pista(); } }
-function para() { turno++; audio.pause(); puesto = null; cola = []; $('#ahora').hidden = true; }
+function para() { turno++; audio.pause(); puesto = null; cola = []; $('#ahora').hidden = true; estado(); }
 audio.addEventListener('ended', () => cola.length && sig());
 $('#sig').onclick = sig; $('#para').onclick = para;
 
@@ -211,6 +290,6 @@ pinta(); carga();
     p.classList.add('fuera'); setTimeout(() => document.body.classList.remove('espera'), quieto ? 0 : 650); setTimeout(() => p.remove(), 1500);
   };
   p.addEventListener('click', fuera);
-  const letras = document.fonts ? Promise.race([document.fonts.load('40px Niconne'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
-  letras.catch(() => {}).then(() => setTimeout(fuera, quieto ? 1200 : 3300));
+  const letras = document.fonts ? Promise.race([Promise.all([document.fonts.load('40px Niconne'), document.fonts.load('16px Jost')]), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+  letras.catch(() => {}).then(() => setTimeout(fuera, quieto ? 900 : 2500));
 })();
