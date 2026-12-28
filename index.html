@@ -8,14 +8,14 @@
 <meta name="theme-color" content="#EFCCCA">
 <meta property="og:title" content="Los vinilos de Ceci">
 <meta property="og:description" content="Los que tiene y los que le gustaría tener.">
-<meta property="og:image" content="https://vinilos-ceci.vercel.app/og.png?v=3">
+<meta property="og:image" content="https://vinilos-ceci.vercel.app/og.png?v=4">
 <meta name="robots" content="noindex">
 <link rel="icon" href="icono.png?v=2"><link rel="apple-touch-icon" href="icono.png?v=2">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Niconne&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--rosa:#EFCCCA;--suave:#FBF2F1;--medio:#E9C9C8;--claro:#fff;--azul:#263C61;--gordo:Niconne,cursive;--c:clamp(210px,60vw,290px);--r:calc(var(--c)*1.5)}
+:root{--rosa:#EFCCCA;--suave:#FBF2F1;--medio:#E9C9C8;--claro:#fff;--azul:#263C61;--gordo:"Gilda Display",Georgia,serif;--c:clamp(210px,60vw,290px);--r:calc(var(--c)*1.5)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--suave);color:var(--azul);font:400 17px/1.45 Jost,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
 button,input,select{font:inherit;color:inherit}
@@ -33,13 +33,12 @@ h1,h2,h3{font-family:var(--gordo);font-weight:400;line-height:1.05;margin:0;text
 .campo:focus{outline:0;border-color:var(--azul)}
 .campo::placeholder{color:#5d6a83;opacity:1}
 .an{max-width:1080px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:22px!important}
-h1{font-size:clamp(38px,6vw,62px);line-height:.95}
-.tabs{display:grid;grid-template-columns:1fr 1fr;margin:16px auto 0;max-width:440px;background:rgba(255,255,255,.45);border-radius:999px;padding:5px;position:relative}
-.tabs::before{content:"";position:absolute;inset:5px 50% 5px 5px;border-radius:999px;background:var(--azul);transition:transform .45s cubic-bezier(.3,0,.1,1)}
-.tabs.der::before{transform:translateX(100%)}
-.tabs button{position:relative;min-height:46px;border-radius:999px;font-family:var(--gordo);font-size:26px;line-height:1;transition:color .3s}
-.tabs span{font:500 16px Jost,sans-serif;margin-left:8px;opacity:.8}
+header{justify-content:center!important;display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:22px!important}
+h1{font-size:clamp(34px,5.4vw,54px);line-height:1;letter-spacing:-.01em}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:18px auto 0;max-width:560px;background:rgba(255,255,255,.45);border-radius:999px;padding:5px;position:relative}
+.tabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);transform:translateX(calc(var(--k,0)*100%));border-radius:999px;background:var(--azul);transition:transform .45s cubic-bezier(.3,0,.1,1)}
+.tabs button{position:relative;min-height:46px;border-radius:999px;font-weight:500;font-size:clamp(15.5px,4.2vw,18px);line-height:1;transition:color .3s;white-space:nowrap}
+.tabs span{font-weight:400;margin-left:6px;opacity:.8}.tabs span:empty{display:none}
 .tabs [aria-selected=true]{color:#fff}
 .filtros{display:flex;gap:8px;margin:12px auto 0;flex-wrap:wrap;justify-content:center;max-width:560px}
 .filtros input{flex:1 1 150px}.filtros select{width:auto;flex:0 0 auto}
@@ -58,9 +57,9 @@ h1{font-size:clamp(38px,6vw,62px);line-height:.95}
 .hueco .tapa{transform:scale(var(--e,1));transform-origin:50% 100%}
 .tapa{position:absolute;inset:0;overflow:hidden;border-radius:7px;background:var(--cc);display:block;box-shadow:0 10px 26px rgba(39,61,98,.28)}
 .tapa img{width:100%;height:100%;object-fit:cover;display:block;position:relative}
-.tapa em{position:absolute;inset:0;padding:10%;font:400 calc(var(--t,var(--c))/7.5)/1 var(--gordo);color:var(--ct);overflow:hidden;text-align:center;display:grid;place-items:center;overflow-wrap:anywhere}
+.tapa em{position:absolute;inset:0;padding:10%;font:400 calc(var(--t,var(--c))/9)/1.1 var(--gordo);color:var(--ct);overflow:hidden;text-align:center;display:grid;place-items:center;overflow-wrap:anywhere}
 #info{position:absolute;z-index:2;left:50%;top:calc(var(--c) + 58px);transform:translateX(-50%);width:min(calc(var(--c)*1.25),88vw);height:112px;display:flex;flex-direction:column;justify-content:center;text-align:center;color:#fff;pointer-events:none}
-#info h2{font-size:clamp(28px,8vw,38px);line-height:.98;color:var(--rosa);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:2px 6px}
+#info h2{font-size:clamp(25px,7vw,34px);line-height:1.06;color:var(--rosa);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:2px 6px}
 #info p{margin:5px 0 0}
 #info.sale{animation:sale .45s ease-out}
 @keyframes sale{from{opacity:0;transform:translateX(-50%) translateY(8px)}}
@@ -75,7 +74,7 @@ main{position:relative;z-index:4;background:var(--suave);border-radius:38px 38px
 .reg{padding-top:30px;padding-bottom:130px}
 .cuantos{text-align:center;padding:0 16px}
 .cuantos b{display:block;font:400 clamp(110px,30vw,210px)/.86 var(--gordo);font-variant-numeric:tabular-nums}
-.cuantos h2{font-size:clamp(34px,8vw,52px);margin-top:4px}
+.cuantos h2{font-size:clamp(28px,6.6vw,42px);margin-top:6px}
 .cuantos p{margin:8px 0 0}
 .modo{display:flex;justify-content:center;align-items:center;gap:10px;margin:24px 0 18px}
 .seg{display:flex;background:#fff;border-radius:999px;padding:4px}
@@ -86,7 +85,7 @@ main{position:relative;z-index:4;background:var(--suave);border-radius:38px 38px
 /* galería como la de fotos del móvil */
 #gal{position:relative;max-width:1500px;margin:0 auto;padding:0 3px}
 #guia{position:sticky;top:12px;z-index:3;height:0;pointer-events:none;text-align:center}
-#guia span{display:inline-block;background:var(--azul);color:#fff;border-radius:999px;padding:2px 20px 6px;font:400 27px/1.15 var(--gordo);opacity:0;transition:opacity .25s;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#guia span{display:inline-block;background:var(--azul);color:#fff;border-radius:999px;padding:2px 20px 6px;font:400 23px/1.3 var(--gordo);opacity:0;transition:opacity .25s;max-width:80vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #guia.ve span{opacity:1}
 #mosaico{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:3px;touch-action:pan-y}
 #mosaico button{position:relative;aspect-ratio:1;content-visibility:auto;border-radius:4px;overflow:hidden;--t:calc(100vw/var(--n,4))}
@@ -95,8 +94,8 @@ main{position:relative;z-index:4;background:var(--suave);border-radius:38px 38px
 #mosaico button:focus-visible{outline-offset:-3px}
 .crece{animation:crece .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes crece{from{opacity:.4;scale:var(--de,.95)}}
-#canc{padding-top:28px}
-#canc>p{margin:0 0 14px}
+#temas{padding-top:28px}
+#temas>p{margin:0 0 14px}
 .equis{position:sticky;top:12px;z-index:3;float:right;width:44px;height:44px;margin:-8px -8px 0 0;border-radius:50%;background:#fff;border:1px solid var(--medio);display:grid;place-items:center}
 .equis svg{width:16px}
 .fi .top{clear:none}
@@ -106,8 +105,8 @@ main{position:relative;z-index:4;background:var(--suave);border-radius:38px 38px
 .canc .oy:hover,.canc .oy.on{background:var(--azul);color:#fff}
 .canc a{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 14px 6px 8px;border-radius:999px;text-decoration:none;line-height:1.25}
 .canc a:hover{background:#fff}.canc a span{flex:1;overflow-wrap:anywhere}.canc a small{font-size:15px;color:#5d6a83}.canc svg{width:15px;flex:none}
-.canc .cara{display:block;font:400 25px/1 var(--gordo);padding:14px 8px 4px}
-.letra{font-family:var(--gordo);font-size:40px;line-height:1;color:#B9777B;padding:26px 4px 6px;break-after:avoid}
+.canc .cara{display:block;font:400 21px/1 var(--gordo);padding:16px 8px 4px}
+.letra{font-family:var(--gordo);font-size:34px;line-height:1;color:#B9777B;padding:26px 4px 6px;break-after:avoid}
 .fila{display:grid;grid-template-columns:66px 1fr auto;gap:16px;align-items:center;width:100%;text-align:left;padding:7px 18px 7px 7px;border-radius:999px;transition:background .2s}
 .fila:hover{background:#fff}
 .mini{position:relative;width:66px;height:66px;--t:120px;display:block;border-radius:50%;background:repeating-radial-gradient(circle,rgba(239,204,202,.3) 0 1px,transparent 1px 4px),var(--azul)}
@@ -121,7 +120,7 @@ main{position:relative;z-index:4;background:var(--suave);border-radius:38px 38px
 dialog{border:0;border-radius:32px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--suave);color:var(--azul);overflow:auto}
 dialog::backdrop{background:rgba(27,44,73,.6)}
 dialog form{padding:22px;display:grid;gap:14px}
-dialog h2{font-size:42px}
+dialog h2{font-size:34px}
 label,.grupo{display:grid;gap:5px;font-weight:500}
 label small,.grupo small{font-weight:500;font-size:14px}
 .dos{display:grid;grid-template-columns:1fr 110px;gap:12px}
@@ -148,13 +147,30 @@ label small,.grupo small{font-weight:500;font-size:14px}
 .caj .v{position:absolute;inset:4% 0 4% auto;aspect-ratio:1;border-radius:50%;transform:translateX(22%);background:radial-gradient(circle,#fff 0 4%,var(--rosa) 4.5% 17%,transparent 17.5%),repeating-radial-gradient(circle,transparent 0 3px,rgba(255,255,255,.16) 3px 4px),var(--cv)}
 .suena .v{animation:gira 1.8s linear infinite}
 @keyframes gira{to{transform:translateX(22%) rotate(360deg)}}
-.fi h2{font-size:clamp(32px,8vw,46px);line-height:.95;overflow-wrap:anywhere}.fi .top p{margin:6px 0 0}
+.fi h2{font-size:clamp(26px,6.6vw,38px);line-height:1.08;overflow-wrap:anywhere}.fi .top p{margin:6px 0 0}
 dl{display:grid;grid-template-columns:auto 1fr;gap:0 18px;margin:20px 0}
 dt,dd{margin:0;padding:6px 0}dt{color:#5d6a83}dd{font-weight:500;overflow-wrap:anywhere}
-.fi h3{font-size:28px;margin:0 0 10px}.fi .acc{justify-content:flex-start;margin:0 0 20px}
+.fi h3{font-size:25px;margin:0 0 10px}.fi .acc{justify-content:flex-start;margin:0 0 20px}
 #ahora{position:fixed;z-index:20;left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 20px));bottom:calc(10px + env(safe-area-inset-bottom));background:var(--azul);color:#fff;border-radius:999px;padding:9px 10px 9px 24px;display:flex;align-items:center;gap:10px}
 #ahora .q{flex:1;min-width:0}#ahora .q>*{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ahora small{font-size:14px}#ahora .b{color:var(--azul)}
 
+/* descubrir */
+#fexp{max-width:560px;margin:14px auto 26px}
+#fexp .campo{min-height:54px;border-radius:27px;font-size:19px;padding:9px 24px}
+#exp{padding-top:30px;padding-bottom:130px;min-height:60vh}
+#expcab{text-align:center;margin-bottom:24px}
+#expcab h2{font-size:clamp(28px,6.6vw,42px)}#expcab p{margin:8px 0 0}
+.fichas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:28px 16px}
+.nuevo{display:flex;flex-direction:column;min-width:0}
+.nuevo .cub{position:relative;aspect-ratio:1;width:100%;--t:180px}
+.nuevo .ya{position:absolute;z-index:1;left:8px;bottom:8px;background:var(--azul);color:#fff;border-radius:999px;padding:3px 13px;font-size:15px;font-weight:500}
+.nuevo h3{font:500 17px/1.25 Jost,sans-serif;margin:12px 0 0;overflow-wrap:anywhere}
+.nuevo p{margin:2px 0 12px;font-size:15px;line-height:1.3}
+.nuevo .dos2{margin-top:auto;display:grid;gap:6px}
+.nuevo .b{padding:6px 8px;min-height:44px;font-size:16px}
+.nuevo .b[disabled]{opacity:.55;cursor:default}
+.mano{text-align:center;margin-top:44px}.mano p{margin:0 0 10px}
 /* portada */
 #portada{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,40px);overflow:hidden;cursor:pointer}
 #portada .fondo{position:absolute;inset:0;background:var(--rosa);transition:opacity .9s .25s}
@@ -177,9 +193,10 @@ dt,dd{margin:0;padding:6px 0}dt{color:#5d6a83}dd{font-weight:500;overflow-wrap:a
 <body class="espera">
 <div id="portada" aria-hidden="true"><div class="fondo"></div><div class="d"><i class="anillo"></i><i class="anillo"></i><i class="anillo"></i><div class="gir vinilo"><div class="brillo"></div></div><div class="cen"></div></div></div>
 <div class="arriba">
-<header class="an"><h1>Los vinilos de Ceci</h1><button class="b f" id="mas">Añadir disco</button></header>
+<header class="an"><h1>Los vinilos de Ceci</h1></header>
 <div class="an">
- <div class="tabs" role="tablist" aria-label="Cubetas"><button role="tab" data-s="casa">Los tengo<span></span></button><button role="tab" data-s="pend">Los quiero<span></span></button></div>
+ <div class="tabs" role="tablist" aria-label="Cubetas"><button role="tab" data-s="casa">Los tengo<span></span></button><button role="tab" data-s="pend">Los quiero<span></span></button><button role="tab" data-s="busca">Descubrir<span></span></button></div>
+ <form id="fexp" role="search" hidden><input class="campo" id="qexp" type="search" enterkeyhint="search" autocomplete="off" placeholder="Artista o disco que no tengas" aria-label="Buscar discos nuevos"></form>
  <div class="filtros"><input class="campo" id="busca" type="search" placeholder="Buscar" aria-label="Buscar disco o artista"><select class="campo" id="orden" aria-label="Ordenar"><option value="a">Por artista</option><option value="t">Por título</option><option value="y">Por año</option><option value="f">Últimos añadidos</option></select><button class="b" id="soloreg" aria-pressed="false" hidden>Carpeta de regalos</button></div>
 </div>
   <div class="cubeta" id="cub">
@@ -199,6 +216,7 @@ dt,dd{margin:0;padding:6px 0}dt{color:#5d6a83}dd{font-weight:500;overflow-wrap:a
    <div class="an"><div id="lista"></div><div class="ej" id="ej" hidden><span>Estos discos son inventados, para ver cómo queda.</span><button class="b s" id="quitaej">Quitar los inventados</button></div></div>
   </section>
  </div>
+ <section id="exp" class="an" hidden><div id="expcab"></div><div id="expres" class="rejilla"></div><div class="mano"><p>¿No aparece?</p><button class="b" id="mas">Añadirlo a mano</button></div></section>
  <div id="nada" class="vacio"><p>Sacando los discos…</p></div>
 </main>
 <dialog id="fic" aria-label="Ficha del disco"><div class="fi" id="fi"></div></dialog>
