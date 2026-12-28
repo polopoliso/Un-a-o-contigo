@@ -3,159 +3,126 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const mem = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 const COL = { negro: '#231019', rosa: '#FF4F9A', rojo: '#D3202F', lila: '#8E5BD0', azul: '#3F8FE0', verde: '#2E9E6B', amarillo: '#F2B705', blanco: '#FFFDF8' };
-const FUNDAS = [['#5A1832', '#E9CC87'], ['#F3C6D3', '#4A1429'], ['#C79C47', '#3a0f20'], ['#B4607D', '#fff'], ['#fff', '#80591A'], ['#8A2F4F', '#F8D7E0']];
-const SEC = {
-  casa: { n: 'En casa', s: n => n === 1 ? 'Un disco en la estantería.' : `${n} discos en la estantería.` },
-  pend: { n: 'Pendientes', s: () => 'Los que faltan, con el enlace para encontrarlos.' },
-  regalos: { n: 'Regalos', s: () => 'La carpeta de Ceci. Quien la abra ya sabe qué regalarle; cuándo llegará, es sorpresa.' },
-};
-const GANAS = ['', 'Le gusta', 'Lo quiere mucho', 'Lo necesita'];
-let discos = [], sec = 'casa', artista = '', cargado = false;
+const FUNDAS = [['#263C61', '#EFCCCA'], ['#EFCCCA', '#263C61'], ['#fff', '#263C61'], ['#5B7299', '#fff'], ['#D9A5A8', '#1b2c49'], ['#1b2c49', '#fff']];
+const GANAS = ['', 'Me gusta', 'Lo quiero mucho', 'Lo necesito'], FMT = { lp: 'LP', '2lp': 'Doble LP', 7: 'Single 7"', box: 'Caja' }, EST = ['', 'Gastado', 'Bueno', 'Muy bueno', 'Como nuevo'];
+let discos = [], sec = 'casa', soloReg = false, cargado = false, vista = [], pos = 0;
 
-// ---------- Tocadiscos: girar el disco cambia de sección ----------
-const NS = 'http://www.w3.org/2000/svg', toca = $('#toca'), disco = $('#disco'), KS = Object.keys(SEC), PASO = 360 / KS.length;
-const circ = (g, r, w, cx = 225, cy = 225) => { const c = document.createElementNS(NS, 'circle'); for (const [k, v] of Object.entries({ cx, cy, r, 'stroke-width': w })) if (v) c.setAttribute(k, v); g.append(c); };
-for (let i = 0; i < 90; i++) { const a = i * Math.PI / 45; circ($('#puntos'), 1.6, 0, 225 + 191 * Math.cos(a), 225 + 191 * Math.sin(a)); }
-for (let r = 76; r < 185; r += 4) circ($('#rayas'), r, 1);
-const aguja = () => $('#brazo').style.transform = `rotate(${puesto ? 37 : 6}deg)`;
-
-function etiqueta(d) {
-  $('#etiqueta').innerHTML = d?.p
-    ? `<image href="${esc(d.p)}" x="163" y="163" width="124" height="124" clip-path="url(#cl)" preserveAspectRatio="xMidYMid slice"/>`
-    : `<g text-anchor="middle" fill="#4A1429" font-family="Yeseva One,serif"><text x="225" y="207" font-size="29">Ceci</text><text x="225" y="258" font-size="15" fill="#80591A">33 rpm</text></g>`;
+// ---------- Cubeta: se pasan las portadas con el dedo ----------
+const riel = $('#riel'), paso = () => riel.firstElementChild?.offsetWidth || 1;
+const colores = d => { const f = FUNDAS[[...d.t + d.a].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7) % FUNDAS.length]; return `--cv:${COL[d.color]};--cc:${f[0]};--ct:${f[1]}`; };
+const tapa = (d, px) => `<span class="tapa" style="${colores(d)}"><em>${esc(d.t)}</em>${d.p ? `<img src="${esc(d.p.replace('600x600', px + 'x' + px))}" alt="" loading="lazy" draggable="false" onerror="this.remove()">` : ''}</span>`;
+const linea = d => esc([d.a, d.y].filter(Boolean).join(', '));
+let cuadro = 0;
+function coloca() {
+  cuadro = 0; const p = paso(), x0 = riel.scrollLeft / p, c = riel.clientWidth, k = [...riel.children];
+  const alcance = Math.ceil(c / p / 2) + 2;
+  k.forEach((h, i) => {
+    const x = i - x0, b = h.firstElementChild, lejos = Math.abs(x) > alcance;
+    h.style.visibility = lejos ? 'hidden' : ''; if (lejos) return;
+    const m = Math.max(-1, Math.min(1, x)), ap = Math.abs(m); // al centro, de frente; a los lados, de canto
+    b.style.transform = `perspective(900px) translateX(${m * p * .95}px) translateZ(${-ap * 130}px) rotateY(${-m * 52}deg)`;
+    h.style.zIndex = 500 - Math.round(Math.abs(x) * 10);
+  });
+  const n = Math.max(0, Math.min(vista.length - 1, Math.round(x0))); if (n !== pos) { pos = n; actual(); }
 }
-
-let rot = 0, mano = null; // rot: grados girados; la sección i queda arriba con rot = -i * PASO
-const gira = g => { rot = g; disco.style.transform = `rotate(${g}deg)`; };
-const arriba = g => KS[((Math.round(-g / PASO) % KS.length) + KS.length) % KS.length];
-const angulo = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(toca.getScreenCTM().inverse()); return Math.atan2(p.y - 225, p.x - 225) * 180 / Math.PI; };
-const ilumina = s => $$('.letra text').forEach(t => t.classList.toggle('on', t.dataset.s === s));
-disco.addEventListener('pointerdown', e => {
-  e.preventDefault(); disco.setPointerCapture(e.pointerId); disco.classList.remove('pista'); disco.classList.add('mano');
-  mano = { de: rot, a: angulo(e), t: e.timeStamp, v: 0 };
-});
-disco.addEventListener('pointermove', e => {
-  if (!mano) return;
-  const a = angulo(e), d = ((a - mano.a + 540) % 360) - 180, dt = Math.max(1, e.timeStamp - mano.t);
-  mano.v = mano.v * .6 + d / dt * .4; mano.a = a; mano.t = e.timeStamp; gira(rot + d); ilumina(arriba(rot));
-});
-const suelta = e => {
-  if (!mano) return; const m = mano; mano = null; disco.classList.remove('mano');
-  const giro = rot - m.de, v = e.timeStamp - m.t < 80 ? m.v : 0;
-  let n = Math.round((giro + v * 130) / PASO); if (!n && Math.abs(giro) > 20) n = Math.sign(giro);
-  gira(m.de + n * PASO); ir(arriba(rot));
-};
-disco.addEventListener('pointerup', suelta); disco.addEventListener('pointercancel', suelta);
-
-function ir(s, hist = true) {
-  const cambia = s !== sec; sec = s;
-  const falta = ((-KS.indexOf(s) * PASO - rot) % 360 + 540) % 360 - 180; if (Math.abs(falta) > .01) gira(rot + falta); // por el camino corto
-  ilumina(s);
-  $$('.indice button').forEach(b => { const on = b.dataset.s === s; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
-  if (cambia) { artista = ''; $('#busca').value = ''; if (hist) history.replaceState(null, '', '#' + s); }
-  pinta();
-  const ind = $('.indice'); // en el móvil, si ya se ha bajado, vuelve al principio de la lista
-  if (cambia && getComputedStyle(ind).position === 'sticky') { const y = $('#panel').offsetTop - ind.offsetHeight - 12; if (scrollY > y) scrollTo(0, y); }
-}
-$('.indice').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ir(b.dataset.s); });
-$('.indice').addEventListener('keydown', e => {
-  const m = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!m) return; e.preventDefault();
-  ir(KS[(KS.indexOf(sec) + m + KS.length) % KS.length]); $(`.indice [data-s=${sec}]`).focus();
-});
-addEventListener('hashchange', () => SEC[location.hash.slice(1)] && ir(location.hash.slice(1), false));
-
-// ---------- Sonido ----------
-const audio = $('#audio'), MUDO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
-let puesto = null, cola = [], n = 0, turno = 0;
-const simbolo = () => $('#simb').setAttribute('d', puesto ? 'M535 370h20v20h-20z' : 'M538 367l20 13-20 13z');
-async function pon(d) {
-  const t = ++turno; audio.pause(); audio.src = MUDO; audio.play().catch(() => {}); // desbloquea el sonido en iPhone
-  puesto = d; cola = []; n = 0; etiqueta(d); aguja(); toca.classList.add('sonando'); simbolo();
-  $('#ahora').hidden = false; $('#ahora b').textContent = d.t; $('#ahora small').textContent = d.a; $('#sig').hidden = true;
-  marca();
-  try { if (d.cid) cola = (await (await fetch('/api/buscar?pistas=' + d.cid)).json()).r || []; } catch {}
-  if (t !== turno) return;
-  if (cola.length) { $('#sig').hidden = cola.length < 2; pista(); } else $('#ahora small').textContent = 'No hay fragmento para escuchar de este disco';
-}
-function pista() { audio.src = cola[n].u; audio.play().catch(() => {}); $('#ahora small').textContent = `${cola[n].n}, ${puesto.a}`; }
-function sig() { if (cola.length) { n = (n + 1) % cola.length; pista(); } }
-function para() { turno++; audio.pause(); puesto = null; cola = []; toca.classList.remove('sonando'); etiqueta(); aguja(); simbolo(); $('#ahora').hidden = true; marca(); }
-const marca = () => $$('[data-id]').forEach(x => x.classList.toggle('puesto', x.dataset.id === puesto?.id));
-audio.addEventListener('ended', () => cola.length && sig());
-$('#sig').onclick = sig; $('#para').onclick = para;
-$('#boton').addEventListener('click', () => {
-  if (puesto) return para();
-  const c = discos.filter(d => d.sitio === 'casa'), l = c.length ? c : discos;
-  if (l.length) pon(l[Math.floor(Math.random() * l.length)]);
+riel.addEventListener('scroll', () => { cuadro ||= requestAnimationFrame(coloca); }, { passive: true });
+addEventListener('resize', () => { riel.scrollLeft = pos * paso(); coloca(); });
+const ve = (i, suave = true) => riel.scrollTo({ left: Math.max(0, Math.min(vista.length - 1, i)) * paso(), behavior: suave && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 'smooth' : 'instant' });
+$('#ant').onclick = () => ve(pos - 1); $('#post').onclick = () => ve(pos + 1);
+riel.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; i === pos ? ficha(vista[i]) : ve(i); });
+addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]') || /INPUT|SELECT/.test(e.target.tagName) || e.target.role === 'tab') return;
+  if (e.key === 'ArrowLeft') { e.preventDefault(); ve(pos - 1); } if (e.key === 'ArrowRight') { e.preventDefault(); ve(pos + 1); }
 });
 
-// ---------- Artistas (pegatinas dibujadas, una por cantante) ----------
-const st = 'stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" paint-order="stroke"';
-const PEG = [
-  ['Michael Jackson', 'michael jackson', `<g ${st} fill="#F6E5B8"><path d="M20 54V32c-6-3-8-9-6-11s6 1 8 5l1-15c0-4 6-4 6 0v-3c0-4 6-4 6 0v3c0-4 6-4 6 0v5c0-3 5-3 5 0v18c0 6-3 9-4 12v8z"/></g><path d="M20 47h22M29 11v14M35 11v14M41 16v9" stroke="#A87C30" stroke-width="2" fill="none"/><path d="M26 32l2 3 3 1-3 1-2 3-1-3-3-1 3-1zM37 36l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#fff"/>`],
-  ['High School Musical', 'high school musical', `<circle cx="30" cy="30" r="22" ${st} fill="#C79C47"/><path d="M8 30h44M30 8v44M14 14c10 9 10 23 0 32M46 14c-10 9-10 23 0 32" stroke="#4A1429" stroke-width="2.5" fill="none"/>`],
-  ['Sabrina Carpenter', 'sabrina carpenter', `<g ${st}><path d="M14 18h32l-4 35H18z" fill="#F8D7E0"/><path d="M11 11h38v8H11z" fill="#C79C47"/></g><path d="M22 34c3-5 6-3 8-1 2-2 5-4 8 1-3 6-13 6-16 0z" fill="#A93257"/><path d="M23 34c4 1 10 1 14 0" stroke="#F8D7E0" stroke-width="1.6"/>`],
-  ['Olivia Dean', 'olivia dean', `<path d="M30 51C10 37 8 26 11 19c4-9 15-8 19 1 4-9 15-10 19-1 3 7 1 18-19 32z" ${st} fill="#B4405F"/><path d="M17 23c1-4 4-5 7-4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`],
-  ['Sienna Spiro', 'sienna spiro', `<g ${st}><path d="M26 28l8 5-14 22-5-4z" fill="#4A1429"/><circle cx="35" cy="20" r="13" fill="#E9CC87"/></g><path d="M25 13l19 15M31 8l16 13M23 21l13 11M44 10L28 31" stroke="#8F6A24" stroke-width="1.8"/>`],
-  ['Olivia Rodrigo', 'olivia rodrigo', `<path d="M30 28C24 8 8 9 9 20c1 8 8 11 13 11-8 1-10 8-6 13 5 5 12-1 14-9 2 8 9 14 14 9 4-5 2-12-6-13 5 0 12-3 13-11 1-11-15-12-21 8z" ${st} fill="#D98BA6"/><path d="M30 22v22M30 23l-5-9M30 23l5-9" stroke="#4A1429" stroke-width="3" stroke-linecap="round" fill="none"/>`],
-  ['Oasis', 'oasis', `<circle cx="30" cy="30" r="22" ${st} fill="#D98BA6"/><circle cx="30" cy="30" r="15" fill="#FCEBF0"/><g fill="#C79C47"><circle cx="30" cy="11" r="4"/><circle cx="49" cy="30" r="4"/><circle cx="30" cy="49" r="4"/><circle cx="11" cy="30" r="4"/><circle cx="43.500" cy="16.500" r="4"/><circle cx="43.500" cy="43.500" r="4"/><circle cx="16.500" cy="43.500" r="4"/><circle cx="16.500" cy="16.500" r="4"/></g>`],
-  ['Coldplay', 'coldplay', `<path d="M30 7l7 15 16 2-12 11 3 17-14-8-14 8 3-17L7 24l16-2z" ${st} fill="#D9B45F"/>`],
-  ['Bruno Mars', 'bruno mars', `<g ${st} fill="#4A1429"><path d="M6 23h48v7c0 11-18 14-22 2h-4c-4 12-22 9-22-2z"/></g><path d="M12 28h8l-4 8zM38 28h8l-4 8z" fill="#E9CC87"/>`],
-];
-function pegatinas() {
-  const l = delaSec(), tiene = p => l.some(d => norm(d.a).includes(p[1])), hay = [...PEG.filter(tiene), ...PEG.filter(p => !tiene(p))];
-  $('#peg').innerHTML = hay.map(p => `<button data-a="${p[1]}" aria-pressed="${artista === p[1]}"><svg viewBox="0 0 60 60" aria-hidden="true">${p[2]}</svg>${p[0]}</button>`).join('');
+function actual() {
+  const d = vista[pos]; if (!d) return;
+  $('#placa').textContent = `${pos + 1} de ${vista.length}`; $('#ant').disabled = !pos; $('#post').disabled = pos === vista.length - 1;
+  $('#actual').innerHTML = `<h2>${esc(d.t)}</h2><p>${linea(d)}</p><div class="acc" data-id="${d.id}">${d.sitio === 'pend' ? tiendas(d).slice(0, 2).map(t => enlace(t, d)).join('') + '<button class="b s" data-ya>Ya lo tengo</button>' : '<button class="b s" data-oye>Escuchar</button>'}<button class="b s" data-ver>Ver ficha</button></div>`;
 }
-$('#peg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const x = $('#peg').scrollLeft; artista = artista === b.dataset.a ? '' : b.dataset.a; pinta(); $('#peg').scrollLeft = x; $(`#peg [data-a="${b.dataset.a}"]`)?.focus({ preventScroll: true }); });
 
-// ---------- Listas ----------
-const delaSec = (s = sec) => discos.filter(d => s === 'casa' ? d.sitio === 'casa' : d.sitio === 'pend' && (s === 'pend' || d.regalo));
+// ---------- Registro ----------
+const delaSec = s => discos.filter(d => d.sitio === s);
 const tiendas = d => {
   const q = encodeURIComponent(`${d.a} ${d.t}`.trim()), qv = encodeURIComponent(`${d.a} ${d.t} vinilo`.trim());
   return [['Amazon', `https://www.amazon.es/s?k=${qv}`], ['Fnac', `https://www.fnac.es/SearchResult/ResultList.aspx?Search=${qv}`], ['Discogs', `https://www.discogs.com/search/?q=${q}&type=all&format_exact=Vinyl`], ['Wallapop', `https://es.wallapop.com/search?keywords=${qv}`]];
 };
-const funda = d => {
-  const f = FUNDAS[[...d.t + d.a].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7) % FUNDAS.length];
-  return `<button class="funda" data-pon style="--cv:${COL[d.color]};--cc:${f[0]};--ct:${f[1]}" aria-label="Poner ${esc(d.t)}"><span class="v"></span><span class="tapa"><em>${esc(d.t)}</em>${d.p ? `<img src="${esc(d.p.replace('600x600', '400x400'))}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span></button>`;
-};
-const linea = d => esc([d.a, d.y].filter(Boolean).join(', '));
-const tarjeta = d => `<article class="disco" data-id="${d.id}">${funda(d)}<h3>${esc(d.t)}</h3><p>${linea(d)}</p><button class="ed" data-ed>Editar</button></article>`;
-const fila = d => `<article class="fila" data-id="${d.id}"><div>${funda(d)}</div><div><h3>${esc(d.t)}</h3><p>${linea(d)}</p>${sec === 'regalos' || d.ganas > 1 ? `<p class="gan">${GANAS[d.ganas]}</p>` : ''}${d.n ? `<p class="nota">${esc(d.n)}</p>` : ''}
- <div class="tiendas">${d.u ? `<a class="b s mio" href="${esc(d.u)}" target="_blank" rel="noopener">El enlace de Ceci</a>` : ''}${tiendas(d).map(t => `<a class="b s" href="${esc(t[1])}" target="_blank" rel="noopener" aria-label="Buscar ${esc(d.t)} en ${t[0]}">${t[0]}</a>`).join('')}</div>
- <div class="acc"><button class="ed" data-ya>Ya lo tengo</button><button class="ed" data-reg>${d.regalo ? 'Sacar de regalos' : 'Guardar en regalos'}</button><button class="ed" data-ed>Editar</button></div></div></article>`;
-const VACIO = { casa: 'La estantería está vacía. Añade el primer vinilo.', pend: 'No falta ninguno. Cuando Ceci quiera uno nuevo, añádelo aquí.', regalos: 'La carpeta está vacía. En Pendientes, toca «Guardar en regalos» en los que quieras.' };
+const enlace = (t, d) => `<a class="b s" href="${esc(t[1])}" target="_blank" rel="noopener" aria-label="Buscar ${esc(d.t)} en ${t[0]}">${t[0]}</a>`;
+const letra = s => { const c = norm(s).replace(/^[^a-z0-9]+/, '')[0] || '#'; return /[a-z]/.test(c) ? c.toUpperCase() : '0-9'; };
 
-function pinta() {
-  $('#tit').textContent = SEC[sec].n;
-  $$('.indice span').forEach(x => x.textContent = cargado ? delaSec(x.parentNode.dataset.s).length : '');
-  $('#mas').hidden = sec === 'regalos'; $('#mas').textContent = sec === 'casa' ? 'Añadir vinilo' : 'Añadir pendiente';
+function pinta(id = vista[pos]?.id) {
+  $$('.tabs button').forEach(b => { const on = b.dataset.s === sec; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (cargado) b.lastElementChild.textContent = delaSec(b.dataset.s).length; });
   if (!cargado) return;
-  const todos = delaSec(), q = norm($('#busca').value.trim()), o = $('#orden').value;
-  $('#sub').textContent = SEC[sec].s(todos.length);
-  pegatinas(); $('.filtros').hidden = todos.length < 2;
-  const l = todos.filter(d => (!artista || norm(d.a).includes(artista)) && (!q || norm(`${d.t} ${d.a} ${d.n} ${d.y}`).includes(q)))
-    .sort((a, b) => o === 'f' ? (sec === 'regalos' ? b.ganas - a.ganas : 0) || b.f - a.f : o === 'y' ? (a.y || 9999) - (b.y || 9999) : norm(a[o]).localeCompare(norm(b[o])) || (a.y || 0) - (b.y || 0));
-  let h = discos.some(d => d.ej) ? '<div class="aviso"><span>Hay discos de ejemplo para ver cómo queda.</span><button class="b s" data-ej>Quitar los ejemplos</button></div>' : '';
-  if (!todos.length && !artista) h += `<div class="vacio"><p>${VACIO[sec]}</p></div>`;
-  else if (!l.length && artista && !q) { const p = PEG.find(x => x[1] === artista)[0]; h += `<div class="vacio"><p>Aquí no hay nada de ${p} todavía.</p><button class="b f" data-de="${p}">Buscar discos de ${p}</button></div>`; }
-  else if (!l.length) h += '<div class="vacio"><p>Ningún disco coincide con la búsqueda.</p></div>';
-  else if (sec === 'casa') h += `<div class="caja">${l.map(tarjeta).join('')}</div>`;
-  else if (sec === 'pend') h += l.map(fila).join('').replace(/^/, '<div>') + '</div>';
-  else h += `<div class="carpeta"><div class="hoja">${l.map(fila).join('')}</div></div>`;
-  $('#lista').innerHTML = h; marca();
+  const todos = delaSec(sec), regs = todos.filter(d => d.regalo).length, q = norm($('#busca').value.trim()), o = $('#orden').value;
+  if (!regs && sec === 'pend') soloReg = false;
+  $('#soloreg').hidden = sec !== 'pend' || !regs; $('#soloreg').textContent = `Carpeta de regalos (${regs})`; $('#soloreg').setAttribute('aria-pressed', soloReg);
+  const cmp = (a, b) => norm(a).localeCompare(norm(b), 'es');
+  vista = todos.filter(d => (sec === 'casa' || !soloReg || d.regalo) && (!q || norm(`${d.t} ${d.a} ${d.n} ${d.y} ${d.de}`).includes(q)))
+    .sort((a, b) => o === 'f' ? b.f - a.f : o === 'y' ? (a.y || 9999) - (b.y || 9999) : o === 't' ? cmp(a.t, b.t) : cmp(a.a, b.a) || (a.y || 0) - (b.y || 0));
+  $('#hay').hidden = $('#cub').hidden = !vista.length; $('#nada').hidden = !!vista.length;
+  if (!vista.length) {
+    $('#nada').innerHTML = todos.length ? '<p>Ningún disco coincide con la búsqueda.</p>' : `<p>${sec === 'casa' ? 'La cubeta está vacía. Añade el primer disco.' : 'Aún no hay ninguno. Añade el próximo que te quieras comprar.'}</p><button class="b f" id="otro">Añadir disco</button>`;
+    if ($('#otro')) $('#otro').onclick = () => abre(); return;
+  }
+  riel.innerHTML = vista.map((d, i) => `<div class="hueco"><button data-i="${i}" tabindex="-1" aria-label="${esc(d.t)}, ${esc(d.a)}">${tapa(d, 600)}</button></div>`).join('');
+  pos = Math.max(0, vista.findIndex(d => d.id === id)); ve(pos, false); coloca(); actual();
+  $('#rt').textContent = q ? 'Resultados' : sec === 'pend' && soloReg ? 'Carpeta de regalos' : 'Registro completo';
+  const art = new Set(vista.map(d => norm(d.a))).size, an = vista.map(d => d.y).filter(Boolean);
+  $('#resumen').textContent = `${vista.length} ${vista.length === 1 ? 'disco' : 'discos'}, ${art} ${art === 1 ? 'artista' : 'artistas'}${an.length > 1 ? `, de ${Math.min(...an)} a ${Math.max(...an)}` : ''}`;
+  let l = ''; $('#lista').innerHTML = vista.map(d => {
+    const g = o === 'a' ? letra(d.a) : o === 't' ? letra(d.t) : o === 'y' ? (d.y ? `Años ${String(d.y).slice(2, 3)}0` : 'Sin año') : '', cab = g !== l && g ? `<div class="letra">${g}</div>` : ''; l = g;
+    return `${cab}<button class="fila" data-id="${d.id}"><span class="mini">${tapa(d, 120)}</span><span><b>${esc(o === 'a' ? d.a || 'Sin artista' : d.t)}</b><small>${esc(o === 'a' ? d.t : d.a)}</small></span><i>${d.y || ''}<br>${sec === 'casa' ? FMT[d.fmt || 'lp'] : d.regalo ? 'Regalo' : ''}</i></button>`;
+  }).join('');
+  $('#ej').hidden = !discos.some(d => d.ej);
 }
-$('#busca').oninput = $('#orden').onchange = pinta;
-$('#lista').addEventListener('click', async e => {
-  const b = e.target.closest('button'); if (!b) return;
-  if ('re' in b.dataset) return carga();
-  if ('de' in b.dataset) { abre(); $('#q').value = b.dataset.de; return buscaDisco(); }
-  if ('ej' in b.dataset) { if (await manda('quitar_ejemplos', {})) { para(); tost('Ejemplos quitados'); } return; }
-  const d = discos.find(x => x.id === b.closest('[data-id]')?.dataset.id); if (!d) return;
-  if ('pon' in b.dataset) return puesto?.id === d.id ? para() : pon(d);
-  if ('ed' in b.dataset) return abre(d);
-  if ('ya' in b.dataset) { if (await manda('cambiar', { id: d.id, sitio: 'casa' })) tost(`${d.t} ya está en casa`, 'Deshacer', () => manda('cambiar', { ...d })); }
-  if ('reg' in b.dataset) { if (await manda('cambiar', { id: d.id, regalo: d.regalo ? 0 : 1 })) tost(d.regalo ? 'Fuera de la carpeta de regalos' : 'Guardado en regalos'); }
+function ir(s, reg = false) { sec = s; soloReg = reg; $('#busca').value = ''; pos = 0; vista = []; history.replaceState(null, '', reg ? '#regalos' : s === 'pend' ? '#quiero' : location.pathname); pinta(); }
+function muestra(d) { if (d.sitio !== sec) { sec = d.sitio; } soloReg = soloReg && !!d.regalo; $('#busca').value = ''; pinta(d.id); }
+$('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.s !== sec) ir(b.dataset.s); });
+$('.tabs').addEventListener('keydown', e => { if (/Arrow(Left|Right)/.test(e.key)) { e.preventDefault(); ir(sec === 'casa' ? 'pend' : 'casa'); $('.tabs [aria-selected=true]').focus(); } });
+$('#busca').oninput = $('#orden').onchange = () => pinta();
+$('#soloreg').onclick = () => { const r = !soloReg; ir('pend', r); };
+$('#lista').addEventListener('click', e => { const b = e.target.closest('.fila'); if (b) { const i = vista.findIndex(d => d.id === b.dataset.id); ve(i, false); ficha(vista[i]); } });
+$('#quitaej').onclick = async () => { if (await manda('quitar_ejemplos', {})) { para(); tost('Discos inventados quitados'); } };
+
+// ---------- Ficha ----------
+const fic = $('#fic'); let abierta = null;
+function ficha(d) {
+  abierta = d.id; const c = d.sitio === 'casa', eur = d.pr ? d.pr.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' }) : '';
+  const datos = [['Formato', FMT[d.fmt || 'lp']], c && ['Color', d.color[0].toUpperCase() + d.color.slice(1)], c && ['Estado', EST[d.est || 0]], c && ['De dónde salió', d.de], c && ['Desde', d.fe && new Date(d.fe + 'T12:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })], !c && ['Ganas', GANAS[d.ganas || 1]], ['Precio', eur], ['Nota', d.n]].filter(x => x && x[1]);
+  $('#fi').innerHTML = `<div data-id="${d.id}"><div class="top"><div class="caj${puesto?.id === d.id ? ' suena' : ''}" style="${colores(d)}"><span class="v"></span>${tapa(d, 600)}</div><div><h2 tabindex="-1">${esc(d.t)}</h2><p>${linea(d)}</p></div></div>
+  <dl>${datos.map(x => `<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
+  ${c ? '' : `<h3>Dónde encontrarlo</h3><div class="acc">${d.u ? `<a class="b s oro" href="${esc(d.u)}" target="_blank" rel="noopener">Mi enlace</a>` : ''}${tiendas(d).map(t => enlace(t, d)).join('')}</div><div class="acc"><button class="b f s" data-ya>Ya lo tengo</button><button class="b s" data-reg>${d.regalo ? 'Sacar de regalos' : 'Guardar en regalos'}</button></div>`}
+  <div class="fin"><button class="b s iz" data-oye>${puesto?.id === d.id ? 'Parar' : 'Escuchar'}</button><button class="b s" data-ed>Editar</button><button class="b s" data-cierra>Cerrar</button></div></div>`;
+  if (!fic.open) fic.showModal(); $('#fi h2').focus({ preventScroll: true });
+}
+fic.addEventListener('close', () => abierta = null);
+fic.addEventListener('click', e => { if (e.target === fic) fic.close(); });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-id] button'); if (!b) return; const d = discos.find(x => x.id === b.closest('[data-id]').dataset.id); if (!d) return; const k = b.dataset;
+  if ('cierra' in k) fic.close();
+  if ('ver' in k) ficha(d);
+  if ('ed' in k) { fic.close(); abre(d); }
+  if ('oye' in k) { puesto?.id === d.id ? para() : pon(d); if (abierta) ficha(d); }
+  if ('ya' in k && await manda('cambiar', { id: d.id, sitio: 'casa' })) { fic.close(); tost(`${d.t} ya está en la cubeta`, 'Deshacer', () => manda('cambiar', { ...d })); }
+  if ('reg' in k && await manda('cambiar', { id: d.id, regalo: d.regalo ? 0 : 1 })) { const n = discos.find(x => x.id === d.id); if (abierta && n) ficha(n); tost(d.regalo ? 'Fuera de la carpeta de regalos' : 'Guardado en regalos'); }
 });
+
+// ---------- Sonido ----------
+const audio = $('#audio'), MUDO = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+let puesto = null, cola = [], n = 0, turno = 0;
+async function pon(d) {
+  const t = ++turno; audio.pause(); audio.src = MUDO; audio.play().catch(() => {}); // desbloquea el sonido en iPhone
+  puesto = d; cola = []; n = 0; $('#ahora').hidden = false; $('#ahora b').textContent = d.t; $('#ahora small').textContent = d.a; $('#sig').hidden = true;
+  let fallo = false;
+  try { if (d.cid) cola = (await (await fetch('/api/buscar?pistas=' + d.cid)).json()).r || []; } catch { fallo = true; }
+  if (t !== turno) return;
+  if (cola.length) { $('#sig').hidden = cola.length < 2; pista(); } else { para(); if (abierta === d.id) ficha(d); tost(fallo ? 'No se ha podido cargar el sonido' : 'De este disco no hay fragmentos para escuchar'); }
+}
+function pista() { audio.src = cola[n].u; audio.play().catch(() => {}); $('#ahora small').textContent = `${cola[n].n}, ${puesto.a}`; }
+function sig() { if (cola.length) { n = (n + 1) % cola.length; pista(); } }
+function para() { turno++; audio.pause(); puesto = null; cola = []; $('#ahora').hidden = true; }
+audio.addEventListener('ended', () => cola.length && sig());
+$('#sig').onclick = sig; $('#para').onclick = para;
 
 // ---------- Datos ----------
 let tt; function tost(m, txt, fn) {
@@ -167,7 +134,7 @@ async function carga() {
   try {
     const r = await fetch('/api/estado'); if (!r.ok) throw 0; const j = await r.json();
     if (ocupado) return; discos = j.discos; cargado = true; pinta();
-  } catch { if (!cargado) $('#lista').innerHTML = '<div class="vacio"><p>No se han podido cargar los discos. Comprueba la conexión.</p><button class="b" data-re>Volver a intentarlo</button></div>'; }
+  } catch { if (!cargado) { $('#nada').innerHTML = '<p>No se han podido cargar los discos. Comprueba la conexión.</p><button class="b" id="re">Volver a intentarlo</button>'; $('#re').onclick = carga; }; }
 }
 let ult = Date.now(); addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - ult > 20000) { ult = Date.now(); carga(); } });
 
@@ -194,11 +161,11 @@ async function manda(op, a) {
 const f = $('#form'), dlg = $('#dlg'); let edit = null, port = { p: '', cid: null };
 $('#cols').innerHTML = Object.entries(COL).map(([k, c]) => `<label title="${k}"><input type="radio" name="color" value="${k}" aria-label="${k}"><i style="--cv:${c}"></i></label>`).join('');
 const portada = (p, cid) => { port = { p: p || '', cid: cid || null }; $('#eleg').hidden = !p; if (p) $('#eleg img').src = p; };
-const lados = () => { const c = f.sitio.value === 'casa'; $('#gcolor').hidden = !c; $('#gpend').hidden = c; };
+const lados = () => { const c = f.sitio.value === 'casa'; $('#gcasa').hidden = !c; $('#gpend').hidden = c; };
 function abre(d) {
   edit = d || null; f.reset(); $('#res').innerHTML = '';
-  const x = d || { sitio: sec === 'casa' ? 'casa' : 'pend', color: 'negro', ganas: 1 };
-  for (const k of ['t', 'a', 'y', 'u', 'n', 'sitio', 'color', 'ganas']) f[k].value = x[k] ?? '';
+  const x = d || { sitio: sec, color: 'negro', ganas: 1, fmt: 'lp', est: 0, regalo: soloReg ? 1 : 0 };
+  for (const k of ['t', 'a', 'y', 'u', 'n', 'sitio', 'color', 'ganas', 'fmt', 'est', 'de', 'fe', 'pr']) f[k].value = x[k] ?? ({ fmt: 'lp', est: 0 }[k] ?? '');
   f.regalo.checked = !!x.regalo; portada(x.p, x.cid); lados();
   $('#dt').textContent = d ? 'Editar disco' : 'Añadir disco'; $('#borra').hidden = !d;
   dlg.showModal(); dlg.scrollTop = 0; if (!d) $('#q').focus();
@@ -220,12 +187,13 @@ async function buscaDisco() {
 $('#res').onclick = e => { const b = e.target.closest('button'); if (!b) return; const x = hallados[b.dataset.i]; f.t.value = x.t; f.a.value = x.a; f.y.value = x.y || ''; portada(x.p, x.cid); $('#res').innerHTML = ''; $('#q').value = ''; $('#guarda').focus(); };
 f.onsubmit = async e => {
   e.preventDefault(); if ($('#guarda').disabled) return;
-  const a = { t: f.t.value, a: f.a.value, y: f.y.value, sitio: f.sitio.value, color: f.color.value, ganas: f.ganas.value, regalo: f.regalo.checked ? 1 : 0, u: f.u.value, n: f.n.value, ...port };
+  const a = { t: f.t.value, a: f.a.value, y: f.y.value, sitio: f.sitio.value, color: f.color.value, ganas: f.ganas.value, regalo: f.regalo.checked ? 1 : 0, u: f.u.value, fmt: f.fmt.value, est: f.est.value, de: f.de.value, fe: f.fe.value, pr: f.pr.value.replace(',', '.'), n: f.n.value, ...port };
   $('#guarda').disabled = true;
   const era = edit, ok = await manda(era ? 'cambiar' : 'poner', era ? { id: era.id, ...a } : a);
   $('#guarda').disabled = false;
-  if (ok) { dlg.close(); tost(era ? 'Cambios guardados' : a.sitio === 'casa' ? `${a.t} ya está en casa` : `${a.t} está en pendientes`); }
+  if (ok) { dlg.close(); if (!era) muestra(discos.at(-1)); tost(era ? 'Cambios guardados' : a.sitio === 'casa' ? `${a.t}, en la cubeta` : `${a.t}, en los que quieres`); }
 };
 $('#borra').onclick = async () => { const d = edit; if (await manda('quitar', { id: d.id })) { dlg.close(); if (puesto?.id === d.id) para(); tost(`${d.t} quitado`, 'Deshacer', () => manda('poner', d)); } };
 
-etiqueta(); simbolo(); sec = SEC[location.hash.slice(1)] ? location.hash.slice(1) : 'casa'; ir(sec, false); aguja(); disco.classList.add('pista'); carga();
+const h0 = location.hash; if (h0 === '#regalos') { sec = 'pend'; soloReg = true; } else if (h0 === '#quiero' || h0 === '#pend') sec = 'pend';
+pinta(); carga();
