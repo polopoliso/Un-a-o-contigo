@@ -25,7 +25,7 @@ export async function encontrar(t, a) {
   for (const r of await buscar(`${a} ${t}`, 25)) {
     const rt = norm(r.t), ra = norm(r.a);
     if (/karaoke|tribute|made famous/.test(rt + ra)) continue;
-    const artista = ra === na ? 3 : (ra.includes(na) || na.includes(ra)) ? 2 : 0;
+    const artista = ra === na ? 3 : (ra.includes(na) || na.includes(ra) || na.split(' ').every(w => ra.split(' ').includes(w))) ? 2 : 0;
     const titulo = rt === nt ? 4 : rt.startsWith(nt + ' ') ? 2 : 0;
     if (!titulo || (!artista && na)) continue;
     const n = artista + titulo - (r.t.length > t.length ? 0.5 : 0);

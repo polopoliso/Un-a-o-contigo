@@ -1,7 +1,7 @@
 // Tandas de discos. Cada tanda entra una sola vez: para añadir más, pon una nueva con otro id.
 // sitio: 'casa' | 'pend'. ej: 1 = disco de ejemplo (se puede quitar de golpe desde la web).
 export default [
-  { id: 'ejemplos', discos: [
+  { id: 'ejemplos-2', cambia_ejemplos: 1, discos: [
     { t: 'Thriller', a: 'Michael Jackson', y: 1982, sitio: 'casa', color: 'negro', ej: 1 },
     { t: 'High School Musical', a: 'High School Musical Cast', y: 2006, sitio: 'casa', color: 'rojo', ej: 1 },
     { t: "Short n' Sweet", a: 'Sabrina Carpenter', y: 2024, sitio: 'casa', color: 'azul', ej: 1 },
