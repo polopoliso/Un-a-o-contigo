@@ -12,18 +12,18 @@ const riel = $('#riel'), paso = () => riel.firstElementChild?.offsetWidth || 1;
 const colores = d => { const f = FUNDAS[[...d.t + d.a].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 7) % FUNDAS.length]; return `--cv:${COL[d.color]};--cc:${f[0]};--ct:${f[1]}`; };
 const tapa = (d, px) => `<span class="tapa" style="${colores(d)}"><em>${esc(d.t)}</em>${d.p ? `<img src="${esc(d.p.replace('600x600', px + 'x' + px))}" alt="" loading="lazy" draggable="false" onerror="this.remove()">` : ''}</span>`;
 const linea = d => esc([d.a, d.y].filter(Boolean).join(', '));
-let cuadro = 0;
+const ANG = 27; let cuadro = 0;
 function coloca() {
-  cuadro = 0; const p = paso(), x0 = riel.scrollLeft / p, c = riel.clientWidth, k = [...riel.children];
-  const alcance = Math.ceil(c / p / 2) + 2;
+  cuadro = 0; const p = paso(), x0 = riel.scrollLeft / p, k = [...riel.children];
+  const alcance = 4; $('#brillo').style.transform = `rotate(${-x0 * ANG}deg)`;
   k.forEach((h, i) => {
     const x = i - x0, b = h.firstElementChild, lejos = Math.abs(x) > alcance;
     h.style.visibility = lejos ? 'hidden' : ''; if (lejos) return;
-    const m = Math.max(-1, Math.min(1, x)), ap = Math.abs(m); // al centro, de frente; a los lados, de canto
-    b.style.transform = `perspective(900px) translateX(${m * p * .95}px) translateZ(${-ap * 130}px) rotateY(${-m * 52}deg)`;
+    const g = x * ANG, ap = Math.min(1, Math.abs(x)); // cada disco ocupa su sitio en el borde de la rueda
+    b.style.transform = `translateX(${-x * p}px) rotate(${g}deg)`; b.style.setProperty('--e', 1 - ap * .24);
     h.style.zIndex = 500 - Math.round(Math.abs(x) * 10);
   });
-  const n = Math.max(0, Math.min(vista.length - 1, Math.round(x0))); if (n !== pos) { pos = n; actual(); }
+  const n = Math.max(0, Math.min(vista.length - 1, Math.round(x0))); if (n !== pos) { pos = n; actual(true); }
 }
 riel.addEventListener('scroll', () => { cuadro ||= requestAnimationFrame(coloca); }, { passive: true });
 addEventListener('resize', () => { riel.scrollLeft = pos * paso(); coloca(); });
@@ -35,10 +35,12 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') { e.preventDefault(); ve(pos - 1); } if (e.key === 'ArrowRight') { e.preventDefault(); ve(pos + 1); }
 });
 
-function actual() {
+function actual(anima) {
   const d = vista[pos]; if (!d) return;
   $('#placa').textContent = `${pos + 1} de ${vista.length}`; $('#ant').disabled = !pos; $('#post').disabled = pos === vista.length - 1;
-  $('#actual').innerHTML = `<h2>${esc(d.t)}</h2><p>${linea(d)}</p><div class="acc" data-id="${d.id}">${d.sitio === 'pend' ? tiendas(d).slice(0, 2).map(t => enlace(t, d)).join('') + '<button class="b s" data-ya>Ya lo tengo</button>' : '<button class="b s" data-oye>Escuchar</button>'}<button class="b s" data-ver>Ver ficha</button></div>`;
+  $('#info').innerHTML = `<h2>${esc(d.t)}</h2><p>${linea(d)}</p>`;
+  if (anima) { const f = $('#info'); f.classList.remove('sale'); f.offsetWidth; f.classList.add('sale'); }
+  $('#actual').innerHTML = `<div class="acc" data-id="${d.id}">${d.sitio === 'pend' ? tiendas(d).slice(0, 2).map(t => enlace(t, d)).join('') + '<button class="b s" data-ya>Ya lo tengo</button>' : '<button class="b s" data-oye>Escuchar</button>'}<button class="b s" data-ver>Ver ficha</button></div>`;
 }
 
 // ---------- Registro ----------
@@ -52,6 +54,7 @@ const letra = s => { const c = norm(s).replace(/^[^a-z0-9]+/, '')[0] || '#'; ret
 
 function pinta(id = vista[pos]?.id) {
   $$('.tabs button').forEach(b => { const on = b.dataset.s === sec; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (cargado) b.lastElementChild.textContent = delaSec(b.dataset.s).length; });
+  $('.tabs').classList.toggle('der', sec === 'pend');
   if (!cargado) return;
   const todos = delaSec(sec), regs = todos.filter(d => d.regalo).length, q = norm($('#busca').value.trim()), o = $('#orden').value;
   if (!regs && sec === 'pend') soloReg = false;
@@ -197,3 +200,17 @@ $('#borra').onclick = async () => { const d = edit; if (await manda('quitar', { 
 
 const h0 = location.hash; if (h0 === '#regalos') { sec = 'pend'; soloReg = true; } else if (h0 === '#quiero' || h0 === '#pend') sec = 'pend';
 pinta(); carga();
+
+// ---------- Portada: el disco crece hasta convertirse en la rueda de la web ----------
+(() => {
+  const p = $('#portada'), d = p.querySelector('.d'), quieto = matchMedia('(prefers-reduced-motion:reduce)').matches; let ido = false;
+  const fuera = () => {
+    if (ido) return; ido = true; scrollTo(0, 0);
+    const a = d.getBoundingClientRect(), b = $('#rueda').getBoundingClientRect();
+    if (b.width && !quieto) d.style.transform = `translate(${b.left + b.width / 2 - a.left - a.width / 2}px,${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${b.width / a.width})`;
+    p.classList.add('fuera'); setTimeout(() => document.body.classList.remove('espera'), quieto ? 0 : 650); setTimeout(() => p.remove(), 1500);
+  };
+  p.addEventListener('click', fuera);
+  const letras = document.fonts ? Promise.race([document.fonts.load('40px Niconne'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
+  letras.catch(() => {}).then(() => setTimeout(fuera, quieto ? 1200 : 3300));
+})();
