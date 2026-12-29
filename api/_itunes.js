@@ -89,7 +89,7 @@ async function dzPistas(id) {
 }
 const esCine = /soundtrack|motion picture|banda sonora|\bb\.?s\.?o\b|broadway|cast recording|\bcast\b|(music|songs|score) (from|inspired)|original score|musical|the movie|television|\bfilm\b/i;
 const VARIOS = /^(varios( artistas)?|various( artists)?|v\.?a\.?)$/i;
-const limpio = t => t.replace(/\s*[([][^)\]]*(soundtrack|motion picture|banda sonora|music from|songs from)[^)\]]*[)\]]/gi, '').replace(/\s*[-:]?\s*(the )?original (motion picture )?soundtrack$/i, '').trim() || t;
+const limpio = t => t.replace(/\s*[([][^)\]]*(soundtrack|motion picture|banda sonora|music from|songs from)[^)\]]*[)\]]/gi, '').replace(/\s*[-:]?\s*(the )?(original|official|music from the)( motion picture)?( original)? soundtrack$/i, '').trim() || t;
 export async function cine(q) {
   const nq = norm(q).replace(/\b(banda sonora|bso|soundtrack|pelicula|la pelicula|the movie|disco de)\b/g, ' ').replace(/ +/g, ' ').trim(); if (nq.length < 2) return [];
   const term = encodeURIComponent(nq), pals = nq.split(' ');
@@ -111,7 +111,7 @@ export async function cine(q) {
     const va = VARIOS.test(d.a);
     d.puntos = (nt === nq ? 6 : nt.startsWith(nq + ' ') ? 3 : 0) + (/motion picture|banda sonora|the movie|original soundtrack/i.test(d.t) ? 2 : 0) + (va ? 2 : 0) - (/live|concert|karaoke|kids|inspired|piano|orchestra/i.test(d.t + d.a) ? 3 : 0) - (d.n < 6 ? 2 : 0);
     d.t = limpio(d.t); if (va) d.a = 'Varios artistas'; d.cine = 1;
-    const k = norm(d.t) + '|' + norm(d.a), otro = [...vistos.values()].find(o => o.k === k && (o.y === d.y || !d.y));
+    const k = norm(d.t) + '|' + norm(d.a), otro = [...vistos.values()].find(o => (o.k === k && (o.y === d.y || !d.y)) || (!d.y && o.n === d.n && norm(o.t) === norm(d.t)));
     if (!otro) vistos.set(d.cid, { ...d, k }); else if (d.y && otro.puntos < d.puntos) { vistos.delete(otro.cid); vistos.set(d.cid, { ...d, k }); }
   }
   const r = [...vistos.values()].sort((a, b) => b.puntos - a.puntos || (a.y || 9999) - (b.y || 9999)).slice(0, 40);

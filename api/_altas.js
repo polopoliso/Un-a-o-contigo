@@ -80,4 +80,11 @@ export default [
     {"t": "Las locuras de Parchís", "a": "Parchís", "p": "/portadas/parchis.jpg"},
     {"t": "Quina nit", "a": "Sau", "p": "/portadas/sau.jpg"},
   ] },
+  { id: 'ceci-2', discos: [
+    {"t": "Dirty Dancing", "a": "Varios artistas", "sitio": "casa", "y": 1987, "cid": 254938499},
+    {"t": "Grease", "a": "Varios artistas", "sitio": "casa", "y": 1978, "cid": "dz115882092"},
+    {"t": "Pretty Woman", "a": "Varios artistas", "sitio": "casa", "y": 1990, "p": ""},
+    {"t": "High School Musical", "a": "Varios artistas", "sitio": "casa", "y": 2006, "cid": 714552845},
+    {"t": "Thriller", "a": "Michael Jackson", "sitio": "casa", "y": 1982, "cid": 269572838},
+  ] },
 ];
