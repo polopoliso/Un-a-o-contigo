@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Trayectoria</title><meta name="description" content="Simulador de vida y negocios que empieza con tu situación real.">
+<meta property="og:title" content="Trayectoria"><meta property="og:description" content="Empiezas con tu edad, tu municipio, tu trabajo y tu dinero. Lo que venga después lo decides tú."><meta property="og:image" content="https://trayectoria-game.vercel.app/img/compartir.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Trayectoria"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icono-180.png"><link rel="icon" href="/img/icono-192.png">
+<link rel="preload" href="/fonts/franklin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/css/vida.css">
+</head><body>
+<div id="app" hidden>
+<header id="cab"><button id="yo" aria-label="Tu currículum"></button><div id="pat"><small>Patrimonio neto</small><b></b><span></span></div><div id="fecha"><b></b><button id="pasa"></button></div></header>
+<div id="med"></div>
+<main><section id="v-vida"></section><section id="v-mapa" hidden><canvas id="mapa"></canvas><div id="niveles"></div><div id="mas"><button data-f="zoom" data-d="1" aria-label="Acercar">+</button><button data-f="zoom" data-d="-1" aria-label="Alejar">−</button></div><div id="lugar"></div><a id="fuente" href="https://pnoa.ign.es" target="_blank" rel="noopener">PNOA CC-BY 4.0 scne.es</a></section><section id="v-dinero" hidden></section><section id="v-cv" hidden></section><section id="v-gente" hidden></section></main>
+<div id="escribe"><div id="ideas"></div><form id="accion"><input id="txt" maxlength="300" placeholder="¿Qué haces ahora?" autocomplete="off" enterkeyhint="send" aria-label="Escribe lo que quieres hacer"><button aria-label="Hacerlo"><b id="jug"></b></button></form></div>
+<nav id="nav"></nav></div>
+<div id="capa"></div><div id="aviso" role="status"></div><div id="inicio"></div>
+<noscript>Trayectoria necesita JavaScript.</noscript><script type="module" src="/js/app.js"></script></body></html>
