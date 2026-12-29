@@ -13,6 +13,7 @@ export default async function handler(req, res) {
         if (s) { out.sp = s.disco; s.canciones.forEach((u, i) => { if (u) out.r[i].sp = u; }); }
       } catch (e) { console.error(e); dura = 60; }
       else dura = 3600;
+      if (/^dz/.test(cid)) dura = Math.min(dura, 300); // sus fragmentos caducan al rato
     } else if (nuevo.length > 1) {
       const [e, c] = await Promise.all([explorar(nuevo), cine(nuevo).catch(() => null)]);
       out = { ...e, cine: c || [] }; if (!c) dura = 60;

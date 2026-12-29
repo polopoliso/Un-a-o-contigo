@@ -159,7 +159,7 @@ const botones = x => { const d = tengo(x); return d?.sitio === 'casa' ? '' : `${
 function explora() {
   const c = $('#expcab'), z = $('#expres');
   if (!exp) {
-    const n = new Map(); for (const d of discos) if (d.a) n.set(d.a, (n.get(d.a) || 0) + 1);
+    const n = new Map(); for (const d of discos) if (d.a && quienes(d.a) !== 'variosartistas') n.set(d.a, (n.get(d.a) || 0) + 1);
     const suyos = [...n].sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
     c.innerHTML = `<h2>Encuentra tu próximo vinilo</h2><p>Escribe un artista para ver todos sus discos, o una película, serie o musical para ver su banda sonora.</p>${suyos.length ? `<div class="fichas">${suyos.map(a => `<button class="b s" data-art="${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}`;
     z.innerHTML = ''; return;
