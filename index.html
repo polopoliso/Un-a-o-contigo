@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Mundillo</title>
+<meta name="description" content="El dinero mueve el mundo. Haz girar tu planeta, llénalo de negocios y compite con tus amigos.">
+<meta property="og:title" content="Mundillo: el dinero mueve el mundo"><meta property="og:description" content="Haz girar tu planeta, llénalo de negocios absurdos y compite con tus amigos."><meta property="og:image" content="https://mundillo-game.vercel.app/img/compartir.png"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#8fe0f2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mundillo"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/img/icono-180.png"><link rel="icon" href="/img/icono-192.png">
+<link rel="preload" href="/fonts/lilita.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/lexend.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/vendor/three.js"><link rel="stylesheet" href="/css/juego.css">
+</head><body>
+<div id="cielo"><i class="estrellas"></i><i class="rayos"></i></div>
+<canvas id="mundo"></canvas><div id="toque" role="button" aria-label="Girar el planeta"></div><canvas id="fx"></canvas><div id="vuelos"></div>
+<header id="hud">
+  <button id="perfil" class="ficha" aria-label="Tu perfil"><img alt=""><b id="niv">0</b></button>
+  <div id="caja"><div id="dinero">0</div><div id="ritmo"><span id="seg">0</span><b id="mult">×1</b></div><div id="giro"><i></i></div></div>
+  <button id="ajustes" class="ficha" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.4"/><circle cx="9" cy="17" r="2.4"/></svg></button>
+</header>
+<div id="estados"></div>
+<nav id="izq"></nav><nav id="habs"></nav>
+<div id="aviso" role="status"></div><div id="guia"></div>
+<section id="hoja"><button id="asa" aria-label="Subir o bajar el panel"><i></i></button><div id="cuerpo"></div><nav id="tabs"></nav></section>
+<div id="capa"></div>
+<div id="intro"><div class="logo"><span>Mun</span><span>dillo</span></div><p>El dinero mueve el mundo</p><button id="jugar" class="gordo" disabled>Cargando…</button></div>
+<noscript>Mundillo necesita JavaScript para funcionar.</noscript>
+<script type="module" src="/js/juego.js"></script>
+</body></html>

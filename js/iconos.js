@@ -1,0 +1,12 @@
+const s = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+export const ICO = {
+  negocios: s('<path d="M4 10v9h16v-9M3 10l2-5h14l2 5M3 10c0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0 0 3 4.5 3 4.5 0M10 19v-4h4v4"/>'),
+  mejoras: s('<path d="M12 20V6M6 11l6-6 6 6M7 20h10"/>'), cartas: s('<rect x="8" y="4" width="11" height="15" rx="2.5"/><path d="M5 7v11a3 3 0 0 0 3 3h7"/>'),
+  bang: s('<circle cx="12" cy="12" r="3.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.8 2.8M16.2 16.2 19 19M19 5l-2.8 2.8M7.8 16.2 5 19"/>'), amigos: s('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5M16 5a3.5 3.5 0 0 1 0 6.5M18.5 14c2 .8 3 3 3 6"/>'),
+  misiones: s('<path d="M9 5h10M9 12h10M9 19h10"/><path d="m3 5 1.2 1.2L6.5 4M3 12l1.2 1.2L6.5 11M3 19l1.2 1.2L6.5 18"/>'), vecinos: s('<path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/>'),
+  viento: s('<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h6a2.3 2.3 0 1 1-2 3"/>'), billetes: s('<rect x="2.5" y="6.5" width="19" height="11" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/>'),
+  sol: s('<circle cx="12" cy="12" r="4.3"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M19 5l-1.7 1.7M6.7 17.3 5 19"/>'), cometas: s('<circle cx="16.5" cy="7.5" r="3.7"/><path d="M13 9 3.5 14M14.5 11 7 19.5M12.5 6 6 8"/>'), siesta: s('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5zM15 4h4l-4 4.5h4"/>'),
+  x: s('<path d="M5 5l14 14M19 5 5 19"/>'), trofeo: s('<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1.5 4.5 3.5 4.5M17 6h3c0 3-1.5 4.5-3.5 4.5M12 14v4M8 20h8"/>'),
+};
+export const COMETA = '<svg viewBox="0 0 74 74"><path d="M46 26 4 62l30-18-20 26 38-34z" fill="#fff" opacity=".85"/><path d="M48 28 14 60l26-16-14 20 28-26z" fill="#8fe3ff"/><circle cx="50" cy="25" r="17" fill="#ffc52e" stroke="#2a1636" stroke-width="3.5"/><path d="m50 14 3.3 7 7.5.9-5.5 5.2 1.4 7.5-6.7-3.7-6.7 3.7 1.4-7.5-5.5-5.2 7.5-.9z" fill="#fff"/></svg>';
+export const OVNI = '<svg viewBox="0 0 74 74"><path d="M22 34a15 15 0 0 1 30 0z" fill="#bdf3ff" stroke="#2a1636" stroke-width="3.5"/><circle cx="37" cy="28" r="7.5" fill="#ffd9b8"/><path d="M29 24h16l-2-6H31z" fill="#2a1636"/><path d="M33 28h3M38.5 28h3" stroke="#2a1636" stroke-width="3" stroke-linecap="round"/><ellipse cx="37" cy="41" rx="33" ry="12" fill="#7a86a3" stroke="#2a1636" stroke-width="3.5"/><circle cx="16" cy="42" r="3.5" fill="#ffc52e"/><circle cx="37" cy="46" r="3.5" fill="#ff5a4e"/><circle cx="58" cy="42" r="3.5" fill="#ffc52e"/></svg>';
