@@ -106,7 +106,7 @@ function cuadro(n) {
     M.gana(S, J.c.activo * factorGiro() * real);
     const viento = (S.hab.viento?.hasta || 0) > ya;
     if (J.fiebre > 0) { J.fiebre -= real; if (J.fiebre <= 0) { J.fiebre = 0; J.giro = viento ? .95 : .35; document.body.classList.remove('fiebre'); } }
-    else if (viento) J.giro = Math.max(J.giro, .95); else J.giro = Math.max(M.giroMin(S), J.giro - real * .17 / (1 + .3 * M.arb(S, 'inercia')));
+    else if (viento) J.giro = Math.max(J.giro, .95); else J.giro = Math.max(M.giroMin(S), J.giro - real * .13 / (1 + .3 * M.arb(S, 'inercia')));
     if (S.vida > 300 && (proxCometa -= real) < 0) { proxCometa = M.cadaCometa(S) * (.7 + Math.random() * .6); lanza('c'); }
     if (J.cola > 0 && (J.pausaCola = (J.pausaCola || 0) - real) < 0) { J.cola--; J.pausaCola = .8; lanza('c'); }
     if (S.vida > 1e6 && (proxInsp -= real) < 0) { proxInsp = 360 + Math.random() * 300; lanza('i'); } mueveVuelos(dt);

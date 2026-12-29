@@ -29,10 +29,10 @@ function clic(e) {
 }
 /* ---------- altura del panel ---------- */
 const ALT = ['0px', '46dvh', '74dvh'];
-function altura(n) { J.hoja = n; document.documentElement.style.setProperty('--alto', ALT[n]); $('hoja').style.height = ''; encuadra(); guia(); }
+function altura(n) { J.hoja = n; document.documentElement.style.setProperty('--alto', ALT[n]); $('hoja').style.height = ''; clase($('hoja'), 'cerrada', !n); encuadra(); guia(); }
 function asa() { const a = $('asa'), h = $('hoja'); let y0 = null, h0, mov;
   a.onpointerdown = e => { a.setPointerCapture(e.pointerId); y0 = e.clientY; h0 = h.offsetHeight; mov = 0; h.classList.add('tira'); };
-  a.onpointermove = e => { if (y0 == null) return; mov = y0 - e.clientY; h.style.height = Math.max(94, Math.min(innerHeight * .84, h0 + mov)) + 'px'; };
+  a.onpointermove = e => { if (y0 == null) return; mov = y0 - e.clientY; if (Math.abs(mov) > 8) h.classList.remove('cerrada'); h.style.height = Math.max(94, Math.min(innerHeight * .84, h0 + mov)) + 'px'; };
   a.onpointerup = a.onpointercancel = () => { if (y0 == null) return; y0 = null; h.classList.remove('tira'); altura(Math.abs(mov) < 8 ? (J.hoja === 0 ? 1 : 0) : mov > 0 ? Math.min(2, J.hoja + (mov > innerHeight * .4 ? 2 : 1)) : Math.max(0, J.hoja - (mov < -innerHeight * .4 ? 2 : 1))); }; }
 
 /* ---------- avisos ---------- */

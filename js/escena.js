@@ -95,7 +95,7 @@ export function crearEscena(lienzo) {
     if (fotos[clave]) return fotos[clave]; const [k, id] = clave.split(':'), S = new T.Scene(), c = new T.PerspectiveCamera(24, 1, .1, 30), g = new T.Group();
     const li = new T.DirectionalLight(0xfff2da, 2.8); li.position.set(-2, 4, 4); S.add(li, new T.HemisphereLight(0xffffff, 0xa58be0, 1.7), g);
     if (k === 'neg') { const m = negocio(NEG[id].id); anima(m, .8); for (const l of m.userData.luces) l.material.emissiveIntensity = .5; g.add(m); g.rotation.y = -.45; g.position.y = -.78; c.position.set(0, 1.35, 5.1); c.lookAt(0, .02, 0); }
-    else if (k === 'ham') { const m = hamster(id); g.add(m); m.position.y = -.5; g.rotation.y = .35; c.position.set(0, .24, 2.15); c.lookAt(0, .06, 0); }
+    else if (k === 'ham') { const m = hamster(id); g.add(m); m.position.y = -.5; g.rotation.y = .35; c.position.set(0, .24, 2.7); c.lookAt(0, .05, 0); }
     else if (k === 'cara') { const m = hamster(id); g.add(m); m.position.y = -.5; g.rotation.y = .3; c.position.set(0, .2, 1.62); c.lookAt(0, .09, 0); }
     else if (k === 'mundo') { const t0 = datos.tipo, s = suelo, b = bosque, ca = camino; suelo = null; const p0 = gira.children.slice(); planeta(id); g.add(suelo, bosque); suelo = s; bosque = b; camino = ca; gira.children.slice().forEach(x => { if (!p0.includes(x)) gira.remove(x); }); aire.material.uniforms.c.value.set(tipoDe(t0).aire); g.rotation.set(.3, -.3, .3); c.position.set(0, 0, 5.6); }
     R.shadowMap.autoUpdate = false; R.setPixelRatio(1); R.setSize(200, 200, false); R.render(S, c); const u = lienzo.toDataURL('image/png'); R.shadowMap.autoUpdate = true; medida(W, H); g.traverse(m => m.geometry?.dispose()); return fotos[clave] = u;
