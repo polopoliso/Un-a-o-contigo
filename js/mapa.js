@@ -3,7 +3,7 @@ import { tesela, TEMA, FUENTE } from './digital.js';
 const RAD = Math.PI / 180, X = lon => (lon + 180) / 360, Y = lat => { const s = Math.sin(lat * RAD); return .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
 const iX = x => x * 360 - 180, iY = y => (2 * Math.atan(Math.exp((.5 - y) * 2 * Math.PI)) - Math.PI / 2) / RAD;
 const traza = (anillos, q) => { const p = new Path2D(); let a = 9, b = 9, c = -9, d = -9; for (const r of anillos) { let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; const u = X(x / q), v = Y(Math.max(-84, Math.min(84, y / q))); if (u < a) a = u; if (u > c) c = u; if (v < b) b = v; if (v > d) d = v; i ? p.lineTo(u, v) : p.moveTo(u, v); } p.closePath(); } return { p, caja: [a, b, c, d] }; };
-const bajar = u => fetch('/geo/' + u).then(r => { if (!r.ok) throw 0; return r.json(); });
+const bajar = u => fetch('/geo/' + u + '?v=3').then(r => { if (!r.ok) throw 0; return r.json(); });
 export const municipios = (() => { let p; return () => p ||= bajar('municipios.json').catch(e => { p = null; throw e; }); })();
 export const teselaURL = (z, a, b) => `https://www.ign.es/wmts/pnoa-ma?layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix=${z}&TileCol=${a}&TileRow=${b}`;
 // Vista aérea fija, para la entrada y la ficha del municipio
