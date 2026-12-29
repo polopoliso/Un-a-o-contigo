@@ -80,7 +80,7 @@ function pinta(id = vista[pos]?.id) {
   cuenta(vista.length);
   const art = new Set(vista.map(d => norm(d.a))).size, an = vista.map(d => d.y).filter(Boolean);
   $('#resumen').textContent = `${art} ${art === 1 ? 'artista' : 'artistas'}${an.length > 1 ? `, de ${Math.min(...an)} a ${Math.max(...an)}` : ''}`;
-  const gal = modo === 'gal'; $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modo));
+  const gal = modo === 'gal'; $$('.seg [data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === modo));
   $('#gal').hidden = $('#zoom').hidden = !gal; $('#lista').hidden = gal;
   if (gal) { $('#lista').innerHTML = ''; mosaico(); }
   else {
@@ -150,9 +150,10 @@ new IntersectionObserver(es => {
 // ---------- Descubrir: discos que aún no tiene ----------
 const hallazgos = new Map(); let exp = null, expn = 0;
 const pelado = s => norm(s).replace(/\(.*?\)|\[.*?\]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '') || norm(s);
+const quienes = a => /^(vario[su]s?( artist(a)?s)?)$/i.test(norm(a).trim()) ? 'variosartistas' : pelado(a);
 const tengo = x => { // el mismo disco, aunque sea otra edición
-  const t = pelado(x.t), a = pelado(x.a);
-  return discos.find(d => d.cid && d.cid === x.cid) || discos.find(d => { const b = pelado(d.a); return pelado(d.t) === t && b && a && (b === a || b.includes(a) || a.includes(b)); });
+  const t = pelado(x.t), a = quienes(x.a);
+  return discos.find(d => d.cid && d.cid === x.cid) || discos.find(d => { const b = quienes(d.a); return pelado(d.t) === t && b && a && (b === a || b.includes(a) || a.includes(b)); });
 };
 const botones = x => { const d = tengo(x); return d?.sitio === 'casa' ? '' : `${d ? '' : '<button class="b f" data-alta="pend">Lo quiero</button>'}<button class="b" data-alta="casa">${d ? 'Ya lo tengo' : 'Lo tengo'}</button>`; };
 function explora() {
@@ -160,28 +161,32 @@ function explora() {
   if (!exp) {
     const n = new Map(); for (const d of discos) if (d.a) n.set(d.a, (n.get(d.a) || 0) + 1);
     const suyos = [...n].sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x[0]);
-    c.innerHTML = `<h2>Encuentra tu próximo vinilo</h2><p>Escribe un artista para ver todos sus discos.</p>${suyos.length ? `<div class="fichas">${suyos.map(a => `<button class="b s" data-art="${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}`;
+    c.innerHTML = `<h2>Encuentra tu próximo vinilo</h2><p>Escribe un artista para ver todos sus discos, o una película, serie o musical para ver su banda sonora.</p>${suyos.length ? `<div class="fichas">${suyos.map(a => `<button class="b s" data-art="${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}`;
     z.innerHTML = ''; return;
   }
   if (exp.estado) { c.innerHTML = `<p>${exp.estado}</p>`; z.innerHTML = ''; return; }
-  const todos = exp.r.filter(x => exp.cortos || x.tipo === 'disco'), hay = todos.filter(x => tengo(x)?.sitio === 'casa').length, cortos = exp.r.length - exp.r.filter(x => x.tipo === 'disco').length;
-  c.innerHTML = `<h2>${esc(exp.artista || `«${exp.q}»`)}</h2><p>${todos.length ? `${todos.length} ${todos.length === 1 ? 'disco' : 'discos'}${hay ? `, tienes ${hay}` : ''}` : 'No sale ningún disco. Prueba a escribirlo de otra forma.'}</p>${cortos ? `<div class="fichas"><button class="b s" data-cortos>${exp.cortos ? 'Ocultar' : 'Ver también'} singles y EP (${cortos})</button></div>` : ''}`;
+  const pel = exp.modo === 'cine', dos = exp.r.length && exp.cine.length;
+  const todos = pel ? exp.cine : exp.r.filter(x => exp.cortos || x.tipo === 'disco'), hay = todos.filter(x => tengo(x)?.sitio === 'casa').length, cortos = pel ? 0 : exp.r.length - exp.r.filter(x => x.tipo === 'disco').length;
+  c.innerHTML = `<h2>${esc(!pel && exp.artista || `«${exp.q}»`)}</h2>${dos ? `<div class="seg cual" role="group" aria-label="Qué discos ver"><button data-modo="disco" aria-pressed="${!pel}">Discos</button><button data-modo="cine" aria-pressed="${pel}">Bandas sonoras</button></div>` : ''}<p>${todos.length ? `${todos.length} ${pel ? (todos.length === 1 ? 'banda sonora' : 'bandas sonoras') : todos.length === 1 ? 'disco' : 'discos'}${hay ? `, tienes ${hay}` : ''}` : 'No sale ningún disco. Prueba a escribirlo de otra forma.'}</p>${cortos ? `<div class="fichas"><button class="b s" data-cortos>${exp.cortos ? 'Ocultar' : 'Ver también'} singles y EP (${cortos})</button></div>` : ''}`;
   z.innerHTML = todos.map(x => { const d = tengo(x);
-    return `<article class="nuevo" data-id="${x.id}"><button class="cub" data-ver aria-label="Ver ${esc(x.t)}">${tapa(x, 300)}${d ? `<span class="ya">${d.sitio === 'casa' ? 'Lo tienes' : 'Lo quieres'}</span>` : ''}</button><h3>${esc(x.t)}</h3><p>${esc(exp.artista ? [x.y, x.tipo === 'disco' ? '' : x.tipo === 'ep' ? 'EP' : 'single'].filter(Boolean).join(', ') : [x.a, x.y].filter(Boolean).join(', '))}</p><div class="dos2">${botones(x)}</div></article>`; }).join('');
+    return `<article class="nuevo" data-id="${x.id}"><button class="cub" data-ver aria-label="Ver ${esc(x.t)}">${tapa(x, 300)}${d ? `<span class="ya">${d.sitio === 'casa' ? 'Lo tienes' : 'Lo quieres'}</span>` : ''}</button><h3>${esc(x.t)}</h3><p>${esc(!pel && exp.artista ? [x.y, x.tipo === 'disco' ? '' : x.tipo === 'ep' ? 'EP' : 'single'].filter(Boolean).join(', ') : [x.a, x.y].filter(Boolean).join(', '))}</p><div class="dos2">${botones(x)}</div></article>`; }).join('');
 }
 async function busca(q) {
   q = q.trim(); const id = ++expn; if (q.length < 2) { exp = null; return explora(); }
   exp = { estado: 'Buscando…' }; explora();
   try {
     const r = await fetch('/api/buscar?nuevo=' + encodeURIComponent(q.toLowerCase())); if (!r.ok) throw 0; const j = await r.json(); if (id !== expn) return;
-    hallazgos.clear(); j.r.forEach(x => { x.id = 'n' + x.cid; x.sitio = 'nuevo'; x.color = 'negro'; hallazgos.set(x.id, x); });
+    hallazgos.clear(); j.cine ||= []; [...j.r, ...j.cine].forEach(x => { x.id = 'n' + x.cid; x.sitio = 'nuevo'; x.color = 'negro'; hallazgos.set(x.id, x); });
     exp = { ...j, q, cortos: !j.r.some(x => x.tipo === 'disco') };
+    // Si lo escrito es una película y no un artista conocido, primero su banda sonora
+    const lp = j.r.filter(x => x.tipo === 'disco').length, clava = j.cine.some(x => pelado(x.t) === pelado(q));
+    exp.modo = j.cine.length && (!j.r.length || (!j.artista && j.cine[0].puntos > 2) || (clava && lp < 4)) ? 'cine' : 'disco';
   } catch { if (id !== expn) return; exp = { estado: 'El buscador no responde. Espera un momento y vuelve a probar.' }; }
   if (sec === 'busca') explora();
 }
 let te; $('#qexp').oninput = () => { clearTimeout(te); te = setTimeout(() => busca($('#qexp').value), 700); };
 $('#fexp').onsubmit = e => { e.preventDefault(); clearTimeout(te); $('#qexp').blur(); busca($('#qexp').value); };
-$('#expcab').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('cortos' in b.dataset) { exp.cortos = !exp.cortos; explora(); } else { $('#qexp').value = b.dataset.art; busca(b.dataset.art); } });
+$('#expcab').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.modo) { exp.modo = b.dataset.modo; explora(); } else if ('cortos' in b.dataset) { exp.cortos = !exp.cortos; explora(); } else { $('#qexp').value = b.dataset.art; busca(b.dataset.art); } });
 async function alta(x, sitio, b) {
   const d = tengo(x); b.disabled = true; b.textContent = 'Guardando…';
   const antes = new Set(discos.map(y => y.id));

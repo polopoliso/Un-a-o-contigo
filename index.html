@@ -160,6 +160,7 @@ dt,dd{margin:0;padding:6px 0}dt{color:#5d6a83}dd{font-weight:500;overflow-wrap:a
 #exp{padding-top:30px;padding-bottom:130px;min-height:60vh}
 #expcab{text-align:center;margin-bottom:24px}
 #expcab h2{font-size:clamp(28px,6.6vw,42px)}#expcab p{margin:8px 0 0}
+.cual{width:max-content;margin:16px auto 12px}
 .fichas{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:20px}
 .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:28px 16px}
 .nuevo{display:flex;flex-direction:column;min-width:0}
@@ -196,7 +197,7 @@ dt,dd{margin:0;padding:6px 0}dt{color:#5d6a83}dd{font-weight:500;overflow-wrap:a
 <header class="an"><h1>Los vinilos de Ceci</h1></header>
 <div class="an">
  <div class="tabs" role="tablist" aria-label="Cubetas"><button role="tab" data-s="casa">Los tengo<span></span></button><button role="tab" data-s="pend">Los quiero<span></span></button><button role="tab" data-s="busca">Descubrir<span></span></button></div>
- <form id="fexp" role="search" hidden><input class="campo" id="qexp" type="search" enterkeyhint="search" autocomplete="off" placeholder="Artista o disco que no tengas" aria-label="Buscar discos nuevos"></form>
+ <form id="fexp" role="search" hidden><input class="campo" id="qexp" type="search" enterkeyhint="search" autocomplete="off" placeholder="Artista, disco o película" aria-label="Buscar discos nuevos"></form>
  <div class="filtros"><input class="campo" id="busca" type="search" placeholder="Buscar" aria-label="Buscar disco o artista"><select class="campo" id="orden" aria-label="Ordenar"><option value="a">Por artista</option><option value="t">Por título</option><option value="y">Por año</option><option value="f">Últimos añadidos</option></select><button class="b" id="soloreg" aria-pressed="false" hidden>Carpeta de regalos</button></div>
 </div>
   <div class="cubeta" id="cub">

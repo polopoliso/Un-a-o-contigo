@@ -1,4 +1,4 @@
-import { buscar, explorar, pistas } from './_itunes.js';
+import { buscar, cine, explorar, pistas } from './_itunes.js';
 import { enSpotify, hayClaves } from './_spotify.js';
 
 export default async function handler(req, res) {
@@ -13,7 +13,10 @@ export default async function handler(req, res) {
         if (s) { out.sp = s.disco; s.canciones.forEach((u, i) => { if (u) out.r[i].sp = u; }); }
       } catch (e) { console.error(e); dura = 60; }
       else dura = 3600;
-    } else if (nuevo.length > 1) out = await explorar(nuevo);
+    } else if (nuevo.length > 1) {
+      const [e, c] = await Promise.all([explorar(nuevo), cine(nuevo).catch(() => null)]);
+      out = { ...e, cine: c || [] }; if (!c) dura = 60;
+    }
     else if (q.length > 1) out.r = await buscar(q);
     res.setHeader('Cache-Control', `public, s-maxage=${dura}`);
     return res.status(200).json(out);
