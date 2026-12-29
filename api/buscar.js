@@ -6,7 +6,7 @@ export default async function handler(req, res) {
     const cid = String(req.query.pistas || ''), q = String(req.query.q || '').trim().slice(0, 100);
     const nuevo = String(req.query.nuevo || '').trim().slice(0, 100);
     let out = { r: [] }, dura = 86400;
-    if (/^\d{1,14}$/.test(cid)) {
+    if (/^(dz)?\d{1,14}$/.test(cid)) {
       out = await pistas(cid);
       if (hayClaves()) try {
         const s = await enSpotify(out.t, out.a, out.r.map(x => x.n));

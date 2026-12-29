@@ -38,6 +38,7 @@ export async function encontrar(t, a) {
 }
 
 export async function pistas(cid) {
+  if (/^dz/.test(cid)) return dzPistas(cid.slice(2));
   let rs = await pedir(`lookup?id=${cid}&entity=song&limit=200&country=ES`);
   if (!rs.some(x => x.trackId)) rs = await pedir(`lookup?id=${cid}&entity=song&limit=200&country=US`);
   const d = rs.find(x => x.wrapperType === 'collection');
@@ -73,6 +74,19 @@ export async function explorar(q) {
 }
 
 // Bandas sonoras de películas, series y musicales: se buscan por el título del disco, en varias tiendas.
+// Deezer, segundo catálogo. Sus discos llevan cid 'dz123'.
+async function dz(ruta) {
+  const x = await (await fetch('https://api.deezer.com/' + ruta, { signal: AbortSignal.timeout(6000) })).json();
+  if (x.error) throw new Error('deezer ' + x.error.message); return x;
+}
+async function dzCine(q) {
+  const rs = await Promise.all([`album:"${q}"`, q + ' soundtrack', q + ' banda sonora'].map(t => dz('search/album?limit=60&q=' + encodeURIComponent(t)).then(x => x.data || []).catch(() => [])));
+  return rs.flat().filter(x => x.cover_big).map(x => ({ cid: 'dz' + x.id, t: x.title, a: x.artist?.name || '', y: null, p: x.cover_big, n: x.nb_tracks || 0, tipo: x.record_type === 'single' ? 'single' : x.record_type === 'ep' ? 'ep' : 'disco', g: x.genre_id }));
+}
+async function dzPistas(id) {
+  const d = await dz('album/' + id);
+  return { t: d.title, a: d.artist?.name || '', y: Number(String(d.release_date).slice(0, 4)) || null, r: (d.tracks?.data || []).map((x, i) => ({ n: x.title, a: x.artist?.name || '', d: 1, i: i + 1, s: x.duration || 0, u: x.preview || '' })) };
+}
 const esCine = /soundtrack|motion picture|banda sonora|\bb\.?s\.?o\b|broadway|cast recording|\bcast\b|(music|songs|score) (from|inspired)|original score|musical|the movie|television|\bfilm\b/i;
 const VARIOS = /^(varios( artistas)?|various( artists)?|v\.?a\.?)$/i;
 const limpio = t => t.replace(/\s*[([][^)\]]*(soundtrack|motion picture|banda sonora|music from|songs from)[^)\]]*[)\]]/gi, '').replace(/\s*[-:]?\s*(the )?original (motion picture )?soundtrack$/i, '').trim() || t;
@@ -83,24 +97,30 @@ export async function cine(q) {
     `search?media=music&entity=album&attribute=albumTerm&country=ES&limit=150&term=${term}`,
     `search?media=music&entity=album&attribute=albumTerm&country=US&limit=150&term=${term}`,
     `search?media=music&entity=album&country=US&limit=50&term=${encodeURIComponent(nq + ' soundtrack')}`,
-  ].map(u => pedir(u).catch(() => null)));
+    `search?media=music&entity=album&attribute=albumTerm&country=GB&limit=150&term=${term}`,
+  ].map(u => pedir(u).catch(() => null)).concat(dzCine(nq)));
+  const deDz = tandas.pop();
   if (tandas.every(x => !x)) throw new Error('itunes');
   const vistos = new Map();
-  for (const x of tandas.flatMap(y => y || [])) {
-    if (!x.collectionId || !x.artworkUrl100 || basura.test(`${x.collectionName} ${x.artistName}`)) continue;
-    if (!/soundtrack|banda|musical/i.test(x.primaryGenreName || '') && !esCine.test(x.collectionName)) continue;
-    const d = album(x), nt = norm(limpio(d.t)), hay = norm(d.t).split(' ');
+  const cands = tandas.flatMap(y => y || []).filter(x => x.collectionId && x.artworkUrl100 && (/soundtrack|banda|musical/i.test(x.primaryGenreName || '') || esCine.test(x.collectionName))).map(album)
+    .concat(deDz.filter(x => x.g === 173 || esCine.test(x.t)));
+  for (const d of cands) {
+    if (basura.test(`${d.t} ${d.a}`)) continue;
+    const nt = norm(limpio(d.t)), hay = norm(d.t).split(' ');
     if (d.tipo !== 'disco' || !pals.every(w => hay.includes(w) || nt.includes(w))) continue;
     const va = VARIOS.test(d.a);
     d.puntos = (nt === nq ? 6 : nt.startsWith(nq + ' ') ? 3 : 0) + (/motion picture|banda sonora|the movie|original soundtrack/i.test(d.t) ? 2 : 0) + (va ? 2 : 0) - (/live|concert|karaoke|kids|inspired|piano|orchestra/i.test(d.t + d.a) ? 3 : 0) - (d.n < 6 ? 2 : 0);
     d.t = limpio(d.t); if (va) d.a = 'Varios artistas'; d.cine = 1;
-    const k = norm(d.t) + '|' + norm(d.a) + '|' + d.y;
-    if (!vistos.has(k) || vistos.get(k).puntos < d.puntos) vistos.set(k, d);
+    const k = norm(d.t) + '|' + norm(d.a), otro = [...vistos.values()].find(o => o.k === k && (o.y === d.y || !d.y));
+    if (!otro) vistos.set(d.cid, { ...d, k }); else if (d.y && otro.puntos < d.puntos) { vistos.delete(otro.cid); vistos.set(d.cid, { ...d, k }); }
   }
-  return [...vistos.values()].sort((a, b) => b.puntos - a.puntos || (a.y || 9999) - (b.y || 9999)).slice(0, 60);
+  const r = [...vistos.values()].sort((a, b) => b.puntos - a.puntos || (a.y || 9999) - (b.y || 9999)).slice(0, 40);
+  await Promise.all(r.filter(d => !d.y).slice(0, 15).map(async d => { try { d.y = (await dzPistas(d.cid.slice(2))).y; } catch {} }));
+  return r.map(({ k, g, ...d }) => d);
 }
 
 export async function porId(cid) {
+  if (/^dz/.test(cid)) { const d = await dz('album/' + String(cid).slice(2)); return { cid, t: d.title, a: d.artist?.name || '', y: Number(String(d.release_date).slice(0, 4)) || null, p: d.cover_big }; }
   for (const pais of ['ES', 'US']) {
     const x = (await pedir(`lookup?id=${cid}&country=${pais}`)).find(y => y.collectionId && y.artworkUrl100);
     if (x) return album(x);

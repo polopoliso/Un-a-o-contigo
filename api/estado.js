@@ -22,8 +22,8 @@ function limpiar(d) {
     pr: Number(d.pr) > 0 && Number(d.pr) < 1e5 ? Math.round(Number(d.pr) * 100) / 100 : null,
     n: txt(d.n, 300),
     u: /^https?:\/\/\S+$/i.test(d.u || '') ? String(d.u).slice(0, 600) : '',
-    p: /^(https:\/\/[\w-]+\.mzstatic\.com\/\S+|\/portadas\/[\w-]+\.jpg)$/.test(d.p || '') ? d.p : '',
-    cid: /^\d{1,14}$/.test(String(d.cid || '')) ? Number(d.cid) : null,
+    p: /^(https:\/\/[\w-]+\.mzstatic\.com\/\S+|https:\/\/[\w-]+(\.[\w-]+)*\.dzcdn\.net\/\S+|\/portadas\/[\w-]+\.jpg)$/.test(d.p || '') ? d.p : '',
+    cid: /^\d{1,14}$/.test(String(d.cid || '')) ? Number(d.cid) : /^dz\d{1,14}$/.test(d.cid || '') ? d.cid : null,
   };
 }
 const nuevo = d => {
