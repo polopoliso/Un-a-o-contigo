@@ -48,3 +48,5 @@ async function fija(c, urgente) {
 export async function cuenta(clave, max, seg) { // límite de intentos
   const c = getCache(), k = 'm1:lim:' + clave, n = ((await c.get(k)) || 0) + 1; await c.set(k, n, { ttl: seg }); return n <= max;
 }
+// Comprobación: crea el archivo la primera vez y dice si se puede leer y escribir
+export async function estado() { const c = getCache(), f = await leeFijo(); if (!f.t) { f.t = Date.now(); f.usos++; await escribeFijo(f); await guardaBase(c, f); } return { jugadores: Object.keys((await todos()).j).length, escrituras: f.usos, mes: f.mes }; }

@@ -1,7 +1,7 @@
 // Cuentas, guardado y amigos. Una sola puerta: POST { op, … }
 import { scrypt as sc, randomBytes, createHmac, timingSafeEqual, createHash } from 'node:crypto';
 import { promisify } from 'node:util';
-import { todos, guarda, cuenta } from './_almacen.js';
+import { todos, guarda, cuenta, estado } from './_almacen.js';
 
 const scrypt = promisify(sc), json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const fallo = (t, s = 400) => json({ error: t }, s);
@@ -25,6 +25,7 @@ const amigosDe = (b, yo) => Object.values(b.j).filter(x => x.id !== yo.id && !yo
 const cara = (b, yo, mas) => ({ yo: publico(yo), amigos: amigosDe(b, yo), ...(mas && { todos: Object.values(b.j).sort((a, c) => c.r.vida - a.r.vida).slice(0, 50).map(publico) }) });
 const partidaOk = p => p && typeof p === 'object' && !Array.isArray(p) && Array.isArray(p.n) && Number.isFinite(p.vida) && JSON.stringify(p).length < 40000;
 
+export async function GET() { try { return json({ ok: true, ...(await estado()) }); } catch (e) { console.error('estado', e?.message); return json({ ok: false }, 503); } }
 export async function POST(req) {
   try {
     if (+(req.headers.get('content-length') || 0) > 60000) return fallo('Demasiados datos', 413);
