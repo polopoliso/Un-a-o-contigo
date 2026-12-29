@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { leer, guardar } from './_estado.js';
-import { encontrar } from './_itunes.js';
+import { encontrar, porId } from './_itunes.js';
 import ALTAS from './_altas.js';
 
 const txt = (v, n = 160) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
@@ -22,7 +22,7 @@ function limpiar(d) {
     pr: Number(d.pr) > 0 && Number(d.pr) < 1e5 ? Math.round(Number(d.pr) * 100) / 100 : null,
     n: txt(d.n, 300),
     u: /^https?:\/\/\S+$/i.test(d.u || '') ? String(d.u).slice(0, 600) : '',
-    p: /^https:\/\/[\w-]+\.mzstatic\.com\/\S+$/.test(d.p || '') ? d.p : '',
+    p: /^(https:\/\/[\w-]+\.mzstatic\.com\/\S+|\/portadas\/[\w-]+\.jpg)$/.test(d.p || '') ? d.p : '',
     cid: /^\d{1,14}$/.test(String(d.cid || '')) ? Number(d.cid) : null,
   };
 }
@@ -54,7 +54,7 @@ async function portadas(e) {
   const faltan = e.discos.filter(d => d.b && d.b < 5).slice(0, 8);
   await Promise.all(faltan.map(async d => {
     try {
-      const r = await encontrar(d.t, d.a);
+      const r = d.cid ? await porId(d.cid) : await encontrar(d.t, d.a);
       if (r) { d.p = r.p; d.cid = r.cid; d.y ||= r.y; }
       delete d.b;
     } catch (err) { if (!/itunes (403|429)/.test(err.message)) d.b++; }

@@ -71,3 +71,11 @@ export async function explorar(q) {
   if (quien) r.sort((a, b) => (b.y || 0) - (a.y || 0));
   return { artista: quien?.artistName || '', r };
 }
+
+export async function porId(cid) {
+  for (const pais of ['ES', 'US']) {
+    const x = (await pedir(`lookup?id=${cid}&country=${pais}`)).find(y => y.collectionId && y.artworkUrl100);
+    if (x) return album(x);
+  }
+  return null;
+}
