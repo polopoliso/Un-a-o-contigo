@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'; import { getCache } from '@vercel/functions'; import { mira, pinta, edita, edades, ESTILO } from './avatar.js';
 const b = async n => 'data:image/jpeg;base64,' + (await readFile(new URL('../prueba/' + n + '.jpg', import.meta.url))).toString('base64');
 export async function GET(req) { const q = new URL(req.url).searchParams.get('q'), c = getCache(), t0 = Date.now(); try {
+  if (q === 'post') { const { POST } = await import('./avatar.js'); const r = await POST(new Request('http://x/', { method: 'POST', headers: { 'x-forwarded-for': 'prueba' + Date.now() }, body: JSON.stringify({ foto: await b('foto'), edad: 50 }) })), j = await r.json(); if (!j.tira) return Response.json(j, { status: 500 }); return new Response(Buffer.from(j.tira.split(',')[1], 'base64'), { headers: { 'content-type': 'image/jpeg' } }); }
   if (q === 'mira') return Response.json(await mira(await b('foto')));
   let u = await c.get('prueba3:' + q); if (!u) {
     if (q[0] === 'f') u = await pinta(await b('foto'), edades(50));
