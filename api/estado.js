@@ -72,7 +72,11 @@ export default async function handler(req, res) {
     let cambia = false;
     for (const tanda of ALTAS) if (!e.altas.includes(tanda.id)) {
       if (tanda.cambia_ejemplos) e.discos = e.discos.filter(d => !d.ej);
-      e.discos.push(...tanda.discos.map(nuevo)); e.altas.push(tanda.id); cambia = true;
+      for (const c of tanda.corrige || []) {
+        const d = e.discos.find(x => x.t === c.t && x.a === c.a);
+        if (d) { Object.assign(d, c); delete d.b; }
+      }
+      e.discos.push(...(tanda.discos || []).map(nuevo)); e.altas.push(tanda.id); cambia = true;
     }
     if (req.method === 'POST') { const b = req.body || {}; aplicar(e, b.op, b.a || {}); cambia = true; }
     if (await portadas(e)) cambia = true;

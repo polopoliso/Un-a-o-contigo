@@ -69,4 +69,15 @@ export default [
     {"t": "Cuéntame un cuento", "a": "Celtas Cortos", "sitio": "casa", "y": 1991},
     {"t": "Mamma Mia! The Movie Soundtrack", "a": "Varios artistas", "sitio": "casa", "y": 2008, "cid": 1440767912},
   ] },
+  // corrige: cambia campos de discos que ya están (los busca por título y artista)
+  { id: 'ceci-1-portadas', corrige: [
+    {"t": "LUX", "a": "Rosalía", "p": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/95/ae/80/95ae8046-a6b9-e493-0def-5ae33d63f43a/196873722672.jpg/600x600bb.jpg", "cid": 1848167516},
+    {"t": "DeBÍ TiRAR MáS FOToS", "a": "Bad Bunny", "p": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/90/5e/7e/905e7ed5-a8fa-a8f3-cd06-0028fdf3afaa/199066342442.jpg/600x600bb.jpg", "cid": 1787022393},
+    {"t": "Dangerous", "a": "Michael Jackson", "p": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/cf/68/f9/cf68f9d4-e395-9ced-3e50-8cf7f1f9d3e0/884977307832.jpg/600x600bb.jpg", "cid": 322847038},
+    {"t": "The Very Best of Elton John", "a": "Elton John", "p": "/portadas/elton-john.jpg"},
+    {"t": "The Greatest Hits", "a": "Salt-N-Pepa", "p": "/portadas/salt-n-pepa.jpg"},
+    {"t": "Duets", "a": "Frank Sinatra", "p": "/portadas/sinatra-duets.jpg"},
+    {"t": "Las locuras de Parchís", "a": "Parchís", "p": "/portadas/parchis.jpg"},
+    {"t": "Quina nit", "a": "Sau", "p": "/portadas/sau.jpg"},
+  ] },
 ];
