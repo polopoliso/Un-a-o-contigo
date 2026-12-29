@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises'; import { getCache } from '@vercel/f
 const b = async n => 'data:image/jpeg;base64,' + (await readFile(new URL('../prueba/' + n + '.jpg', import.meta.url))).toString('base64');
 export async function GET(req) { const q = new URL(req.url).searchParams.get('q'), c = getCache(), t0 = Date.now(); try {
   if (q === 'mira') return Response.json(await mira(await b('foto')));
-  let u = await c.get('prueba2:' + q); if (!u) {
-    if (q === 'foto') u = await pinta(await b('foto'), edades(50));
+  let u = await c.get('prueba3:' + q); if (!u) {
+    if (q[0] === 'f') u = await pinta(await b('foto'), edades(50));
     else { const m = /^(s[12])(55|75)$/.exec(q); if (!m) return new Response('no', { status: 400 }); u = await edita(await b(m[1]), `Redraw this avatar sheet with every one of the 8 people naturally aged to about ${m[2]} years old. Gentle, sweet cartoon ageing that is clearly visible at small size. Keep the identical 4 by 2 grid, the same background colours, equal cells touching edge to edge, identical position, scale, pose, clothes, background and art style in each cell. Each person stays clearly the same individual: same bone structure, eyes, skin tone, glasses and overall hairstyle. ${m[2] === '55' ? 'Middle age: hair partly grey or with grey streaks at the temples, a few soft smile lines and crow\'s feet, slightly fuller faces.' : 'Lovely old age: white or silver hair, a bit thinner, white beards, soft wrinkles on forehead and around eyes and mouth; one or two with small reading glasses.'} No text. ${ESTILO}`); }
-    await c.set('prueba2:' + q, u, { ttl: 86400 }).catch(() => {}); console.log(q, Date.now() - t0, u.length); }
+    await c.set('prueba3:' + q, u, { ttl: 86400 }).catch(() => {}); console.log(q, Date.now() - t0, u.length); }
   return new Response(Buffer.from(u.split(',')[1], 'base64'), { headers: { 'content-type': 'image/jpeg' } }); } catch (e) { return new Response(String(e?.message), { status: 500 }); } }
