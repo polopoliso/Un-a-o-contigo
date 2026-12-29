@@ -21,7 +21,7 @@ export const GUIA = {
   dinero: ['Aquí llevas tus cuentas', 'Tu tiempo y tu dinero, que casi siempre van juntos.', [
     ['libre', 'Reparte tu día', 'Tienes 24 horas. Con los botones + y − decides cuánto duermes y cuánto le dedicas a cada cosa.'],
     ['dinero', 'Mira qué entra y qué sale', 'Si cada mes te falta dinero, tendrás deudas. Baja gastos o gana más.'],
-    ['subir', 'Mueve tus ahorros', 'Puedes invertir o pedir un préstamo al banco.'],
+    ['subir', 'Invierte', 'Cripto, forex, un fondo u oro. Cada mes ves en el gráfico lo que has ganado o perdido.'],
     ['casa', 'Elige cómo vives', 'Cambia de casa y de nivel de vida. Vivir mejor sube el ánimo, pero cuesta.']]],
   cv: ['Este eres tú', 'Tu currículum se escribe solo con lo que vas haciendo.', [
     ['cv', 'Tu recorrido', 'Trabajos, estudios, la gente de tu vida y las metas que has cumplido.'],
