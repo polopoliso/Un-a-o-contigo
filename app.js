@@ -179,8 +179,8 @@ async function busca(q) {
     hallazgos.clear(); j.cine ||= []; [...j.r, ...j.cine].forEach(x => { x.id = 'n' + x.cid; x.sitio = 'nuevo'; x.color = 'negro'; hallazgos.set(x.id, x); });
     exp = { ...j, q, cortos: !j.r.some(x => x.tipo === 'disco') };
     // Si lo escrito es una película y no un artista conocido, primero su banda sonora
-    const lp = j.r.filter(x => x.tipo === 'disco').length, clava = j.cine.some(x => pelado(x.t) === pelado(q));
-    exp.modo = j.cine.length && (!j.r.length || (!j.artista && j.cine[0].puntos > 2) || (clava && lp < 4)) ? 'cine' : 'disco';
+    const lp = j.r.filter(x => x.tipo === 'disco').length, clava = j.cine.some(x => x.puntos > 7 && pelado(x.t) === pelado(q));
+    exp.modo = j.cine.length && (!j.r.length || (!j.artista && j.cine[0].puntos > 2) || (clava && lp < 20)) ? 'cine' : 'disco';
   } catch { if (id !== expn) return; exp = { estado: 'El buscador no responde. Espera un momento y vuelve a probar.' }; }
   if (sec === 'busca') explora();
 }
