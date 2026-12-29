@@ -111,7 +111,7 @@ export async function cine(q) {
     const va = VARIOS.test(d.a);
     d.puntos = (nt === nq ? 6 : nt.startsWith(nq + ' ') ? 3 : 0) + (/motion picture|banda sonora|the movie|original soundtrack/i.test(d.t) ? 2 : 0) + (va ? 2 : 0) - (/live|concert|karaoke|kids|inspired|piano|orchestra/i.test(d.t + d.a) ? 3 : 0) - (d.n < 6 ? 2 : 0);
     d.t = limpio(d.t); if (va) d.a = 'Varios artistas'; d.cine = 1;
-    const k = norm(d.t) + '|' + norm(d.a), otro = [...vistos.values()].find(o => (o.k === k && (o.y === d.y || !d.y)) || (!d.y && o.n === d.n && norm(o.t) === norm(d.t)));
+    const k = norm(d.t) + '|' + norm(d.a), otro = [...vistos.values()].find(o => (o.k === k && (o.y === d.y || !d.y)) || (!d.y && o.n === d.n && norm(o.t) === norm(d.t) && norm(o.a).replace(/^the /, '') === norm(d.a).replace(/^the /, '')));
     if (!otro) vistos.set(d.cid, { ...d, k }); else if (d.y && otro.puntos < d.puntos) { vistos.delete(otro.cid); vistos.set(d.cid, { ...d, k }); }
   }
   const r = [...vistos.values()].sort((a, b) => b.puntos - a.puntos || (a.y || 9999) - (b.y || 9999)).slice(0, 40);
