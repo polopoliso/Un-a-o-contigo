@@ -87,3 +87,4 @@ main>section{padding:16px 14px 26px}#nav button{font-weight:500;font-size:13.5px
 .dni{background:#fff;border:1px solid #9aa3aa;border-radius:8px;box-shadow:none;padding:16px;gap:10px 16px}.dni>b{color:var(--k);font-size:14px;font-weight:600;border-bottom:1px solid var(--li);padding-bottom:8px}.dni .foto{background:#e1e5e8;border-radius:2px}.dni .foto .ret{font-size:32px}.dni dd{font-size:15.5px;font-weight:600}.folio .foto .ret{font-size:26px}
 #fecha b{white-space:nowrap}#pat span{white-space:nowrap}#pat b{font-size:clamp(22px,6.6vw,28px)}
 .per .c .ret{display:grid;width:46px;height:54px;font-size:16px;line-height:1;color:#4b555e}.per .c img.ret{display:block}@media(max-width:380px){#pat span{font-size:12px}#pat small,#fecha b{font-size:12.5px}#pasa{padding:7px 9px;font-size:13px}}
+.li>b{flex:none}.li>span{min-width:0}
