@@ -13,6 +13,25 @@ export const METAS = [
   ['titulo', 1, 'Aprender algo nuevo', 'Suma dos formaciones a tu currículum', V => p(V.cv.for.length, 3)],
   ['independencia', 1, 'Tu propia puerta', 'Vive fuera de casa de tus padres con saldo positivo', V => V.casa.tipo === 'padres' ? 0 : gana(V) > 0 ? 1 : .5],
   ['indexado', 1, 'Que el dinero trabaje', 'Ten 5.000 € invertidos', V => p(V.fondo, 5000)],
+  ['empleo1', 1, 'Un contrato', 'Encuentra trabajo', V => V.trabajo || V.neg.length ? 1 : 0],
+  ['anyo', 1, 'Un año seguido', 'Cumple doce meses en el mismo trabajo', V => p(V.trabajo?.meses || 0, 12)],
+  ['ascenso', 1, 'Que se note', 'Sube tu sueldo por encima de 22.000 €', V => p(V.trabajo?.bruto || 0, 22000)],
+  ['salud', 1, 'Cuerpo a punto', 'Salud por encima de 88', V => p(V.salud, 88)],
+  ['sindeuda', 1, 'Sin deber nada', 'Termina con todas tus deudas', V => V.deudas.length ? Math.max(.05, 1 - deuda(V) / 8000) * .95 : 1],
+  ['verde', 1, 'Números verdes', 'Que te sobren 600 € cada mes', V => p(gana(V), 600)],
+  ['mil3', 1, 'Tres mil guardados', 'Ten 3.000 € en el banco', V => p(V.cash, 3000)],
+  ['pareja', 1, 'Alguien al lado', 'Encuentra pareja', V => V.gente.some(g => /pareja/.test(g.que)) ? 1 : 0],
+  ['rodaje', 1, 'Pasar el primer año', 'Mantén un negocio abierto doce meses', V => p(Math.max(0, ...V.neg.map(n => n.mad)), 12)],
+  ['rentable', 1, 'Que dé dinero', 'Un negocio que deje 800 € al mes', V => p(Math.max(0, ...V.neg.map(n => n.med || 0)), 800)],
+  ['practica', 1, 'Horas de vuelo', 'Llega a 60 de práctica en una vocación', V => maxV(V) ? 1 : p(Math.max(0, ...V.voc.map(v => v.prac)), 60)],
+  ['treinta', 1, 'Treinta mil', 'Llega a 30.000 € de patrimonio', V => p(patrimonio(V), 3e4)],
+  ['fama10', 1, 'Te saludan por la calle', 'Llega a 10 de fama', V => p(V.fama, 10)],
+  ['medio', 2, 'Medio millón', 'Llega a 500.000 € de patrimonio', V => p(patrimonio(V), 5e5)],
+  ['diezL', 2, 'Diez puertas', 'Diez locales abiertos a la vez', V => p(locs(V), 10)],
+  ['fondo50', 2, 'Colchón serio', '50.000 € invertidos', V => p(V.fondo, 5e4)],
+  ['padre', 2, 'Una familia', 'Ten un hijo', V => V.hijos ? 1 : V.gente.some(g => /pareja/.test(g.que)) ? .5 : 0],
+  ['sueldo45', 2, 'Buen sueldo', 'Cobra 45.000 € al año', V => p(V.trabajo?.bruto || 0, 45000)],
+  ['libreD', 2, 'Hipoteca pagada', 'Ten vivienda y ninguna deuda', V => V.prop.length ? V.deudas.length ? Math.max(.1, 1 - deuda(V) / 2e5) * .95 : 1 : 0],
   ['gerente', 2, 'Que funcione sin ti', 'Un negocio rentable en manos de un gerente', V => Math.max(0, ...V.neg.map(n => n.ger && n.med > 0 ? 1 : n.med > 2100 ? .6 : .2))],
   ['tres', 2, 'Tres persianas', 'Suma tres locales abiertos', V => p(locs(V), 3)],
   ['llaves', 2, 'Las llaves', 'Compra tu primera vivienda', V => V.prop.length ? 1 : p(V.cash, V.pueblo.venta * 21) * .95],
@@ -41,6 +60,8 @@ export const METAS = [
   ['milM', 3, 'Mil millones', 'En España caben en una sala', V => p(patrimonio(V), 1e9)],
 ].map(([id, n, t, d, f]) => ({ id, n, t, d, f }));
 export const meta = i => METAS.find(m => m.id === i);
-export function reparte(V) { V.metas ||= []; V.logros ||= []; for (const n of [1, 2, 3]) { if (V.metas.some(i => meta(i)?.n === n)) continue; const l = METAS.filter(m => m.n === n && !V.logros.some(x => x.id === m.id) && m.f(V) < .97); if (!l.length) continue; const c = n === 3 ? l.slice(0, 4) : l; V.metas.push(c[Math.floor(Math.random() * c.length)].id); } V.metas.sort((a, b) => meta(a).n - meta(b).n); }
-export function revisa(V) { reparte(V); const h = []; for (const i of V.metas.slice()) { const m = meta(i); if (!m || m.f(V) >= 1) { V.metas = V.metas.filter(x => x !== i); if (!m) continue; V.logros.unshift({ id: i, m: V.mes }); V.jugadas = Math.min(14, V.jugadas + m.n); V.saltos = Math.min(10, V.saltos + 1); V.animo = Math.min(100, V.animo + 4 * m.n); h.push(m); } } if (h.length) reparte(V); return h; }
+// No propone metas que hoy no tienen sentido
+const encaja = (m, V) => { const e = edad(V), i = m.id; if (['rodaje', 'rentable', 'gerente', 'tres', 'mapa3', 'sectores', 'diezL'].includes(i)) return V.neg.length > 0; if (['anyo', 'ascenso', 'sueldo', 'sueldo45'].includes(i)) return !!V.trabajo && (i !== 'sueldo45' || V.trabajo.bruto > 24000); if (['practica', 'vocacion', 'oficio', 'mejores'].includes(i)) return V.voc.length > 0; if (i === 'independencia') return V.casa.tipo === 'padres'; if (i === 'padre' || i === 'familia') return e < 46; if (i === 'vejez') return e > 45; if (i === 'casero' || i === 'libreD') return V.prop.length > 0; if (i === 'carrera') return e < 50; if (i === 'diezM' || i === 'empleo' || i === 'bolsa') return patrimonio(V) > 8e5; if (i === 'cienM') return patrimonio(V) > 6e6; if (i === 'milM') return patrimonio(V) > 6e7; if (i === 'cadena' || i === 'pais' || i === 'mundo') return locs(V) > 3; return true; };
+export function reparte(V) { V.metas ||= []; V.logros ||= []; for (const n of [1, 2, 3]) { if (V.metas.some(i => meta(i)?.n === n)) continue; const l = METAS.filter(m => m.n === n && m.id !== V.metaVieja && !V.logros.some(x => x.id === m.id) && m.f(V) < .97 && encaja(m, V)); if (!l.length) continue; const c = l.map(m => [m, m.f(V) + Math.random() * .55]).sort((a, b) => b[1] - a[1]).slice(0, 4), i = c[Math.floor(Math.random() * c.length)][0].id; V.metas.push(i); (V.metaT ||= {})[i] = V.mes; } V.metas.sort((a, b) => meta(a).n - meta(b).n); }
+export function revisa(V) { V.metaT ||= {}; for (const i of V.metas || []) { const m = meta(i), t = V.metaT[i] ??= V.mes; if (m && V.mes - t > [0, 22, 54, 110][m.n] && m.f(V) < .7) { V.metas = V.metas.filter(x => x !== i); V.metaVieja = i; } } reparte(V); const h = []; for (const i of V.metas.slice()) { const m = meta(i); if (!m || m.f(V) >= 1) { V.metas = V.metas.filter(x => x !== i); if (!m) continue; V.logros.unshift({ id: i, m: V.mes }); V.jugadas = Math.min(14, V.jugadas + m.n); V.saltos = Math.min(10, V.saltos + 1); V.animo = Math.min(100, V.animo + 4 * m.n); h.push(m); } } if (h.length) reparte(V); return h; }
 export function cambia(V, i) { const n = meta(i).n, l = METAS.filter(m => m.n === n && m.id !== i && !V.logros.some(x => x.id === m.id) && m.f(V) < .97); if (!l.length || V.mes - (V.mesMeta ?? -9) < 3) return false; V.mesMeta = V.mes; V.metas = V.metas.map(x => x === i ? l[Math.floor(Math.random() * l.length)].id : x); return true; }
