@@ -17,6 +17,10 @@ const S = {
   oro: () => [523, 659, 784, 1047, 1319, 1568].forEach((f, k) => nota(f, .7, { t: 'triangle', v: .2, a: k * .09 })),
   bang: () => { nota(60, 1.5, { t: 'sawtooth', v: .12, f2: 700 }); soplo(1.6, 1.6, 900, 1.45); nota(120, 1.4, { v: .5, a: 1.45, f2: 28 }); [392, 523, 659, 1047].forEach((f, k) => nota(f, .9, { t: 'triangle', v: .2, a: 2.1 + k * .11 })); },
   hab: () => { soplo(.35, .5, 2500); nota(440, .35, { t: 'triangle', v: .2, f2: 1320 }); },
+  hoja: () => { soplo(.16, .55, 3200); soplo(.09, .3, 1400, .13); },
+  aguja: () => { for (let k = 0; k < 17; k++) nota(520, .03, { t: 'triangle', v: .07, a: 1.75 * (1 - (1 - k / 17) ** .5) }); },
+  grande: () => { nota(98, 2.2, { v: .3 }); [196, 294, 392, 587].forEach((f, k) => nota(f, 1.9, { v: .1, a: .12 + k * .16 })); soplo(1.2, .18, 900); },
+  golpe: () => { nota(110, 1.6, { v: .32, f2: 55 }); nota(156, 1.4, { v: .1, a: .1 }); soplo(.5, .35, 500); },
   clic: () => nota(720, .05, { t: 'triangle', v: .1 }),
 };
 export function suena(k, x) { if (!on || !c || c.state !== 'running') return; const n = performance.now(); if (n - (ult[k] || 0) < 45) return; ult[k] = n; try { S[k](x); } catch {} }
