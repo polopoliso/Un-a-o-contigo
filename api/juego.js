@@ -28,7 +28,7 @@ export async function POST(req) {
     const l = LIGA(b.l);
     if (b.op === 'entrar') {
       freno('e' + ip + l, 15, 600); const n = txt(b.nombre, 12), pin = String(b.pin || ''); if (n.length < 2) no('Pon tu nombre, con 2 letras o más'); if (!/^\d{4}$/.test(pin)) no('El PIN son 4 números'); const tok = nuevo(24);
-      const { L, r } = await cambia(l, L => { let id = Object.keys(L.j).find(k => llave(L.j[k].n) === llave(n)); if (id) { if (L.j[id].pin !== sha(l + id + pin)) no(`Ya hay alguien que se llama ${n}. Si eres tú, pon tu PIN de siempre`, 403); L.j[id].tok = [...L.j[id].tok, sha(tok)].slice(-4); } else { if (Object.keys(L.j).length >= 16) no('El grupo ya tiene 16 personas'); id = nuevo(4); while (L.j[id]) id = nuevo(4); L.j[id] = { n, c: ent(b.c, 0, 11) ? b.c : 0, g: ent(b.g, 0, 9) ? b.g : 0, pin: sha(l + id + pin), tok: [sha(tok)] }; } return id; }); return json({ ...cara(L, r), tok });
+      const { L, r } = await cambia(l, L => { let id = Object.keys(L.j).find(k => llave(L.j[k].n) === llave(n)); if (id) { if (L.j[id].pin !== sha(l + id + pin)) no(`Ya hay alguien que se llama ${n}. Si eres tú, pon tu PIN de siempre`, 403); L.j[id].tok = [...L.j[id].tok, sha(tok)].slice(-8); } else { if (Object.keys(L.j).length >= 16) no('El grupo ya tiene 16 personas'); id = nuevo(4); while (L.j[id]) id = nuevo(4); L.j[id] = { n, c: ent(b.c, 0, 11) ? b.c : 0, g: ent(b.g, 0, 9) ? b.g : 0, pin: sha(l + id + pin), tok: [sha(tok)] }; } return id; }); return json({ ...cara(L, r), tok });
     }
     freno('o' + ip + l, 60, 300);
     const { L, r } = await cambia(l, L => {
