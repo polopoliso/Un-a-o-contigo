@@ -24,7 +24,7 @@ const mal = e => e instanceof Fallo ? json({ ok: false, e: e.message }, e.c) : (
 export async function POST(req) {
   try {
     const crudo = await req.text(); if (crudo.length > 40000) no('Datos rotos'); let b; try { b = JSON.parse(crudo); } catch { no('Datos rotos'); } const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0], hoy = diaDe();
-    if (b.op === 'crear') { freno('c' + ip, 6, 3600); const n = txt(b.nombre, 24); if (n.length < 2) no('Ponle un nombre al grupo'); const l = nuevo(8); if (!await guarda(l, { v: 1, n, d0: hoy, j: {}, d: {}, h: {} }, null)) no('Prueba otra vez', 409); return json({ ok: true, l }); }
+    if (b.op === 'crear') { freno('c' + ip, 6, 3600); const n = txt(b.nombre, 24); if (n.length < 2) no('Ponle un nombre al grupo'); const l = nuevo(8); if (!await guarda(l, { v: 1, n, d0: hoy, j: {}, d: {}, h: {} }, null)) no('Prueba otra vez', 409); await cambia(l, L => { L.ok = 1; }); return json({ ok: true, l }); } // relee y reescribe: el enlace solo se entrega si el grupo funciona
     const l = LIGA(b.l);
     if (b.op === 'entrar') {
       freno('e' + ip + l, 15, 600); const n = txt(b.nombre, 12), pin = String(b.pin || ''); if (n.length < 2) no('Pon tu nombre, con 2 letras o más'); if (!/^\d{4}$/.test(pin)) no('El PIN son 4 números'); const tok = nuevo(24);
