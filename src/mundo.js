@@ -88,7 +88,7 @@ export const hazTrampa = p => { const [g, anima] = FT[p.t](p); return { g, anima
 
 export class Mundo {
   constructor(cv) {
-    this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;
+    try { this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch { this.sin3d = 1; this.r = { setPixelRatio() { }, setSize() { }, render() { }, shadowMap: {} }; } this.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFShadowMap;
     this.e = new THREE.Scene(); this.c = new THREE.PerspectiveCamera(42, 1, .1, 160); this.sol = new THREE.DirectionalLight('#fff', 2.1); this.sol.castShadow = true; this.sol.shadow.mapSize.set(2048, 2048); Object.assign(this.sol.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 50 }); this.sol.shadow.bias = -.0012; this.sol.shadow.normalBias = .06;
     this.amb = new THREE.HemisphereLight('#fff', '#888', 1.7); this.e.add(this.sol, this.sol.target, this.amb); this.hoyo = null; this.obj = new THREE.Vector3(); this.dist = 11; this.yaw = 0; this.inc = .92; this.ch = []; this.mide();
   }
