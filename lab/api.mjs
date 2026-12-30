@@ -1,7 +1,0 @@
-process.env.PUTTADA_LOCAL='1'; const {POST,GET}=await import('../api/juego.js'); import {TRAMPAS} from '../src/fisica.js'; import {diaDe,ofrecidas,puntosDia} from '../src/reglas.js'; import fs from 'fs';
-const p=async b=>{const r=await POST(new Request('http://x/api',{method:'POST',body:JSON.stringify(b)}));return {s:r.status,...await r.json()}}; const {l}=await p({op:'crear',nombre:'Los del bar'}); const T={},I={};
-const R=await Promise.all(['Pol','Izan','Cesc'].map(n=>p({op:'entrar',l,nombre:n,pin:'1234',c:1,g:2}))); R.forEach((r,i)=>{T[i]=r.tok;I[i]=r.yo;}); console.log(R.map(r=>r.s),(await p({op:'entrar',l,nombre:'pol',pin:'9999'})).e,(await p({op:'entrar',l,nombre:'POL',pin:'1234'})).yo===I[0]);
-const dia=diaDe(); console.log('dia',dia,(await p({op:'trampa',l,tok:T[0],dia})).e);
-console.log((await Promise.all([0,1,2].map(i=>p({op:'ronda',l,tok:T[i],dia,g:[1,2+i,3],p:[['AAbb'],['A'],['B']],hit:['zz']})))).map(r=>r.s), (await p({op:'ronda',l,tok:T[0],dia,g:[1,1,1],p:[[],[],[]]})).e, (await p({op:'ronda',l,tok:'mal',dia})).e);
-let ok=0; for(let i=0;i<3;i++){let e;for(let z=0;z<60;z++){e=await p({op:'trampa',l,tok:T[i],dia,h:0,t:ofrecidas(dia,I[i])[0],x:1+Math.random()*10,y:1+Math.random()*20,a:0,msg:'<b>Hola'});if(e.ok)break;}ok+=e.ok?1:0;if(i==2)console.log(ok,e.manana,puntosDia(e.d[dia]));}
-console.log((await p({op:'jefe',l,tok:T[0],dia})).e,(await (await GET(new Request('http://x/api?l=zzzzzzzz'))).json()).e);

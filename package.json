@@ -1,1 +1,1 @@
-{"name":"puttada","private":true,"type":"module","engines":{"node":"22.x"},"dependencies":{"@vercel/blob":"3.0.1"}}
+{"name":"mesa-nochevieja","private":true,"type":"module","engines":{"node":"22.x"},"scripts":{"empaqueta":"esbuild src/app.js --bundle --minify --format=esm --outfile=public/app.js"},"dependencies":{"@vercel/blob":"3.0.1"},"devDependencies":{"three":"0.188.0","esbuild":"*"}}

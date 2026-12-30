@@ -1,28 +1,60 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Puttada: minigolf con trampas entre amigos</title>
-<meta name="description" content="Tres hoyos al día y una trampa para tus amigos. Cada uno juega cuando quiere."><meta property="og:title" content="Puttada"><meta property="og:description" content="Minigolf con trampas entre amigos. Tres hoyos al día, cada uno cuando quiera."><meta property="og:image" content="https://puttada.vercel.app/og.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1c2a5e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Puttada"><link rel="icon" href="/icono.png"><link rel="apple-touch-icon" href="/icono.png">
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La mesa de fin de año</title><meta name="robots" content="noindex"><meta name="theme-color" content="#8fb0c2">
+<meta property="og:title" content="La mesa de fin de año"><meta property="og:description" content="31 de diciembre. Entra, di qué traes y mira cómo se llena la mesa.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%238d2242'/><circle cx='16' cy='16' r='9' fill='%23f3ecdf'/></svg>">
 <style>
-@font-face{font-family:Rotulo;src:url(/f/t.woff2) format("woff2");font-display:block}@font-face{font-family:Texto;src:url(/f/a4.woff2) format("woff2");font-weight:400}@font-face{font-family:Texto;src:url(/f/a7.woff2) format("woff2");font-weight:700}
-:root{--ink:#1c2a5e;--pap:#fff;--roj:#ff4b3e;--roj2:#c42b20;--ama:#ffcf23;--ver:#19b36b;--sua:#eaf0ff;--gris:#5c678f}
-*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;overflow:hidden;background:#9fe0f5;color:var(--ink);font:400 17px/1.35 Texto,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#ui{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}#ui>*{pointer-events:auto}
-.tit{font:400 1em/.9 Rotulo;color:#fff;text-shadow:0 .055em 0 var(--ink),.03em .03em 0 var(--ink),-.03em .03em 0 var(--ink),.03em -.02em 0 var(--ink),-.03em -.02em 0 var(--ink)}
-.logo{position:absolute;top:max(5vh,env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:clamp(62px,19vw,120px);transform:rotate(-4deg);pointer-events:none!important}.logo small{display:block;font:700 17px/1.3 Texto;text-shadow:none;color:var(--ink);background:var(--ama);width:max-content;max-width:86vw;margin:14px auto 0;padding:5px 12px;border-radius:4px;transform:rotate(2deg)}
-.hoja{background:var(--pap);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:20px 20px calc(18px + env(safe-area-inset-bottom));max-height:66vh;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}@media(min-width:760px){.hoja{border-radius:26px;margin-bottom:22px}}
-h2{font:400 27px/1.05 Rotulo;margin-bottom:6px}h3{font:400 19px/1.1 Rotulo;margin:20px 0 8px}p+p{margin-top:8px}.g{color:var(--gris)}
-.b{display:block;width:100%;background:var(--roj);color:#fff;font:400 21px/1.1 Rotulo;padding:16px 18px 15px;border-radius:15px;box-shadow:0 5px 0 var(--roj2);margin:14px 0 7px;text-align:center}.b:active{transform:translateY(4px);box-shadow:0 1px 0 var(--roj2)}.b[disabled]{opacity:.45}.b.az{background:var(--ink);box-shadow:0 5px 0 #0c153a}.b.az:active{box-shadow:0 1px 0 #0c153a}.b.ve{background:#0f9d58;box-shadow:0 5px 0 #08703d}.b.cl{background:var(--sua);color:var(--ink);box-shadow:0 5px 0 #c3cff0}.dos{display:flex;gap:10px}.dos .b{flex:1;font-size:18px;padding-inline:8px}
-input{width:100%;background:var(--sua);border:0;border-radius:12px;padding:14px 15px;font-size:19px;font-weight:700;margin-top:6px;user-select:text;-webkit-user-select:text}input::placeholder{color:#7a86ad;font-weight:400}label{display:block;margin-top:12px;font-weight:700}.err{color:#b8210f;font-weight:700;margin-top:8px}.err:empty{margin:0}
-.pega{position:sticky;bottom:0;z-index:2}.sel.go{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding:0 20px 6px;scrollbar-width:none}.sel.go button{flex:none}.ya{margin-bottom:4px}[hidden]{display:none!important}.tabs{display:flex;gap:4px;margin:0 0 14px;border-bottom:3px solid var(--sua)}.tabs button{flex:1;font:400 18px Rotulo;padding:9px 4px 11px;color:var(--gris);margin-bottom:-3px;border-bottom:3px solid transparent}.tabs .on{color:var(--ink);border-color:var(--roj)}
-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:9px 4px;text-align:center;border-bottom:1.5px solid var(--sua)}th{font-weight:400;color:var(--gris);font-size:15px;padding-top:0}td:first-child,th:first-child{text-align:left}td.n{font-weight:700;max-width:128px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}td.t{font:400 21px Rotulo}tr.yo td{background:#fff7d6}tr[data-q]{cursor:pointer}.det td{background:var(--sua);font-size:16px;text-align:left}
-.pto{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:7px;vertical-align:-1px;box-shadow:inset 0 0 0 2px rgba(28,42,94,.25)}
-.uno{display:inline-grid;place-items:center;min-width:27px;height:27px;border-radius:50%;background:var(--ama);font-weight:700}
-.sel{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}.sel button{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(28,42,94,.2)}.sel .on{outline:4px solid var(--ink);outline-offset:2px}.sel.go button{width:auto;height:auto;border-radius:10px;padding:8px 12px;background:var(--sua);box-shadow:none;font-weight:700}.sel.go .on{background:var(--ink);color:#fff;outline:0}
-.barra{position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 12px 0;pointer-events:none!important;gap:8px}.barra>*{pointer-events:auto}.ic{width:46px;height:46px;border-radius:14px;background:#fff;display:grid;place-items:center;flex:none}.ic svg{width:25px;height:25px;fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.ic.off{opacity:.55}
-.ic,.marc,.grupo{box-shadow:0 3px 0 rgba(28,42,94,.22)}.marc{background:#fff;border-radius:14px;padding:7px 15px 8px;text-align:center;line-height:1.15}.marc b{font:400 21px/1.1 Rotulo;display:block}.grupo{background:#fff;border-radius:14px;padding:9px 15px;font:400 18px/1.1 Rotulo;max-width:62vw}.grupo span{display:block;font:400 15px/1.2 Texto;color:var(--gris);margin-top:2px}
-.tag{position:fixed;left:0;top:0;font:700 14px/1 Texto;background:var(--ink);color:#fff;padding:4px 7px;border-radius:6px;pointer-events:none;white-space:nowrap;will-change:transform;z-index:1}.tag.tr{background:#fff;color:var(--ink)}
-#av{position:fixed;left:50%;top:21%;transform:translate(-50%,-50%) rotate(-3deg);text-align:center;pointer-events:none;width:min(94vw,560px);z-index:5}#av .tit{font-size:clamp(40px,12.5vw,72px)}#av p{display:inline-block;background:var(--ama);font-weight:700;padding:6px 13px;border-radius:5px;margin-top:12px;transform:rotate(2deg)}#av.va{animation:pum .28s cubic-bezier(.2,1.7,.5,1)}@keyframes pum{from{transform:translate(-50%,-50%) rotate(-12deg) scale(.4)}}
-.pista{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;font-weight:700;padding:11px 17px;border-radius:12px;pointer-events:none!important;text-align:center;max-width:88vw}
-.cart{display:flex;gap:9px;overflow-x:auto;margin:10px -20px 0;padding:3px 20px 8px}.cart button{flex:1 0 104px;max-width:150px;text-align:left;background:var(--sua);border-radius:14px;padding:11px;font-size:14px;line-height:1.25}.cart b{font:400 17px/1.1 Rotulo;display:block;margin-bottom:4px}.cart .on{background:var(--ama);box-shadow:inset 0 0 0 3px var(--ink)}.hoy{display:flex;gap:7px;margin-top:4px}.hoy button{flex:1;padding:9px;border-radius:10px;background:var(--sua);font-weight:700}.hoy .on{background:var(--ink);color:#fff}
-ul{list-style:none;padding:0}li{padding:7px 0;border-bottom:1.5px solid var(--sua)}.tarj{background:#fff7d6;border-left:6px solid var(--ama);padding:11px 13px;margin-top:12px;border-radius:0 10px 10px 0}.cita{font-weight:700}
-@media(prefers-reduced-motion:reduce){#av.va{animation:none}}
-</style></head><body><canvas id="cv" aria-label="Campo de minigolf"></canvas><div id="tags"></div><div id="ui"></div><div id="av" role="status"></div><script type="module" src="/juego.js"></script></body></html>
+@font-face{font-family:"Sansita Swashed";src:url(/f/sw.woff2) format("woff2");font-weight:300 900;font-display:block}
+@font-face{font-family:Sansita;src:url(/f/s4.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Sansita;src:url(/f/s7.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--vino:#5a1230;--vino2:#8d2242;--mosta:#f0b63c;--papel:#fffdf8;--linea:#e3d3d6;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{font:400 17px/1.35 Sansita,"Trebuchet MS",sans-serif;color:var(--vino);background:#8fb0c2;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--mosta);outline-offset:2px}[hidden]{display:none!important}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+header{position:fixed;left:0;right:0;top:0;padding:calc(14px + var(--st)) 16px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+header>*{pointer-events:auto}
+h1{font:800 clamp(27px,5.2vw,46px)/.95 "Sansita Swashed",cursive;letter-spacing:-.01em;color:var(--vino)}
+.cab{background:var(--papel);padding:12px 16px 11px;border-radius:6px 22px 22px 22px;max-width:68vw}
+#cuenta{white-space:nowrap;margin-top:5px;font-size:16px;font-variant-numeric:tabular-nums}
+.acc{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.b{background:var(--papel);border-radius:999px;padding:10px 16px;font-weight:700;min-height:44px}
+.b:hover{background:#fff}.b.p{background:var(--vino2);color:#fff}.b.p:hover{background:var(--vino)}
+#pie{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(620px,100%);background:var(--papel);border-radius:24px 24px 0 0;padding:15px 16px calc(15px + var(--sb))}
+#pie h2,dialog h2{font:800 25px/1.05 "Sansita Swashed",cursive}
+.nombres{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.n{padding:10px 18px;min-height:46px;border-radius:999px;font-weight:700;font-size:18px;color:#fff;background:var(--c)}
+.n:hover{filter:brightness(1.08)}.n.otro{background:none;color:var(--vino);box-shadow:inset 0 0 0 2px var(--linea)}
+form{display:flex;gap:8px}input{flex:1;min-width:0;height:50px;border:2px solid var(--linea);border-radius:14px;padding:0 14px;background:#fff;font-size:18px}
+input:focus{outline:0;border-color:var(--vino2)}input::placeholder{color:#8f6b77;opacity:1}
+form button{height:50px;padding:0 18px;border-radius:14px;background:var(--mosta);font-weight:700;white-space:nowrap}form button:hover{background:#ffc850}form button:disabled{opacity:.55}
+.yo{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px;gap:10px}.yo b{font:800 21px/1.1 "Sansita Swashed",cursive}
+.lk{text-decoration:underline;text-underline-offset:3px;font-size:16px;padding:4px 0}
+#faltan{display:flex;gap:7px;align-items:center;margin-top:11px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;font-size:16px}#faltan::-webkit-scrollbar{display:none}
+#faltan button{padding:7px 13px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--linea);flex:none}#faltan button:hover{background:#f8eef0}
+#globo{position:fixed;z-index:3;transform:translate(-50%,-100%);background:var(--papel);border-radius:18px;padding:12px 16px;min-width:170px;max-width:270px;text-align:center;box-shadow:0 6px 0 -2px rgba(90,18,48,.18)}
+#globo b{font:800 22px/1.05 "Sansita Swashed",cursive;display:block;overflow-wrap:anywhere}#globo div{display:flex;gap:14px;justify-content:center;margin-top:5px}
+#aviso{position:fixed;z-index:9;left:50%;top:calc(150px + var(--st));transform:translateX(-50%);background:var(--vino);color:#fff;border-radius:14px;padding:11px 17px;width:max-content;max-width:min(88vw,430px);text-align:center}
+dialog{margin:auto auto 0;border:0;width:min(620px,100%);max-width:100%;max-height:82dvh;background:var(--papel);color:var(--vino);border-radius:24px 24px 0 0;padding:20px 18px calc(18px + var(--sb));overflow:auto}
+dialog::backdrop{background:rgba(60,12,34,.45)}
+.dt{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;margin-bottom:12px}
+.rej{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:6px}
+.rej button{border-radius:14px;padding:4px 4px 9px;font-size:15px;line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}.rej button:hover{background:#f7ecee}.rej img{width:84px;height:84px;display:block}
+#lista section{padding:12px 0;border-top:2px solid var(--linea)}#lista h3{font:800 20px/1.1 "Sansita Swashed",cursive;display:flex;gap:9px;align-items:center;margin-bottom:4px}#lista h3 i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+#lista li{display:flex;align-items:center;gap:8px;list-style:none;min-height:46px}#lista ul{padding:0}#lista img{width:46px;height:46px}#lista li span{flex:1;overflow-wrap:anywhere}#lista p{color:#7a4a5a}
+@media (max-width:420px){.cab{padding:10px 13px}.b{padding:9px 14px}}
+@media (max-height:520px){#pie{padding-top:10px}#faltan{display:none}}
+</style></head><body>
+<canvas id="lienzo" role="img" aria-label="Mesa vista desde arriba con lo que trae cada persona. La misma información está en el botón Lista."></canvas>
+<header><div class="cab"><h1>La mesa de<br>fin de año</h1><p id="cuenta"></p></div><div class="acc"><button class="b p" id="invitar">Invitar</button><button class="b" id="verlista">Lista</button></div></header>
+<div id="globo" hidden></div>
+<div id="aviso" role="status" hidden></div>
+<main id="pie">
+ <div id="entrar" hidden><h2>¿Quién eres?</h2><div class="nombres" id="nombres"></div><form id="fnombre" hidden style="margin-top:11px"><input id="nombre" maxlength="16" placeholder="Tu nombre" aria-label="Tu nombre" autocomplete="given-name"><button>Sentarme</button></form></div>
+ <div id="traer" hidden><div class="yo"><b id="hola"></b><button class="lk" id="cambiar">No soy yo</button></div>
+ <form id="fcosa"><input id="cosa" maxlength="160" placeholder="Patatas, cava…" aria-label="¿Qué traes?" autocomplete="off" enterkeyhint="done"><button id="poner">Poner</button></form><div id="faltan"></div></div>
+</main>
+<dialog id="dlista"><div class="dt"><h2>Quién trae qué</h2><button class="lk" data-cerrar>Cerrar</button></div><div id="lista"></div></dialog>
+<dialog id="ddibujo"><div class="dt"><h2 id="tdibujo"></h2><button class="lk" data-cerrar>Cancelar</button></div><div class="rej" id="rej"></div></dialog>
+<script type="module" src="/app.js"></script></body></html>
