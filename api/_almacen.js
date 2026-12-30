@@ -24,4 +24,6 @@ async function fija(c, urgente) {
   f.usos = (f.mes === mes() ? f.usos : 0) + 1; f.mes = mes(); f.t = Date.now(); await escribe(PARTIDAS, ps); await escribe(FICHAS, f); await c.set('v1:base', f, op); await c.set('v1:sucios', ((await c.get('v1:sucios')) || []).filter(i => !s.includes(i)), op);
 }
 export async function cuenta(k, max, seg) { const c = getCache(), q = 'v1:lim:' + k, n = ((await c.get(q)) || 0) + 1; await c.set(q, n, { ttl: seg }); return n <= max; }
+// Notas cortas que caducan (códigos para entrar desde otro navegador)
+export const nota = async (k, v, seg) => { const c = getCache(); if (v === undefined) return c.get('v1:nota:' + k); return v === null ? c.delete('v1:nota:' + k) : c.set('v1:nota:' + k, v, { ttl: seg }); };
 export async function estado() { const f = await lee(FICHAS, nuevo()); if (!f.t) { f.t = Date.now(); f.usos = 1; await escribe(FICHAS, f); await getCache().set('v1:base', f, op); } return { jugadores: Object.keys((await todos()).j).length, escrituras: f.usos }; }

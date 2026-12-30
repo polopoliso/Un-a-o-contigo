@@ -6,10 +6,13 @@ export const disp = lee('vidorra-disp') || (() => { const d = Math.random().toSt
 export const red = { token: lee('vidorra-token'), yo: lee('vidorra-yo'), amigos: lee('vidorra-amigos') || [], todos: [] };
 export const ia = (op, datos) => pide(op, datos, '/api/ia');
 export async function pide(op, datos = {}, ruta = '/api/vida') {
-  let r, j; try { r = await fetch(ruta, { method: 'POST', headers: { 'content-type': 'application/json', ...(red.token && { authorization: 'Bearer ' + red.token }) }, body: JSON.stringify({ op, disp, ...datos }), signal: AbortSignal.timeout(32000) }); j = await r.json(); } catch { throw new Error('Sin conexión. Prueba dentro de un momento'); }
+  const cuerpo = JSON.stringify({ op, disp, ...datos }); let r, j; try { r = await fetch(ruta, { method: 'POST', headers: { 'content-type': 'application/json', ...(red.token && { authorization: 'Bearer ' + red.token }) }, body: cuerpo, keepalive: cuerpo.length < 6e4, signal: AbortSignal.timeout(32000) }); j = await r.json(); } catch { throw new Error('Sin conexión. Prueba dentro de un momento'); }
   if (!r.ok) { const e = new Error(j.error || 'Algo ha fallado'); e.estado = r.status; throw e; }
   if (j.token) { red.token = j.token; pon('vidorra-token', j.token); }
   if (j.yo) { red.yo = j.yo; red.amigos = j.amigos; red.piden = j.piden || []; pon('vidorra-yo', j.yo); pon('vidorra-amigos', j.amigos); }
+  if ('rev' in j && op !== 'rev' && !j.duda) version(j.rev);
   if (j.todos) red.todos = j.todos; if (j.tronos) red.tronos = j.tronos; return j;
 }
-export function sal() { red.token = red.yo = null; red.amigos = []; red.todos = []; for (const k of ['token', 'yo', 'amigos']) pon('vidorra-' + k, null); }
+// Número del último guardado que tiene este navegador, para esta cuenta
+export const base = () => { const v = lee('vidorra-rev'); return v && v.id === red.yo?.id ? v.rev : null; }; export const version = rev => pon('vidorra-rev', { id: red.yo?.id, rev });
+export function sal() { red.token = red.yo = null; red.amigos = []; red.todos = []; for (const k of ['token', 'yo', 'amigos', 'rev']) pon('vidorra-' + k, null); }

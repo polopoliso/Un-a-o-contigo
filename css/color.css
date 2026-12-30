@@ -66,3 +66,5 @@
 @media(max-width:350px){.act .chispa{display:none}.act{grid-template-columns:40px minmax(0,1fr) auto}.dosn b,.dosn em{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.zonas u,.flecha svg,.fallo,.meses rect,.va .zr,.nova .zv{animation:none}}
 .rang button{text-align:center}.li em,.dosn em{font-style:normal;font-weight:650}
+.codigo{font-size:34px;font-weight:750;letter-spacing:.08em;text-align:center;background:#fff;border-radius:16px;padding:16px;color:var(--c);user-select:all}
+#capa{z-index:35}
