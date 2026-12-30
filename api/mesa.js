@@ -1,6 +1,6 @@
 // Una sola mesa compartida, guardada como un JSON en Vercel Blob (privado).
 import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
-const RUTA = 'mesa/2026.json', LOCAL = process.env.MESA_LOCAL === '1';
+const RUTA = 'mesa/nochevieja-2026.json', LOCAL = process.env.MESA_LOCAL === '1';
 let mem = null;
 const vacia = () => ({ v: 0, gente: ['Pol', 'Cesc', 'Steph', 'Diego', 'Jaime'], cosas: [] });
 class Fallo extends Error { constructor(m, s = 400) { super(m); this.s = s; } }

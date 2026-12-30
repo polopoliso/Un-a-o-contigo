@@ -135,7 +135,7 @@ let mini; const minis = {}; const miniatura = id => { if (!R) return 'data:image
   const g = modelo(id), b = new T.Box3().setFromObject(g), h = Math.max(.35, b.max.y), t = Math.max(1.62, h * 1.25); mini.s.add(g); mini.c.position.set(0, h / 2 + t * 1.75, t * 1.95); mini.c.lookAt(0, h * .42, 0); mini.r.render(mini.s, mini.c); mini.s.remove(g); soltar(g); return minis[id] = mini.r.domElement.toDataURL(); };
 
 // ---------- Datos
-const api = async cuerpo => { const r = await fetch('/api/mesa', cuerpo ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) } : {}); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'No se ha podido conectar. Prueba otra vez'); recibe(j); };
+const api = async cuerpo => { const r = await fetch('/api/mesa' + (cargada || cuerpo ? '' : '?t=' + Date.now()), cuerpo ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) } : {}); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'No se ha podido conectar. Prueba otra vez'); recibe(j); };
 const recibe = j => { if (j.v < M.v || (j.v === M.v && cargada)) return; const primera = !cargada; cargada = true; const G = M.gente.join(); M = j; if (G !== M.gente.join()) { for (const o of bancos.values()) E.remove(o); bancos.clear(); } monta(primera); dibujaPie(); if ($('dlista').open) dibujaLista(); };
 let gesto = Date.now(), tm; ['pointerdown', 'keydown'].forEach(e => addEventListener(e, () => { if (Date.now() - gesto > 2e5) { gesto = Date.now(); sondea(); } gesto = Date.now(); }));
 // Con la web abierta y en uso se mira cada 12 s; si nadie la toca, cada vez menos, y a la media hora para.
