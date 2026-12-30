@@ -10,13 +10,15 @@ const color = q => COL[Math.max(0, M.gente.findIndex(g => llano(g) === llano(q))
 const mia = c => yo && llano(c.q) === llano(yo);
 
 // ---------- Escena
-const R = new T.WebGLRenderer({ canvas: $('lienzo'), antialias: true, powerPreference: 'high-performance' });
-R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.02;
+// Sin WebGL (móviles muy viejos) no hay dibujo: se ve la lista y todo lo demás funciona igual.
+let R = null; try { R = new T.WebGLRenderer({ canvas: $('lienzo'), antialias: true, powerPreference: 'high-performance' }); } catch { document.body.classList.add('plano'); }
+if (R) {
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.02; }
 const E = new T.Scene(); E.background = new T.Color(0x8fb0c2);
-const ambiente = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; E.environment = ambiente; E.environmentIntensity = .3;
+if (R) E.environment = new T.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture; E.environmentIntensity = .3;
 const luces = s => { s.add(new T.HemisphereLight(0xfff8f0, 0xb8c4cc, .62)); const l = new T.DirectionalLight(0xfff0dc, 2); l.position.set(-5, 11, 4); s.add(l); s.add(l.target); return l; };
 const sol = luces(E); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -.0004; sol.shadow.normalBias = .025; sol.shadow.radius = 5;
-const cam = new T.PerspectiveCamera(28, 1, 1, 120), K = new OrbitControls(cam, R.domElement);
+const cam = new T.PerspectiveCamera(28, 1, 1, 120), K = new OrbitControls(cam, $('lienzo'));
 K.enableDamping = !quieto; K.dampingFactor = .09; K.minPolarAngle = .12; K.maxPolarAngle = 1.2; K.minAzimuthAngle = -1.1; K.maxAzimuthAngle = 1.1; K.zoomToCursor = true;
 let tocada = false, pinta = 3; K.addEventListener('start', () => { tocada = true; }); K.addEventListener('change', () => { pinta = Math.max(pinta, 2); });
 
@@ -83,6 +85,7 @@ const sientaGente = () => {
 const soltar = o => o.traverse(x => { if (x.isInstancedMesh) x.dispose(); });
 const cae = []; // animaciones de caída
 const monta = primera => {
+  if (!R) return dibujaLista($('plano'));
   const S = sitios(M.cosas.length), W = S.a * DX + .5, D = S.b * DZ + .35, k = W + 'x' + D + M.gente.join();
   if (k !== clave) { if (W !== medida[0] || D !== medida[1]) { medida = [W, D]; haceMantel(W, D); encuadra(!primera); const m = Math.max(W, D) / 2 + 2.6; Object.assign(sol.shadow.camera, { left: -m, right: m, top: m, bottom: -m, near: 1, far: 30 }); sol.shadow.camera.updateProjectionMatrix(); } clave = k; sientaGente(); }
   const vivos = new Set(M.cosas.map(c => c.i));
@@ -100,19 +103,19 @@ const monta = primera => {
 // Encuadre: la mesa y los taburetes enteros en el hueco libre entre la cabecera y el pie
 const v3 = new T.Vector3(); let vuelo = null;
 const encuadra = suave => {
-  if (!medida[0]) return; const an = innerWidth, al = innerHeight, v = vertical(), arriba = al < 520 ? 10 : v ? 118 : 70, abajo = $('pie').offsetHeight + 8, util = al - arriba - abajo;
+  if (!R || !medida[0]) return; const an = innerWidth, al = innerHeight, v = vertical(), arriba = al < 520 ? 10 : v ? 118 : 70, abajo = $('pie').offsetHeight + 8, util = al - arriba - abajo;
   cam.aspect = an / al; const pol = v ? .62 : .72, dir = new T.Vector3(0, Math.cos(pol), Math.sin(pol)), [W, D] = medida, ex = v ? 1.2 : 1.5, ez = v ? .5 : 1.45, P = []; for (const x of [-W / 2 - ex, W / 2 + ex]) for (const z of [-D / 2 - ez - (v ? 1.3 : .5), D / 2 + ez]) for (const y of [-.7, .5]) P.push([x, y, z]);
   cam.clearViewOffset(); let lo = 6, hi = 90, caja4; for (let i = 0; i < 26; i++) { const d = (lo + hi) / 2; cam.position.copy(dir).multiplyScalar(d); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); let a = 9, b = -9, c = 9, e = -9; for (const p of P) { v3.set(...p).project(cam); a = Math.min(a, v3.x); b = Math.max(b, v3.x); c = Math.min(c, v3.y); e = Math.max(e, v3.y); } caja4 = [c, e]; (b - a) / 2 * an > an - 6 || (e - c) / 2 * al > util ? lo = d : hi = d; }
   const centro = al / 2 - (caja4[0] + caja4[1]) / 2 * al / 2, dy = centro - (arriba + util / 2); cam.setViewOffset(an, al, 0, dy, an, al);
   const fin = dir.multiplyScalar(hi); K.minDistance = 5; K.maxDistance = hi * 1.25; E.fog.near = hi * 1.3; E.fog.far = hi * 2.6;
   if (suave && !quieto) { vuelo = { t: 0, a: cam.position.clone(), b: fin, ta: K.target.clone() }; } else { cam.position.copy(fin); K.target.set(0, 0, 0); } pinta = 4;
 };
-const tam = () => { R.setSize(innerWidth, innerHeight, false); clave = ''; tocada = false; if (medida[0]) { const m = medida; medida = [0, 0]; monta2(m); } else encuadra(); pinta = 4; };
+const tam = () => { if (!R) return; R.setSize(innerWidth, innerHeight, false); clave = ''; tocada = false; if (medida[0]) { const m = medida; medida = [0, 0]; monta2(m); } else encuadra(); pinta = 4; };
 const monta2 = () => { monta(true); for (const o of objetos.values()) { o.position.x = o.userData.x; o.position.z = o.userData.z; } encuadra(); };
 let anchoAntes = 0, t0r; addEventListener('resize', () => { clearTimeout(t0r); t0r = setTimeout(() => { if (innerWidth === anchoAntes && document.activeElement?.tagName === 'INPUT') return; anchoAntes = innerWidth; tam(); }, 120); }); // el teclado del móvil no debe mover la mesa
 
 // Confeti
-let conf = null; const confeti = (x, z, n = 60, alto = 1.2, ancho = .4) => { if (quieto) return; const z0 = Math.random, L = Array.from({ length: n }, () => ({ p: [x + (z0() - .5) * ancho, alto * z0(), z + (z0() - .5) * ancho], v: [(z0() - .5) * 4, 3 + z0() * 4, (z0() - .5) * 4], r: [z0() * 6, z0() * 6, z0() * 6] })); if (conf) { E.remove(conf.o); conf.o.dispose(); } const o = varios(E, caja(.11, .01, .07, .004), mat(0xffffff, .5), L.map(p => [...p.p, 0, 0, 0, 1, [C.granate, C.mosta, C.azul, C.verde, C.hueso][z0() * 5 | 0]])); o.castShadow = false; conf = { o, L, t: 0 }; };
+let conf = null; const confeti = (x, z, n = 60, alto = 1.2, ancho = .4) => { if (quieto || !R) return; const z0 = Math.random, L = Array.from({ length: n }, () => ({ p: [x + (z0() - .5) * ancho, alto * z0(), z + (z0() - .5) * ancho], v: [(z0() - .5) * 4, 3 + z0() * 4, (z0() - .5) * 4], r: [z0() * 6, z0() * 6, z0() * 6] })); if (conf) { E.remove(conf.o); conf.o.dispose(); } const o = varios(E, caja(.11, .01, .07, .004), mat(0xffffff, .5), L.map(p => [...p.p, 0, 0, 0, 1, [C.granate, C.mosta, C.azul, C.verde, C.hueso][z0() * 5 | 0]])); o.castShadow = false; conf = { o, L, t: 0 }; };
 const o3 = new T.Object3D(); let antes = performance.now();
 const cuadro = ahora => {
   requestAnimationFrame(cuadro); const dt = Math.min(.05, (ahora - antes) / 1000); antes = ahora; let mueve = false;
@@ -127,7 +130,7 @@ const cuadro = ahora => {
 };
 
 // ---------- Miniaturas de cada dibujo
-let mini; const minis = {}; const miniatura = id => { if (minis[id]) return minis[id];
+let mini; const minis = {}; const miniatura = id => { if (!R) return 'data:image/gif;base64,R0lGODlhAQABAAAAACw='; if (minis[id]) return minis[id];
   if (!mini) { const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(168, 168); r.toneMapping = T.NeutralToneMapping; const s = new T.Scene(); s.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .5; luces(s); const c = new T.PerspectiveCamera(26, 1, .1, 30); mini = { r, s, c }; }
   const g = modelo(id), b = new T.Box3().setFromObject(g), h = Math.max(.35, b.max.y), t = Math.max(1.62, h * 1.25); mini.s.add(g); mini.c.position.set(0, h / 2 + t * 1.75, t * 1.95); mini.c.lookAt(0, h * .42, 0); mini.r.render(mini.s, mini.c); mini.s.remove(g); soltar(g); return minis[id] = mini.r.domElement.toDataURL(); };
 
@@ -169,7 +172,7 @@ const abreGlobo = id => { const c = M.cosas.find(c => c.i === id); if (!c) retur
 const situaGlobo = () => { const o = objetos.get(sel); if (!o) return cierraGlobo(); v3.set(o.position.x, 1.0, o.position.z - .2).project(cam); const g = $('globo'), w = g.offsetWidth / 2 + 8; g.style.left = Math.min(innerWidth - w, Math.max(w, (v3.x + 1) / 2 * innerWidth)) + 'px'; g.style.top = Math.max(g.offsetHeight + 8, (1 - v3.y) / 2 * innerHeight) + 'px'; };
 { const ray = new T.Raycaster(); let p0; const lz = $('lienzo'); lz.addEventListener('pointerdown', e => { p0 = [e.clientX, e.clientY]; document.activeElement?.blur?.(); }); lz.addEventListener('pointerup', e => { if (!p0 || Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) > 8) return; ray.setFromCamera(new T.Vector2(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2), cam); const h = ray.intersectObjects(blancos)[0]; h && h.object.userData.id !== sel ? abreGlobo(h.object.userData.id) : cierraGlobo(); });
   lz.addEventListener('dblclick', () => encuadra(true)); }
-const dibujaLista = () => $('lista').replaceChildren(...M.gente.map(g => { const L = M.cosas.filter(c => llano(c.q) === llano(g)), h = el('h3', {}, el('i'), g); h.style.setProperty('--c', color(g)); return el('section', {}, h, L.length ? el('ul', {}, ...L.map(c => el('li', {}, el('img', { alt: '', src: miniatura(c.d) }), el('span', { textContent: c.t }), ...(mia(c) ? [el('button', { className: 'lk', textContent: 'Quitar', onclick: () => quita(c) })] : [])))) : el('p', { textContent: 'Aún no ha dicho qué trae' })); }));
+const dibujaLista = (en = $('lista')) => en.replaceChildren(...M.gente.map(g => { const L = M.cosas.filter(c => llano(c.q) === llano(g)), h = el('h3', {}, el('i'), g); h.style.setProperty('--c', color(g)); return el('section', {}, h, L.length ? el('ul', {}, ...L.map(c => el('li', {}, el('img', { alt: '', src: miniatura(c.d) }), el('span', { textContent: c.t }), ...(mia(c) ? [el('button', { className: 'lk', textContent: 'Quitar', onclick: () => quita(c) })] : [])))) : el('p', { textContent: 'Aún no ha dicho qué trae' })); }));
 $('verlista').onclick = () => { cierraGlobo(); dibujaLista(); $('dlista').showModal(); };
 document.querySelectorAll('dialog').forEach(d => { d.querySelector('[data-cerrar]').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close(); }); });
 $('invitar').onclick = async () => { const url = location.origin, text = 'La mesa de fin de año: entra y di qué traes el 31'; if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ title: 'La mesa de fin de año', text, url }); } catch { } } else try { await navigator.clipboard.writeText(`${text} ${url}`); avisa('Enlace copiado. Pégalo en el grupo.'); } catch { avisa(url); } };
@@ -179,5 +182,5 @@ const DOCE = Date.UTC(2026, 11, 31, 23, 0, 0); let sono = Date.now() >= DOCE;
 const reloj = () => { const s = Math.ceil((DOCE - Date.now()) / 1000); if (s <= 0) { $('cuenta').textContent = '¡Feliz 2027!'; if (!sono) { sono = true; confeti(0, 0, 500, 5, 8); } return; } const d = s / 86400 | 0, h = s % 86400 / 3600 | 0, m = s % 3600 / 60 | 0; $('cuenta').textContent = s <= 12 ? `¡${s}!` : s < 3600 ? `${m} min ${s % 60} s para las uvas` : `${d ? d + ' d ' : ''}${h} h ${m} min para las uvas`; };
 reloj(); setInterval(reloj, 1000);
 
-(async () => { await Promise.all([document.fonts.load('800 40px "Sansita Swashed"'), document.fonts.load('700 40px Sansita')]).catch(() => { }); dibujaPie(); anchoAntes = innerWidth; R.setSize(innerWidth, innerHeight, false); monta(true); encuadra(); requestAnimationFrame(cuadro); sondea(); })();
+(async () => { await Promise.all([document.fonts.load('800 40px "Sansita Swashed"'), document.fonts.load('700 40px Sansita')]).catch(() => { }); dibujaPie(); anchoAntes = innerWidth; if (R) R.setSize(innerWidth, innerHeight, false); monta(true); encuadra(); if (R) requestAnimationFrame(cuadro); sondea(); })();
 if (location.hash === '#prueba') window.prueba = { miniatura, COSAS, recibe, M: () => M };
